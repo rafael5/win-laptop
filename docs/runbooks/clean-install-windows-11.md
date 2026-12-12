@@ -50,7 +50,7 @@ Each step: run it without `-Apply` first and read what it will change, then run 
 
 | # | Command | What it does |
 | --- | --- | --- |
-| 5.1 | `.\scripts\Invoke-Rebuild.ps1 -Step Apps` | Installs Windows Terminal, PowerShell 7, Claude Code, Git, VS Code, WSL, Tailscale, RustDesk, 7-Zip, Proton Pass, Dell Command \| Update, StartAllBack and Rainmeter; removes the bundled extras |
+| 5.1 | `.\scripts\Invoke-Rebuild.ps1 -Step Apps` | Installs Windows Terminal, PowerShell 7, Claude Code, Git, GitHub CLI, VS Code, WSL, Tailscale, RustDesk, 7-Zip, Proton Pass, Dell Command \| Update, StartAllBack and Rainmeter; removes the bundled extras |
 | 5.2 | `.\scripts\Invoke-Rebuild.ps1 -Step Firmware` | BIOS and driver updates from Dell (restart afterwards if it says so) |
 | 5.3 | `.\scripts\Invoke-Rebuild.ps1 -Step Desktop` | Desktop settings and Rainmeter layout (quit Rainmeter first). Sign out and back in afterwards |
 | 5.4 | `.\scripts\Invoke-Rebuild.ps1 -Step Wsl` | Ubuntu 24.04 (asks for a Linux user name and password), then the vista-forge VistA setup inside it (sudo asks for that password; about 9 GB download). If it says to restart, restart and run it again |

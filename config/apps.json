@@ -24,6 +24,12 @@
     "purpose": "source control; pulls this repo"
   },
   {
+    "name": "GitHub CLI",
+    "source": "winget",
+    "id": "GitHub.cli",
+    "purpose": "GitHub from the terminal: CI results, releases, pull requests"
+  },
+  {
     "name": "PowerShell 7",
     "source": "winget",
     "id": "Microsoft.PowerShell",
