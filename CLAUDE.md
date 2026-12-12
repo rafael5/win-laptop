@@ -28,7 +28,7 @@ This repo is the single source of truth for Rafael's Windows laptop: specs, deci
 4. **Everything goes through the repo.** System settings, policies and app lists live in `config/` and are applied by scripts. If a manual step is unavoidable, record it in a runbook. No ad-hoc tweaks left undocumented.
 5. **No secrets, ever.** Never commit, print or paste product keys, SSH private keys, tokens, passwords, recovery keys or licence keys. Do not read the contents of key, certificate or password-database files; list paths only. Scans that list personal file names write to the Desktop, never to the repo.
 6. **Keep the baseline.** `config/inventory/baseline-0/` is never edited or overwritten.
-7. **Keep it simple.** Plain, short scripts and static config files. Before adding a step, option, helper or test, check whether a Windows default, a one-time manual step in a runbook or a static file would do. Propose the lean version first; don't over-engineer.
+7. **Keep it simple: no over-engineering, minimalist machinery.** The least code and the fewest moving parts that do the job: plain, short scripts and static config files. Before adding a step, option, helper or test, check whether a Windows default, a one-time manual step in a runbook or a static file would do.
 8. **Specs follow behaviour.** When a script's behaviour changes, update its spec in the same commit. New decisions get a new numbered file in `docs/decisions/`.
 
 ## PowerShell conventions
