@@ -77,3 +77,11 @@ Set-Location "$HOME\git\rafael5\win-laptop"; Set-ExecutionPolicy -Scope Process 
 ```
 
 Commit the capture and the diff report. `baseline-0` stays as the record of the old install.
+
+## If something goes wrong
+
+- **Read this runbook** on GitHub from your phone or Mint while the laptop is being wiped (github.com/rafael5/win-laptop, signed in: the repo is private).
+- **A rebuild step fails:** read its message, fix the cause, run the same step again. Every step checks first and only does what is still missing.
+- **Setup fails or Windows won't start:** boot the USB drive again (F12) and start over from step 2. Nothing of value is on the laptop, so a second install costs only time.
+- **No going back to Windows 10:** the old install is erased at step 2.3. That is accepted (decision 0005).
+- **Not activated after a day online:** Settings > System > Activation > Troubleshoot; the retail digital licence belongs to this hardware.
