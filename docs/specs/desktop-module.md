@@ -10,7 +10,7 @@ Windows 11 Pro is made to look and work like the current Windows 10 desktop, wit
 | --- | --- | --- |
 | Activate and raise window on mouse-over | Windows setting (active window tracking) | Settings in the desktop settings file |
 | Classic right-click menus, dark mode, no widgets, ads or recommendations | Windows settings | Settings in the desktop settings file |
-| Windows 10 Start menu and taskbar | StartAllBack ($4.99 one-off licence per PC) | Exported StartAllBack settings |
+| Windows 10 Start menu and taskbar | StartAllBack ($4.99 one-off licence per PC) | Set up by hand once; installed by the Apps step |
 | Desktop widgets | Rainmeter | Skins, layouts and Rainmeter settings |
 
 Window shade (rolling a window up to its title bar) was dropped on 2026-12-12: it needed AutoHotkey, which is not part of the install.
@@ -38,7 +38,7 @@ Kept in `config/desktop/settings.json` (registry values, or SystemParametersInfo
 
 - Installed with winget from its official package; licence key kept in the password manager, never in the repo.
 - Configured once by hand to match the current desktop: Windows 10 style Start menu, Windows 10 style taskbar **at the top of the screen with small icons** (a narrow bar, as on the Windows 10 desktop checked 2026-12-12), the Explorer ribbon if wanted. Windows 11's own taskbar cannot be moved to the top; StartAllBack's can.
-- Its settings, which live in the user's registry, are exported to `config/desktop/startallback.reg` with `Invoke-Rebuild.ps1 -Step Desktop -Export` and re-imported by `-Step Desktop -Apply` on a rebuild. The export leaves out any value whose name suggests a licence, serial, key, activation, owner, email or user, and lists what it left out; check the file with `git diff` before committing.
+- Its settings are not kept in the repo: it is set up by hand once after each install (a few clicks; the runbook lists them).
 - App control: allowed by publisher. Firewall: allowed only for its licence and update check, or blocked if offline activation works.
 - Trade-off accepted: closed-source software that modifies Explorer.
 
@@ -46,7 +46,7 @@ Kept in `config/desktop/settings.json` (registry values, or SystemParametersInfo
 
 - Installed with winget (Rainmeter is open source).
 - The Windows 10 desktop (checked 2026-12-12) runs only Rainmeter's bundled illustro skins: Clock, System and Network. No third-party skins need capturing; only the layout in `Rainmeter.ini`.
-- The layout, `config/desktop/rainmeter/Rainmeter.ini` (saved with `-Step Desktop -Export`, without its machine-specific SkinPath), is copied into place by `-Step Desktop -Apply`, unless Rainmeter is running.
+- The layout, `config/desktop/rainmeter/Rainmeter.ini` (saved from the Windows 10 desktop without its SkinPath line), is copied into place by `-Step Desktop -Apply`; quit Rainmeter first.
 - Only skins you have read go in the repo. Skins can run commands and load plugin DLLs, so third-party plugins need an app control rule and a reason in the commit message.
 - Automatic update checks off; updates come through winget.
 - Firewall: no internet access unless a skin needs it (for example a weather skin), and then only for Rainmeter.

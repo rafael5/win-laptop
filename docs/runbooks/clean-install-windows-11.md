@@ -52,15 +52,11 @@ Each step: run it without `-Apply` first and read what it will change, then run 
 | --- | --- | --- |
 | 5.1 | `.\scripts\Invoke-Rebuild.ps1 -Step Apps` | Installs Windows Terminal, PowerShell 7, Claude Code, Git, VS Code, WSL, Tailscale, RustDesk, 7-Zip, Proton Pass, Dell Command \| Update, StartAllBack and Rainmeter; removes the bundled extras |
 | 5.2 | `.\scripts\Invoke-Rebuild.ps1 -Step Firmware` | BIOS and driver updates from Dell (restart afterwards if it says so) |
-| 5.3 | (by hand, once) | Open StartAllBack: enter the licence; Windows 10 Start menu and taskbar; taskbar **at the top, small icons**. Then `-Step Desktop -Export`, check `git diff`, commit and push |
-| 5.4 | `.\scripts\Invoke-Rebuild.ps1 -Step Desktop` | Desktop settings, StartAllBack settings, Rainmeter layout (quit Rainmeter first). Sign out and back in afterwards |
-| 5.5 | `.\scripts\Invoke-Rebuild.ps1 -Step Terminal` | Windows Terminal: PowerShell 7 as default, dark, settings from the repo |
-| 5.6 | `.\scripts\Invoke-Rebuild.ps1 -Step VSCode` | VS Code extensions: WSL, Remote - SSH, PowerShell |
-| 5.7 | `.\scripts\Invoke-Rebuild.ps1 -Step Wsl` | WSL settings, Ubuntu 24.04 (asks for a Linux user name and password), then the vista-forge VistA setup inside Ubuntu (sudo asks for that password; about 9 GB download). If it says to restart, restart and run it again |
-| 5.8 | `.\scripts\Invoke-Rebuild.ps1 -Step VistaForge` | The vista-forge toolkit on Windows (`m`, `v`) and its VS Code extensions: M Language Tools, VistA Compass, VistA Atlas |
-| 5.9 | Hardening module | Minimal telemetry, accounts, firewall, app control in audit mode first (hardening spec). To be written once the base install works |
-
-Every run is logged in `%ProgramData%\win-laptop\logs`.
+| 5.3 | `.\scripts\Invoke-Rebuild.ps1 -Step Desktop` | Desktop settings and Rainmeter layout (quit Rainmeter first). Sign out and back in afterwards |
+| 5.4 | `.\scripts\Invoke-Rebuild.ps1 -Step Wsl` | Ubuntu 24.04 (asks for a Linux user name and password), then the vista-forge VistA setup inside it (sudo asks for that password; about 9 GB download). If it says to restart, restart and run it again |
+| 5.5 | `.\scripts\Invoke-Rebuild.ps1 -Step VistaForge` | The vista-forge toolkit on Windows (`m`, `v`) and its VS Code extensions |
+| 5.6 | By hand, once | **StartAllBack:** enter the licence; Windows 10 Start menu and taskbar; taskbar at the top, small icons. **Windows Terminal:** Settings > Default profile > PowerShell. **VS Code:** turn on Settings Sync |
+| 5.7 | Hardening module | Minimal telemetry, accounts, firewall, app control in audit mode first (hardening spec). Written once the base install works |
 
 ## 6. Afterwards
 

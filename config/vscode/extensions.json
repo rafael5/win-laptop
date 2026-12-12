@@ -1,5 +1,0 @@
-[
-  { "id": "ms-vscode-remote.remote-wsl", "why": "work inside Ubuntu (WSL) from VS Code on Windows" },
-  { "id": "ms-vscode-remote.remote-ssh", "why": "work on the Mint server over SSH" },
-  { "id": "ms-vscode.powershell", "why": "edit and lint this repo's PowerShell scripts" }
-]

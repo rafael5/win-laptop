@@ -1,0 +1,8 @@
+# Copied to %USERPROFILE%\.wslconfig by Invoke-Rebuild.ps1 -Step Wsl.
+# Latitude 5320: 32 GB, 8 threads. Half the memory and all but two threads for WSL.
+[wsl2]
+memory=16GB
+processors=6
+networkingMode=mirrored
+vmIdleTimeout=-1
+firewall=true
