@@ -5,7 +5,7 @@ Status: accepted
 
 ## Decision
 
-All specifications, knowledge, configuration and scripts that define or manage the Windows laptop live in the private GitHub repo `rafael5/windows-laptop`, from the start. The Markdown files in `docs/specs/` are the master copies of the specs.
+All specifications, knowledge, configuration and scripts that define or manage the Windows laptop live in the private GitHub repo `rafael5/win11-laptop`, from the start. The Markdown files in `docs/specs/` are the master copies of the specs.
 
 ## Why
 

@@ -70,7 +70,7 @@ One PowerShell entry script, a set of modules, and a settings file that is the s
 
 ## Source control: one repo is the source of truth
 
-Everything that defines or manages the laptop lives in one private GitHub repo, `rafael5/windows-laptop`, from day one: specs, decisions, scripts, settings, policies, and the reports of each run. The laptop is never changed by hand; every change is a commit, then an Apply run.
+Everything that defines or manages the laptop lives in one private GitHub repo, `rafael5/win11-laptop`, from day one: specs, decisions, scripts, settings, policies, and the reports of each run. The laptop is never changed by hand; every change is a commit, then an Apply run.
 
 **Repo layout**
 
