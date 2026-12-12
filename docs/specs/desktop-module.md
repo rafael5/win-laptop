@@ -38,6 +38,10 @@ Kept in `config/desktop/settings.json` (registry values, or SystemParametersInfo
 
 - Installed with winget from its official package; licence key kept in the password manager, never in the repo.
 - Configured once by hand to match the current desktop: Windows 10 style Start menu, Windows 10 style taskbar **at the top of the screen with small icons** (a narrow bar, as on the Windows 10 desktop checked 2026-12-12), the Explorer ribbon if wanted. Windows 11's own taskbar cannot be moved to the top; StartAllBack's can.
+- **Folder toolbars** in the taskbar, as on the Windows 10 desktop (right-click the taskbar > Toolbars > New toolbar, once each):
+  - `rafael`: `C:\Users\rafael`, the Windows user folder
+  - `Desktop`: `C:\Users\rafael\Desktop`
+  - `rafael` (WSL): `\\wsl.localhost\Ubuntu-24.04\home\rafael`, the Linux home folder (assumes the Linux user is `rafael`). It opens only while Ubuntu is running; after a restart it may be empty until WSL starts.
 - Its settings are not kept in the repo: it is set up by hand once after each install (a few clicks; the runbook lists them).
 - App control: allowed by publisher. Firewall: allowed only for its licence and update check, or blocked if offline activation works.
 - Trade-off accepted: closed-source software that modifies Explorer.
@@ -52,7 +56,7 @@ Kept in `config/desktop/settings.json` (registry values, or SystemParametersInfo
 
 Capture the current desktop so it can be rebuilt faithfully:
 
-1. Screenshots: done 2026-12-12 (`docs/desktop/windows10-*.jpg`; a work thumbnail in the Start menu is greyed out). They show the taskbar at the top with folder toolbars (Desktop, rafael, My Drive), the old search box, and Windows' own wallpaper `C:\Windows\Web\Wallpaper\Theme1\img3.jpg`.
+1. Screenshots: done 2026-12-12 (`docs/desktop/windows10-*.jpg`; a work thumbnail in the Start menu is greyed out). They show the taskbar at the top with folder toolbars (Desktop, rafael, My Drive, and the WSL home folder; My Drive goes with Google Drive), the old search box, and Windows' own wallpaper `C:\Windows\Web\Wallpaper\Theme1\img3.jpg`.
 2. Note the WindowBlinds skin's look (colours, title-bar style) so the closest settings can be chosen in Windows 11 dark mode and StartAllBack.
 
 ## 5. Acceptance checklist
@@ -60,6 +64,7 @@ Capture the current desktop so it can be rebuilt faithfully:
 - [ ] Hovering over a background window activates it and brings it to the front after the set delay
 - [ ] Start opens the Windows 10 style menu; the taskbar is a narrow bar at the top with small icons, matching the screenshots
 - [ ] XMeters shows CPU, memory and network in the top taskbar
+- [ ] Folder toolbars rafael, Desktop and the WSL rafael home open their folders
 - [ ] Right-click in Explorer shows the classic menu
 - [ ] Audit reports no drift in the desktop settings
 - [ ] Memory integrity and app control remain on with all of the above running

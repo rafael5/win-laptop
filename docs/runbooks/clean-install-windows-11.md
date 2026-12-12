@@ -61,7 +61,7 @@ Set-Location "$HOME\git\rafael5\win-laptop"; Set-ExecutionPolicy -Scope Process 
 | 5.3 | `.\scripts\Invoke-Rebuild.ps1 -Step Desktop` | Desktop settings. Sign out and back in afterwards |
 | 5.4 | `.\scripts\Invoke-Rebuild.ps1 -Step Wsl` | Ubuntu 24.04 (asks for a Linux user name and password), then the vista-forge VistA setup inside it (sudo asks for that password; about 9 GB download). If it says to restart, restart and run it again |
 | 5.5 | `.\scripts\Invoke-Rebuild.ps1 -Step VistaForge` | The vista-forge toolkit on Windows (`m`, `v`) and its VS Code extensions |
-| 5.6 | By hand, once | **StartAllBack:** enter the licence; Windows 10 Start menu and taskbar; taskbar at the top, small icons. **XMeters:** right-click the taskbar > Toolbars > XMeters. **Windows Terminal:** Settings > Default profile > PowerShell. **VS Code:** turn on Settings Sync |
+| 5.6 | By hand, once | **StartAllBack:** enter the licence; Windows 10 Start menu and taskbar; taskbar at the top, small icons. **XMeters:** right-click the taskbar > Toolbars > XMeters. **Folder toolbars:** right-click the taskbar > Toolbars > New toolbar, once each for `C:\Users\rafael`, `C:\Users\rafael\Desktop` and `\\wsl.localhost\Ubuntu-24.04\home\rafael` (after step 5.4, with Ubuntu running). **Windows Terminal:** Settings > Default profile > PowerShell. **VS Code:** turn on Settings Sync |
 | 5.7 | Hardening module | Minimal telemetry, accounts, firewall, app control in audit mode first (hardening spec). Written once the base install works |
 
 ## 6. Afterwards
