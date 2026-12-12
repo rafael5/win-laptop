@@ -1,5 +1,7 @@
 # Upgrade the laptop to Windows 11 Pro in place
 
+> **Superseded 2026-12-12 by decision 0005:** the laptop is wiped and installed clean instead. Use `clean-install-windows-11.md`. Kept for the record; steps 1 and 2 were done (readiness passed; no backup needed).
+
 Keeps apps, files and settings. Decision 0004. Run the PowerShell commands in an **administrator** PowerShell window.
 
 ## 1. Check readiness

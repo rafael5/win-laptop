@@ -1,7 +1,7 @@
 # 0004: The laptop runs Windows 11 Pro (in-place upgrade)
 
 Date: 2026-12-12
-Status: accepted (revised 2026-12-12: in-place upgrade instead of clean install)
+Status: accepted (revised 2026-12-12: in-place upgrade instead of clean install; method superseded 2026-12-12 by 0005: clean install, rebuilt from scratch)
 
 ## Decision
 
