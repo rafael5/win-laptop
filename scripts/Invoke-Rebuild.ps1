@@ -136,6 +136,7 @@ switch ($Step) {
         if ($Apply) {
             if (-not $configOk) { Copy-Item -LiteralPath (Join-Path $config 'wsl\.wslconfig') -Destination $wslConfig -Force }
             if (-not $hasDistro) {
+                Write-Output "Installing $distro. Choose a Linux user name and password when asked; at the Ubuntu prompt type exit to come back here."
                 $null = Invoke-RbNative 'wsl.exe' @('--install', '-d', $distro) -Interactive
                 if (-not ((Get-RbWslDistros) -contains $distro)) { throw "$distro is not ready yet: restart Windows if asked, finish Ubuntu's first start, then run this again." }
             }

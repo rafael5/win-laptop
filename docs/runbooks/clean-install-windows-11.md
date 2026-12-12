@@ -15,7 +15,7 @@ Decision 0005. Wipes the laptop completely; nothing is carried over. After step 
 1. With the USB drive in, restart and press **F12** for the one-time boot menu; choose the USB drive.
 2. Choose **Windows 11 Pro** and **"I don't have a product key"**. The licence activates from the laptop's digital licence once online (Windows 10 Pro retail was activated, checked 2026-12-12).
 3. Choose **Custom: install Windows only**. Delete every partition on the internal disk (Disk 0) and install to the unallocated space. This erases everything on the laptop.
-4. The answer file finishes setup and signs in as `rafael`, which has **no password yet**. Set one at once: Ctrl+Alt+Del > Change a password (Windows also asks at the next sign-in). Keep it in Proton Pass.
+4. The answer file finishes setup and signs in as `rafael`, which has **no password yet**. Set one at once: Ctrl+Alt+Del > Change a password (Windows also asks at the next sign-in). Keep it in Proton Pass. If setup instead asks for a Microsoft account, the answer file was not read: check it is at the root of the USB drive and start again.
 
 ## 3. First checks
 
@@ -35,6 +35,8 @@ manage-bde -status C:
 
 ## 4. Bootstrap the repo
 
+If `winget` is "not recognized" (right after setup, App Installer may not be registered yet), run `Add-AppxPackage -RegisterByFamilyName -MainPackage Microsoft.DesktopAppInstaller_8wekyb3d8bbwe` and try again. The repo is private: `git clone` opens a GitHub sign-in window.
+
 ```powershell
 winget install --id Git.Git -e --source winget
 $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
@@ -46,13 +48,17 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 
 ## 5. Rebuild with scripts
 
-Each step: run it without `-Apply` first and read what it will change, then run it with `-Apply`, then once more without `-Apply` to check. In the same administrator window:
+Each step: run it without `-Apply` first and read what it will change, then run it with `-Apply`, then once more without `-Apply` to check. Use Windows PowerShell (Terminal's default tab) as administrator. Windows blocks scripts by default, so in every new window (after a restart, for example) first run:
+
+```powershell
+Set-Location "$HOME\git\rafael5\win-laptop"; Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+```
 
 | # | Command | What it does |
 | --- | --- | --- |
 | 5.1 | `.\scripts\Invoke-Rebuild.ps1 -Step Apps` | Installs Windows Terminal, PowerShell 7, Claude Code, Git, GitHub CLI, VS Code, WSL, Tailscale, RustDesk, 7-Zip, Proton Pass, Dell Command \| Update, StartAllBack and Rainmeter; removes the bundled extras |
 | 5.2 | `.\scripts\Invoke-Rebuild.ps1 -Step Firmware` | BIOS and driver updates from Dell (restart afterwards if it says so) |
-| 5.3 | `.\scripts\Invoke-Rebuild.ps1 -Step Desktop` | Desktop settings and Rainmeter layout (quit Rainmeter first). Sign out and back in afterwards |
+| 5.3 | `.\scripts\Invoke-Rebuild.ps1 -Step Desktop` | Desktop settings and Rainmeter layout. Start Rainmeter once (so it sets up its skins), quit it, then apply. Sign out and back in afterwards |
 | 5.4 | `.\scripts\Invoke-Rebuild.ps1 -Step Wsl` | Ubuntu 24.04 (asks for a Linux user name and password), then the vista-forge VistA setup inside it (sudo asks for that password; about 9 GB download). If it says to restart, restart and run it again |
 | 5.5 | `.\scripts\Invoke-Rebuild.ps1 -Step VistaForge` | The vista-forge toolkit on Windows (`m`, `v`) and its VS Code extensions |
 | 5.6 | By hand, once | **StartAllBack:** enter the licence; Windows 10 Start menu and taskbar; taskbar at the top, small icons. **Windows Terminal:** Settings > Default profile > PowerShell. **VS Code:** turn on Settings Sync |
