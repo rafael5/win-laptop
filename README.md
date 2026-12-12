@@ -4,6 +4,8 @@ Single source of truth for the Windows laptop: specifications, decisions, runboo
 
 The laptop is never changed by hand. Every change is a commit to this repo, followed by an Apply run of the hardening script, and every run records the commit it applied.
 
+Rules for Claude Code working in this repo are in `CLAUDE.md`.
+
 ## Layout
 
 | Folder | Holds |
