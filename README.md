@@ -8,9 +8,11 @@ The laptop is never changed by hand. Every change is a commit to this repo, foll
 
 | Folder | Holds |
 | --- | --- |
-| `docs/specs/` | Master copies of the specs: `hardening-spec.md` and `dev-environment-spec.md` |
+| `docs/specs/` | Master copies of the specs: `hardening-spec.md`, `dev-environment-spec.md` and `baseline-backup-restore.md` |
 | `docs/decisions/` | One short record per decision: what was chosen, why, date |
 | `docs/runbooks/` | Rebuild from a clean install, recovery, adding software, release testing |
+| `config/inventory/` | Baselines of installed apps and system state |
+| `config/backup/` | restic backup include/exclude lists, schedule and retention |
 | `config/` | The settings file and every policy it points to (firewall allow-list, app control policy, ASR rules, app lists, Firefox policy file, WSL and SSH settings, Sysmon config) |
 | `scripts/` | Entry script and one module per hardening module |
 | `tests/` | Automated checks for the scripts |
@@ -22,6 +24,10 @@ The laptop is never changed by hand. Every change is a commit to this repo, foll
 - Branch protection on `main`; signed commits.
 - Config releases are tagged (for example `2026.12.1`) so the laptop can be rolled back to a known state.
 - Tailscale access rules and RustDesk settings are managed outside the laptop; a copy of each is kept in `config/` so this repo describes the whole setup.
+
+## Restoring onto a new laptop
+
+Rebuild, not clone: clean Windows install, clone this repo, run Apply, restore data from the encrypted restic backup on the Mint server. See `docs/specs/baseline-backup-restore.md`.
 
 ## Status
 
