@@ -6,7 +6,7 @@ Decision 0005. Wipes the laptop completely; nothing is carried over. After step 
 
 1. **USB installer:** done 2026-12-12 (32 GB stick, label ESD-USB, Windows 11 with Pro). If the Media Creation Tool fails with 0x80070057-0xA001B, wipe the stick (Clear-Disk, one FAT32 MBR partition) and run it again.
 2. **Answer file:** done 2026-12-12: `config/install/autounattend.xml` is on the root of the stick (checked identical to the repo copy). It sets up the local account `rafael` offline and skips the Microsoft account screens.
-3. **Secure Boot on:** restart, press F2 for BIOS setup, Boot Configuration > Secure Boot > Enable, save. BitLocker is off on the old install, so no recovery key is needed.
+3. **Secure Boot on:** done 2026-12-12 (F2 BIOS setup, Boot Configuration > Secure Boot > Enable; `Confirm-SecureBootUEFI` returns True, firmware UEFI, BIOS 1.54.0). Windows then started automatic device encryption on C: with no key protectors, so there is no recovery key and nothing is locked; the wipe at step 2.3 removes it. Stick re-checked just before the install: present as ESD-USB, `autounattend.xml` identical to the repo copy.
 4. **Desktop screenshots:** done (`docs/desktop/`).
 5. **Have to hand:** Wi-Fi password, and sign-ins for GitHub, Tailscale and Proton Pass (on your phone or another machine), plus the StartAllBack licence if you buy it now.
 
