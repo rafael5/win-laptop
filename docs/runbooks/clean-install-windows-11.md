@@ -48,7 +48,8 @@ Run in order. Each script is read-only by default where it can be, says what it 
 | Step | Script | Does | Status |
 | --- | --- | --- | --- |
 | 5.1 | `config/install/autounattend.xml` | Offline local-account setup, no Microsoft account | to write (before the wipe) |
-| 5.2 | Install apps | Installs the keep list by winget ID: Git, VS Code, Windows Terminal, WSL, Tailscale, RustDesk, 7-Zip, Proton Pass, Rainmeter, Dell Command \| Update; removes bundled extras marked remove in `config/apps-decisions.json` | to write |
+| 5.2 | Install apps | Installs everything in `config/apps.json` (Windows Terminal, PowerShell 7, Claude Code, Git, VS Code, WSL, Tailscale, RustDesk, 7-Zip, Proton Pass, Dell Command \| Update, StartAllBack, Rainmeter); removes bundled extras marked remove in `config/apps-decisions.json` | to write |
+| 5.2a | Desktop | Desktop module: Windows 10 look with StartAllBack (taskbar at the top, small icons), desktop settings, Rainmeter layout | to write |
 | 5.3 | Drivers and firmware | Runs Dell Command \| Update for BIOS and driver updates (brings back the Intel graphics and Thunderbolt companions) | to write |
 | 5.4 | Terminal and shell | Windows Terminal settings and PowerShell profile from `config/` | to write |
 | 5.5 | WSL and VistA | Installs Ubuntu under WSL, runs the Linux-side setup from the dev environment spec, installs VistA | to write |

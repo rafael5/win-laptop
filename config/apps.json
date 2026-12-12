@@ -1,0 +1,86 @@
+[
+  {
+    "name": "7-Zip",
+    "source": "winget",
+    "id": "7zip.7zip",
+    "purpose": "archives"
+  },
+  {
+    "name": "Claude Code",
+    "source": "winget",
+    "id": "Anthropic.ClaudeCode",
+    "purpose": "writes and runs the repo's management scripts"
+  },
+  {
+    "name": "Dell Command | Update",
+    "source": "winget",
+    "id": "Dell.CommandUpdate",
+    "purpose": "BIOS, firmware and driver updates"
+  },
+  {
+    "name": "Git",
+    "source": "winget",
+    "id": "Git.Git",
+    "purpose": "source control; pulls this repo"
+  },
+  {
+    "name": "PowerShell 7",
+    "source": "winget",
+    "id": "Microsoft.PowerShell",
+    "purpose": "runs the management scripts (they also run on Windows PowerShell 5.1)"
+  },
+  {
+    "name": "Proton Pass",
+    "source": "winget",
+    "id": "Proton.ProtonPass",
+    "purpose": "password manager; holds licence keys and secrets kept out of the repo"
+  },
+  {
+    "name": "Rainmeter",
+    "source": "winget",
+    "id": "Rainmeter.Rainmeter",
+    "purpose": "desktop widgets (desktop module)"
+  },
+  {
+    "name": "RustDesk",
+    "source": "github:rustdesk/rustdesk releases, checksum verified",
+    "id": "",
+    "purpose": "remote desktop over Tailscale; not in winget"
+  },
+  {
+    "name": "StartAllBack",
+    "source": "winget",
+    "id": "StartIsBack.StartAllBack",
+    "purpose": "Windows 10 Start menu and taskbar, taskbar at the top (desktop module)"
+  },
+  {
+    "name": "Tailscale",
+    "source": "winget",
+    "id": "Tailscale.Tailscale",
+    "purpose": "private network to Mint and remote access"
+  },
+  {
+    "name": "Ubuntu 24.04 (WSL)",
+    "source": "wsl --install -d Ubuntu-24.04",
+    "id": "",
+    "purpose": "VistA and development under WSL"
+  },
+  {
+    "name": "Visual Studio Code",
+    "source": "winget",
+    "id": "Microsoft.VisualStudioCode",
+    "purpose": "editor; vista-forge extensions (VistA Compass, VistA Atlas, M Language Tools)"
+  },
+  {
+    "name": "Windows Subsystem for Linux",
+    "source": "winget",
+    "id": "Microsoft.WSL",
+    "purpose": "runs Ubuntu"
+  },
+  {
+    "name": "Windows Terminal",
+    "source": "winget",
+    "id": "Microsoft.WindowsTerminal",
+    "purpose": "the shell for managing the laptop"
+  }
+]

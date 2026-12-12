@@ -35,7 +35,7 @@ Applied per user by the desktop module; Audit reports any drift.
 ## 2. Windows 10 Start menu and taskbar: StartAllBack
 
 - Installed with winget from its official package; licence key kept in the password manager, never in the repo.
-- Configured once by hand to match the current desktop: Windows 10 style Start menu, Windows 10 style taskbar, the Explorer ribbon if wanted.
+- Configured once by hand to match the current desktop: Windows 10 style Start menu, Windows 10 style taskbar **at the top of the screen with small icons** (a narrow bar, as on the Windows 10 desktop checked 2026-12-12), the Explorer ribbon if wanted. Windows 11's own taskbar cannot be moved to the top; StartAllBack's can.
 - Its settings, which live in the user's registry, are exported to `config/desktop/startallback.reg` and re-imported by the desktop module on a rebuild. Audit compares the live settings with the export.
 - App control: allowed by publisher. Firewall: allowed only for its licence and update check, or blocked if offline activation works.
 - Trade-off accepted: closed-source software that modifies Explorer.
@@ -60,6 +60,7 @@ Applied per user by the desktop module; Audit reports any drift.
 ## 4. Rainmeter widgets
 
 - Installed with winget (Rainmeter is open source).
+- The Windows 10 desktop (checked 2026-12-12) runs only Rainmeter's bundled illustro skins: Clock, System and Network. No third-party skins need capturing; only the layout in `Rainmeter.ini`.
 - Skins, layouts and `Rainmeter.ini` kept in `config/desktop/rainmeter/` and copied into place by the desktop module.
 - Only skins you have read go in the repo. Skins can run commands and load plugin DLLs, so third-party plugins need an app control rule and a reason in the commit message.
 - Automatic update checks off; updates come through winget.
