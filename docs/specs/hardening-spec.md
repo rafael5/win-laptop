@@ -105,7 +105,7 @@ Goal: the hardware and core OS protections are on before anything else.
 | UAC | Always prompt for credentials (not just a yes/no click), including on the secure desktop |
 | Disk | BitLocker on the system drive with TPM plus a startup PIN; recovery key stored offline, not in a Microsoft account |
 | Boot | Secure Boot on; firmware (BIOS/UEFI) password set; boot from USB disabled in firmware |
-| Virtualization-based security | Memory integrity (HVCI), Credential Guard and LSA protection on. Check WSL2 and VS Code still work after enabling. |
+| Virtualization-based security | Memory integrity (HVCI) and LSA protection on. Credential Guard needs Enterprise or Education, so it is not available on Pro. Check WSL2 and VS Code still work after enabling. |
 | Defender | Real-time and tamper protection on; cloud-delivered protection on (it sends details of suspicious files to Microsoft); automatic sample submission set to "never send" if you prefer |
 | Updates | Windows Update on, security updates installed promptly; feature updates deferred 60 days so the script can be checked against them first |
 | Remote access | Remote Desktop off except as a deliberate fallback; Remote Assistance off |
