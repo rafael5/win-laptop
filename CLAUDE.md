@@ -8,7 +8,7 @@ This repo is the single source of truth for Rafael's Windows laptop: specs, deci
 | --- | --- |
 | `docs/specs/` | Master specs (hardening, dev environment, baseline/backup/restore, inventory module, desktop module, rebuild module) |
 | `docs/decisions/` | Numbered decision records; add a new file for a new decision, never rewrite history in an old one beyond marking it revised |
-| `docs/runbooks/` | Step-by-step procedures (run-inventory, clean-install-windows-11; upgrade-to-windows-11 is superseded) |
+| `docs/runbooks/` | Step-by-step procedures (run-inventory, clean-install-windows-11) |
 | `config/` | Settings, policies, app lists, inventory captures (`config/inventory/<label>/`), desktop config |
 | `scripts/` | `Invoke-Inventory.ps1`, `Invoke-Rebuild.ps1` (audit by default, `-Apply` to change), `Find-ValuableFiles.ps1`, `modules/` |
 | `tests/` | Pester 5 tests; run in GitHub Actions on PowerShell 7 and Windows PowerShell 5.1 |

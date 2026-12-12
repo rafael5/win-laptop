@@ -5,7 +5,7 @@ Status: accepted (revised 2026-12-12: in-place upgrade instead of clean install;
 
 ## Decision
 
-The laptop moves to Windows 11 Pro by an in-place upgrade from Windows 10 Pro, keeping installed apps, files and settings. It uses the laptop's existing licence at no cost. Unsupported software flagged in baseline-0 is uninstalled before the upgrade; extras are removed afterwards by the hardening scripts. Steps: `docs/runbooks/upgrade-to-windows-11.md`.
+The laptop moves to Windows 11 Pro by an in-place upgrade from Windows 10 Pro, keeping installed apps, files and settings. It uses the laptop's existing licence at no cost. Unsupported software flagged in baseline-0 is uninstalled before the upgrade; extras are removed afterwards by the hardening scripts. Steps were in `docs/runbooks/upgrade-to-windows-11.md` (removed 2026-12-12; see 0005 and `docs/runbooks/clean-install-windows-11.md`).
 
 A clean install remains the restore path for a replacement laptop (baseline, backup and restore spec).
 
