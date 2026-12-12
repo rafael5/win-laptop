@@ -272,6 +272,32 @@ Describe 'ConvertFrom-InvExtensionFolderNames' {
     }
 }
 
+Describe 'Get-InvLinesAfterSentinel' {
+    It 'drops lines a shell profile prints before the sentinel' {
+        $lines = @('lsd exists; aliasing ls->lsd', '__INV_BEGIN__', 'go version go1.25.4 linux/amd64')
+        $out = Get-InvLinesAfterSentinel -Lines $lines
+        $out | Should -Be @('go version go1.25.4 linux/amd64')
+    }
+    It 'returns nothing when the sentinel is missing' {
+        $out = Get-InvLinesAfterSentinel -Lines @('noise')
+        $out.Count | Should -Be 0
+    }
+}
+
+Describe 'ConvertFrom-InvVSCodeExtensionsJson' {
+    It 'lists installed extensions from extensions.json' {
+        $text = '[{"identifier":{"id":"GitHub.copilot"},"version":"1.250.0"},{"identifier":{"id":"ms-python.python"},"version":"2024.1.0"}]'
+        $e = ConvertFrom-InvVSCodeExtensionsJson -Text $text -Editor 'vscode' -Side 'windows'
+        $e.Count | Should -Be 2
+        $e[0].Id | Should -Be 'github.copilot'
+        $e[1].Version | Should -Be '2024.1.0'
+    }
+    It 'returns null for empty or invalid text' {
+        ConvertFrom-InvVSCodeExtensionsJson -Text '' -Editor 'vscode' -Side 'wsl' | Should -BeNullOrEmpty
+        ConvertFrom-InvVSCodeExtensionsJson -Text 'not json' -Editor 'vscode' -Side 'wsl' | Should -BeNullOrEmpty
+    }
+}
+
 Describe 'Get-InvExePath' {
     It 'handles quoted paths' {
         Get-InvExePath '"C:\Program Files\App\app.exe" --service' | Should -Be 'C:\Program Files\App\app.exe'

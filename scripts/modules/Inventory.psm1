@@ -14,7 +14,7 @@
 
 Set-StrictMode -Version 1.0
 
-$script:InvVersion = '0.1.0'
+$script:InvVersion = '0.1.1'
 $script:Redacted = '<redacted>'
 $script:Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
@@ -771,6 +771,21 @@ function ConvertFrom-InvWslList {
     return , $result.ToArray()
 }
 
+$script:WslSentinel = '__INV_BEGIN__'
+
+function Get-InvLinesAfterSentinel {
+    <# Returns the output lines after the sentinel line, skipping anything a shell profile printed first. #>
+    [CmdletBinding()]
+    param([string[]]$Lines)
+    $found = $false
+    $out = New-Object System.Collections.Generic.List[string]
+    foreach ($l in @($Lines)) {
+        if ($found) { $out.Add($l); continue }
+        if (([string]$l).Trim() -eq $script:WslSentinel) { $found = $true }
+    }
+    return , $out.ToArray()
+}
+
 function Get-InvWslExe {
     [CmdletBinding()]
     param()
@@ -823,14 +838,24 @@ function Get-InvWslData {
             'gh'      = 'gh --version'
             'claude'  = 'claude --version'
         }
+        # A login shell loads the profile (so mise/nvm paths are set); the sentinel separates
+        # anything the profile prints from the command's own output.
         $data.Tools = @(foreach ($t in $tools.Keys) {
-            $out = Invoke-InvNative -FilePath $wsl -ArgumentList @('-d', $d, '--exec', 'bash', '-lc', ($tools[$t] + ' 2>/dev/null | head -n 1'))
+            $cmd = 'echo ' + $script:WslSentinel + '; ' + $tools[$t] + ' 2>/dev/null | head -n 1'
+            $out = Get-InvLinesAfterSentinel -Lines (Invoke-InvNative -FilePath $wsl -ArgumentList @('-d', $d, '--exec', 'bash', '-lc', $cmd))
             $first = ($out | Where-Object { $_ -and $_.Trim() } | Select-Object -First 1)
             [ordered]@{ Distro = $d; Tool = $t; Output = $(if ($first) { $first.Trim() } else { $null }) }
         })
 
-        $extLines = Invoke-InvNative -FilePath $wsl -ArgumentList @('-d', $d, '--exec', 'bash', '-lc', 'ls -1 ~/.vscode-server/extensions 2>/dev/null')
-        $data.VSCode = ConvertFrom-InvExtensionFolderNames -Names $extLines -Editor 'vscode-server' -Side 'wsl'
+        $jsonCmd = 'echo ' + $script:WslSentinel + '; cat ~/.vscode-server/extensions/extensions.json 2>/dev/null'
+        $jsonText = (Get-InvLinesAfterSentinel -Lines (Invoke-InvNative -FilePath $wsl -ArgumentList @('-d', $d, '--exec', 'bash', '-lc', $jsonCmd))) -join "`n"
+        $fromJson = ConvertFrom-InvVSCodeExtensionsJson -Text $jsonText -Editor 'vscode-server' -Side 'wsl'
+        if ($null -ne $fromJson) { $data.VSCode = $fromJson }
+        else {
+            $lsCmd = 'echo ' + $script:WslSentinel + '; command ls -1 ~/.vscode-server/extensions 2>/dev/null'
+            $extLines = Get-InvLinesAfterSentinel -Lines (Invoke-InvNative -FilePath $wsl -ArgumentList @('-d', $d, '--exec', 'bash', '-lc', $lsCmd))
+            $data.VSCode = ConvertFrom-InvExtensionFolderNames -Names $extLines -Editor 'vscode-server' -Side 'wsl'
+        }
     }
     finally {
         if (-not $wasRunning) {
@@ -888,6 +913,29 @@ function ConvertFrom-InvExtensionFolderNames {
     })
 }
 
+function ConvertFrom-InvVSCodeExtensionsJson {
+    <#
+    .SYNOPSIS
+        Parses VS Code's extensions/extensions.json, which lists the installed extensions
+        (old versions left on disk are not in it). Returns $null if the text is empty or not valid.
+    #>
+    [CmdletBinding()]
+    param([AllowNull()][string]$Text, [string]$Editor, [string]$Side)
+    if ([string]::IsNullOrWhiteSpace($Text)) { return $null }
+    try { $parsed = ConvertFrom-Json -InputObject $Text } catch { return $null }
+    $list = New-Object System.Collections.Generic.List[object]
+    foreach ($e in $parsed) {
+        if ($null -eq $e -or $null -eq $e.identifier -or -not $e.identifier.id) { continue }
+        $list.Add([ordered]@{
+            Side    = $Side
+            Editor  = $Editor
+            Id      = ([string]$e.identifier.id).ToLowerInvariant()
+            Version = [string]$e.version
+        })
+    }
+    return , $list.ToArray()
+}
+
 function Get-InvVSCodeExtensions {
     [CmdletBinding()]
     param([hashtable]$Ctx)
@@ -896,8 +944,17 @@ function Get-InvVSCodeExtensions {
     foreach ($editor in $editors.Keys) {
         $dir = Join-Path $Ctx.UserProfile $editors[$editor]
         if (-not (Test-Path -LiteralPath $dir)) { continue }
-        $names = @(Get-ChildItem -LiteralPath $dir -Directory -ErrorAction SilentlyContinue | ForEach-Object { $_.Name })
-        foreach ($e in (ConvertFrom-InvExtensionFolderNames -Names $names -Editor $editor -Side 'windows')) { $items.Add($e) }
+        $found = $null
+        $jsonPath = Join-Path $dir 'extensions.json'
+        if (Test-Path -LiteralPath $jsonPath) {
+            $found = ConvertFrom-InvVSCodeExtensionsJson -Text ([System.IO.File]::ReadAllText($jsonPath)) -Editor $editor -Side 'windows'
+        }
+        if ($null -eq $found) {
+            Add-InvWarning $Ctx "$editor extensions.json missing or unreadable; listed extension folders instead (may include old versions)."
+            $names = @(Get-ChildItem -LiteralPath $dir -Directory -ErrorAction SilentlyContinue | ForEach-Object { $_.Name })
+            $found = ConvertFrom-InvExtensionFolderNames -Names $names -Editor $editor -Side 'windows'
+        }
+        foreach ($e in $found) { $items.Add($e) }
     }
     if (-not $Ctx.SkipWsl) {
         try {
@@ -1100,10 +1157,12 @@ function Get-InvStartup {
         if (-not (Test-Path -LiteralPath $k.Path)) { continue }
         $item = Get-Item -LiteralPath $k.Path
         foreach ($valueName in @($item.Property)) {
+            $raw = [string]$item.GetValue($valueName)
+            if ([string]::IsNullOrWhiteSpace($raw)) { continue }
             $items.Add([ordered]@{
                 Location = $k.Label
                 Name     = [string]$valueName
-                Command  = (Protect-InvText -Text ([string]$item.GetValue($valueName)))
+                Command  = (Protect-InvText -Text $raw)
             })
         }
     }
@@ -1242,6 +1301,8 @@ function Invoke-InvCapture {
         if (-not $Force) { throw "Capture folder already exists: $outDir (use -Force to replace it)" }
         Remove-Item -LiteralPath $outDir -Recurse -Force
     }
+    # Record the repo state before any capture files exist, so they don't count as uncommitted changes.
+    $repo = Get-InvRepoCommit -RepoRoot $RepoRoot
     New-Item -ItemType Directory -Path $outDir -Force | Out-Null
 
     $user = Get-InvUserContext -UserName $UserName
@@ -1306,7 +1367,6 @@ function Invoke-InvCapture {
 
     $osItem = $null
     if ($collected.ContainsKey('os') -and @($collected['os']).Count -gt 0) { $osItem = @($collected['os'])[0] }
-    $repo = Get-InvRepoCommit -RepoRoot $RepoRoot
     $manifest = [ordered]@{
         Label         = $Label
         CapturedUtc   = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ', [System.Globalization.CultureInfo]::InvariantCulture)
