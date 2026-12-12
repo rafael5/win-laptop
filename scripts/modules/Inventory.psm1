@@ -205,11 +205,12 @@ function ConvertTo-InvJsonText {
     if ($Value -is [string] -or $Value -is [char]) { return (Format-InvJsonString -Text ([string]$Value)) }
     if ($Value -is [datetime]) { return (Format-InvJsonString -Text ($Value.ToString('o', $inv))) }
     if ($Value -is [enum] -or $Value -is [guid] -or $Value -is [version]) { return (Format-InvJsonString -Text ([string]$Value)) }
-    if ($Value -is [int] -or $Value -is [long] -or $Value -is [short] -or $Value -is [byte] -or
-        $Value -is [uint32] -or $Value -is [uint64] -or $Value -is [uint16] -or $Value -is [sbyte]) {
+    # Full type names: Windows PowerShell 5.1 lacks some short accelerators such as [short].
+    if ($Value -is [System.Int32] -or $Value -is [System.Int64] -or $Value -is [System.Int16] -or $Value -is [System.Byte] -or
+        $Value -is [System.UInt32] -or $Value -is [System.UInt64] -or $Value -is [System.UInt16] -or $Value -is [System.SByte]) {
         return $Value.ToString($inv)
     }
-    if ($Value -is [double] -or $Value -is [single] -or $Value -is [decimal]) {
+    if ($Value -is [System.Double] -or $Value -is [System.Single] -or $Value -is [System.Decimal]) {
         return $Value.ToString('R', $inv)
     }
 
