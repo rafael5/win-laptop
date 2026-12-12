@@ -9,7 +9,7 @@
 
     Apps        Installs config/apps.json; removes config/appx-remove.json.     Admin.
     Firmware    Dell BIOS and driver updates (Dell Command | Update).          Admin.
-    Desktop     config/desktop/settings.json and the Rainmeter layout.         Admin for HKLM settings.
+    Desktop     config/desktop/settings.json.                                  Admin for HKLM settings.
     Wsl         .wslconfig, Ubuntu-24.04, /etc/wsl.conf, then the vista-forge VistA setup.  Admin.
     VistaForge  The vista-forge toolkit on Windows, with its own installer.
 
@@ -106,18 +106,9 @@ switch ($Step) {
             if (Test-RbSettingMatch -Desired $s.value -Current (Get-RbSettingValue $s) -Type $type) { Write-Item 'ok' "$($s.id) $($s.setting)" }
             else { Write-Item 'change' "$($s.id) $($s.setting)"; $todo += $s }
         }
-        $rmRepo = Join-Path $config 'desktop\rainmeter\Rainmeter.ini'
-        $rmLive = Join-Path $env:APPDATA 'Rainmeter\Rainmeter.ini'
-        $rmCopy = -not ((Test-Path -LiteralPath $rmLive) -and ((Get-Content -Raw $rmLive).Trim() -eq (Get-Content -Raw $rmRepo).Trim()))
-        if ($rmCopy) { Write-Item 'copy' 'Rainmeter layout (quit Rainmeter first)' } else { Write-Item 'ok' 'Rainmeter layout' }
-
         if ($Apply) {
             if (@($todo | Where-Object { $_.path -like 'HKLM*' }).Count) { Assert-Admin }
             foreach ($s in $todo) { Write-RbSettingValue $s }
-            if ($rmCopy) {
-                if (Get-Process -Name 'Rainmeter' -ErrorAction SilentlyContinue) { Write-Warning 'Rainmeter is running: quit it and run this again to copy the layout.' }
-                else { $null = New-Item -ItemType Directory -Force (Split-Path -Parent $rmLive); Copy-Item -LiteralPath $rmRepo -Destination $rmLive -Force }
-            }
             Write-Output 'Sign out and back in to see every change.'
         }
     }

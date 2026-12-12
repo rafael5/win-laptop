@@ -638,8 +638,8 @@
   {
     "id": "winget:Entropy6.XMeters",
     "name": "XMeters",
-    "decision": "remove",
-    "reason": "overlaps a kept tool or not needed"
+    "decision": "keep",
+    "reason": "essential: system meters in the taskbar"
   },
   {
     "id": "winget:Git.Git",
@@ -908,8 +908,8 @@
   {
     "id": "winget:Rainmeter.Rainmeter",
     "name": "Rainmeter",
-    "decision": "keep",
-    "reason": "essential: reinstall latest"
+    "decision": "remove",
+    "reason": "not needed: meters are in the taskbar (XMeters)"
   },
   {
     "id": "winget:Tailscale.Tailscale",

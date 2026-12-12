@@ -42,14 +42,14 @@
     "purpose": "password manager; holds licence keys and secrets kept out of the repo"
   },
   {
-    "name": "Rainmeter",
+    "name": "XMeters",
     "source": "winget",
-    "id": "Rainmeter.Rainmeter",
-    "purpose": "desktop widgets (desktop module)"
+    "id": "Entropy6.XMeters",
+    "purpose": "CPU, memory and network meters in the taskbar (desktop module)"
   },
   {
     "name": "RustDesk",
-    "source": "github:rustdesk/rustdesk releases, checksum verified",
+    "source": "github:rustdesk/rustdesk releases",
     "id": "",
     "purpose": "remote desktop over Tailscale; not in winget"
   },

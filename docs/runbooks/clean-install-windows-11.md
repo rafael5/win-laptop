@@ -7,7 +7,7 @@ Decision 0005. Wipes the laptop completely; nothing is carried over. After step 
 1. **USB installer:** plug in a USB drive of 8 GB or more (it will be erased). Download the Media Creation Tool from Microsoft's Windows 11 download page and create a USB installer.
 2. **Answer file:** copy `config/install/autounattend.xml` from this repo to the root of the USB drive. It sets up the local account `rafael` offline and skips the Microsoft account screens.
 3. **Secure Boot on:** restart, press F2 for BIOS setup, Boot Configuration > Secure Boot > Enable, save. BitLocker is off on the old install, so no recovery key is needed.
-4. **Desktop screenshots:** done (`docs/desktop/`). The Rainmeter layout is already in the repo.
+4. **Desktop screenshots:** done (`docs/desktop/`).
 5. **Have to hand:** Wi-Fi password, and sign-ins for GitHub, Tailscale and Proton Pass (on your phone or another machine), plus the StartAllBack licence if you buy it now.
 
 ## 2. Install
@@ -56,12 +56,12 @@ Set-Location "$HOME\git\rafael5\win-laptop"; Set-ExecutionPolicy -Scope Process 
 
 | # | Command | What it does |
 | --- | --- | --- |
-| 5.1 | `.\scripts\Invoke-Rebuild.ps1 -Step Apps` | Installs Windows Terminal, PowerShell 7, Claude Code, Git, GitHub CLI, VS Code, WSL, Tailscale, RustDesk, 7-Zip, Proton Pass, Dell Command \| Update, StartAllBack and Rainmeter; removes the bundled extras |
+| 5.1 | `.\scripts\Invoke-Rebuild.ps1 -Step Apps` | Installs Windows Terminal, PowerShell 7, Claude Code, Git, GitHub CLI, VS Code, WSL, Tailscale, RustDesk, 7-Zip, Proton Pass, Dell Command \| Update, StartAllBack and XMeters; removes the bundled extras |
 | 5.2 | `.\scripts\Invoke-Rebuild.ps1 -Step Firmware` | BIOS and driver updates from Dell (restart afterwards if it says so) |
-| 5.3 | `.\scripts\Invoke-Rebuild.ps1 -Step Desktop` | Desktop settings and Rainmeter layout. Start Rainmeter once (so it sets up its skins), quit it, then apply. Sign out and back in afterwards |
+| 5.3 | `.\scripts\Invoke-Rebuild.ps1 -Step Desktop` | Desktop settings. Sign out and back in afterwards |
 | 5.4 | `.\scripts\Invoke-Rebuild.ps1 -Step Wsl` | Ubuntu 24.04 (asks for a Linux user name and password), then the vista-forge VistA setup inside it (sudo asks for that password; about 9 GB download). If it says to restart, restart and run it again |
 | 5.5 | `.\scripts\Invoke-Rebuild.ps1 -Step VistaForge` | The vista-forge toolkit on Windows (`m`, `v`) and its VS Code extensions |
-| 5.6 | By hand, once | **StartAllBack:** enter the licence; Windows 10 Start menu and taskbar; taskbar at the top, small icons. **Windows Terminal:** Settings > Default profile > PowerShell. **VS Code:** turn on Settings Sync |
+| 5.6 | By hand, once | **StartAllBack:** enter the licence; Windows 10 Start menu and taskbar; taskbar at the top, small icons. **XMeters:** right-click the taskbar > Toolbars > XMeters. **Windows Terminal:** Settings > Default profile > PowerShell. **VS Code:** turn on Settings Sync |
 | 5.7 | Hardening module | Minimal telemetry, accounts, firewall, app control in audit mode first (hardening spec). Written once the base install works |
 
 ## 6. Afterwards

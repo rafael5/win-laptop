@@ -8,10 +8,10 @@ Dec 12, 2026
 | --- | --- | --- |
 | Apps | `config/apps.json`, `config/appx-remove.json` | Installs missing winget apps; installs the latest RustDesk `.msi` from GitHub (not in winget); removes the listed bundled Store apps for all users and from the image |
 | Firmware | none | Dell Command \| Update applies BIOS, firmware and driver updates, no automatic restart (BitLocker suspended for one restart if on) |
-| Desktop | `config/desktop/settings.json`, `config/desktop/rainmeter/Rainmeter.ini` | Sets the desktop settings that differ (desktop module spec) and copies the Rainmeter layout. HKLM settings need admin |
+| Desktop | `config/desktop/settings.json` | Sets the desktop settings that differ (desktop module spec). HKLM settings need admin |
 | Wsl | `config/wsl/.wslconfig`, `config/wsl/wsl.conf` | Copies `.wslconfig`, installs Ubuntu-24.04 (asks for a Linux user and password), writes `/etc/wsl.conf`, then runs the vista-forge toolkit's `setup-wsl-vista-dev.sh` inside Ubuntu (Docker, toolkit, disposable VistA) unless `vehu-dev:ready` exists |
 | VistaForge | none | Runs the toolkit's own `install-windows.ps1` (checks SHA256SUMS, puts `m` and `v` on the Path, installs the VS Code extensions) |
 
-Not scripted, on purpose: Windows Terminal (defaults; choose PowerShell 7 as default profile once), VS Code extensions and settings (Settings Sync), StartAllBack (set up by hand once; its settings are not kept in the repo).
+Not scripted, on purpose: Windows Terminal (defaults; choose PowerShell 7 as default profile once), VS Code extensions and settings (Settings Sync), StartAllBack and XMeters (set up by hand once; their settings are not kept in the repo).
 
 `config/install/autounattend.xml` answers only the out-of-box setup: US English, Eastern time, local administrator `rafael` with no password (one is set at first sign-in), Microsoft account screens hidden, recommended diagnostic settings off. Edition, product key and disk are chosen by hand.
