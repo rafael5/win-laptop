@@ -6,11 +6,11 @@ This repo is the single source of truth for Rafael's Windows laptop: specs, deci
 
 | Path | Holds |
 | --- | --- |
-| `docs/specs/` | Master specs (hardening, dev environment, baseline/backup/restore, inventory module, desktop module) |
+| `docs/specs/` | Master specs (hardening, dev environment, baseline/backup/restore, inventory module, desktop module, rebuild module) |
 | `docs/decisions/` | Numbered decision records; add a new file for a new decision, never rewrite history in an old one beyond marking it revised |
 | `docs/runbooks/` | Step-by-step procedures (run-inventory, clean-install-windows-11; upgrade-to-windows-11 is superseded) |
 | `config/` | Settings, policies, app lists, inventory captures (`config/inventory/<label>/`), desktop config |
-| `scripts/` | `Invoke-Inventory.ps1`, `Find-ValuableFiles.ps1`, `modules/` |
+| `scripts/` | `Invoke-Inventory.ps1`, `Invoke-Rebuild.ps1` (audit by default, `-Apply` to change), `Find-ValuableFiles.ps1`, `modules/` |
 | `tests/` | Pester 5 tests; run in GitHub Actions on PowerShell 7 and Windows PowerShell 5.1 |
 | `reports/` | Inventory summaries, diffs, reviews |
 
@@ -18,7 +18,7 @@ This repo is the single source of truth for Rafael's Windows laptop: specs, deci
 
 - Dell Latitude 5320, user `rafael`, repo at `C:\Users\rafael\git\rafael5\win-laptop` (decision 0003: repos live at `~/git/<owner>/<repo>`).
 - Windows 10 Pro 22H2 (retail licence), to be wiped and installed clean with Windows 11 Pro, then rebuilt entirely by scripts in this repo (decisions 0004, 0005; `docs/runbooks/clean-install-windows-11.md`). Role: Windows dev and test laptop for vista-forge releases, VS Code and VistA under WSL.
-- WSL 2 distro `Ubuntu` runs VistA and development. Main dev machine is a separate Linux Mint server.
+- WSL 2 distro `Ubuntu` runs VistA and development (after the rebuild: `Ubuntu-24.04`, VistA from the vista-forge setup). Main dev machine is a separate Linux Mint server.
 
 ## Rules
 
