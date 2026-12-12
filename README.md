@@ -33,7 +33,7 @@ Rebuild, not clone: clean Windows install, clone this repo, run Apply, restore d
 
 | Part | State |
 | --- | --- |
-| Specs | Hardening, dev environment, baseline/backup/restore, inventory module |
+| Specs | Hardening, dev environment, baseline/backup/restore, inventory module, desktop module |
 | Inventory script | Written (`scripts/Invoke-Inventory.ps1`); run it with `docs/runbooks/run-inventory.md` |
 | Hardening modules | Not started |
 
