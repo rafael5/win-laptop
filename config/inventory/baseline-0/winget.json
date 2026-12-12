@@ -1,0 +1,356 @@
+[
+  {
+    "Id": "7zip.7zip",
+    "Name": "7-Zip",
+    "Version": "25.01",
+    "Source": "winget"
+  },
+  {
+    "Id": "AirDroid.AirDroid",
+    "Name": "AirDroid",
+    "Version": "3.8.0.2",
+    "Source": "winget"
+  },
+  {
+    "Id": "Apple.Bonjour",
+    "Name": "Bonjour",
+    "Version": "3.1.0.1",
+    "Source": "winget"
+  },
+  {
+    "Id": "AutoHotkey.AutoHotkey",
+    "Name": "AutoHotkey",
+    "Version": "2.0.18",
+    "Source": "winget"
+  },
+  {
+    "Id": "Canonical.Ubuntu",
+    "Name": "Ubuntu",
+    "Version": "2604.1.75.0",
+    "Source": "winget"
+  },
+  {
+    "Id": "Cisco.CiscoWebexMeetings",
+    "Name": "Cisco Webex Meetings",
+    "Version": "44.9.0",
+    "Source": "winget"
+  },
+  {
+    "Id": "Docker.DockerDesktop",
+    "Name": "Docker Desktop",
+    "Version": "4.44.2",
+    "Source": "winget"
+  },
+  {
+    "Id": "ElementLabs.LMStudio",
+    "Name": "LM Studio",
+    "Version": "0.2.31",
+    "Source": "winget"
+  },
+  {
+    "Id": "Entropy6.XMeters",
+    "Name": "XMeters",
+    "Version": "1.0.103",
+    "Source": "winget"
+  },
+  {
+    "Id": "Git.Git",
+    "Name": "Git",
+    "Version": "2.56.1.2",
+    "Source": "winget"
+  },
+  {
+    "Id": "Google.Chrome",
+    "Name": "Google Chrome",
+    "Version": "159.0.8154.58",
+    "Source": "winget"
+  },
+  {
+    "Id": "Google.GoogleDrive",
+    "Name": "Google Drive",
+    "Version": "134.0.1.0",
+    "Source": "winget"
+  },
+  {
+    "Id": "HARMAN.AdobeAIR",
+    "Name": "Adobe AIR",
+    "Version": "1.1.0.5790",
+    "Source": "winget"
+  },
+  {
+    "Id": "Inkscape.Inkscape",
+    "Name": "Inkscape",
+    "Version": "1.3.2",
+    "Source": "winget"
+  },
+  {
+    "Id": "Jan.Jan",
+    "Name": "Jan",
+    "Version": "0.5.14",
+    "Source": "winget"
+  },
+  {
+    "Id": "KDE.Krita",
+    "Name": "Krita",
+    "Version": "5.2.3.100",
+    "Source": "winget"
+  },
+  {
+    "Id": "LibreCAD.LibreCAD",
+    "Name": "LibreCAD",
+    "Version": "< 2.2.1.4",
+    "Source": "winget"
+  },
+  {
+    "Id": "Maximus5.ConEmu",
+    "Name": "ConEmu",
+    "Version": "11.230.7240",
+    "Source": "winget"
+  },
+  {
+    "Id": "Microsoft.365Copilot",
+    "Name": "Microsoft 365 Copilot",
+    "Version": "159.0.4402.55",
+    "Source": "winget"
+  },
+  {
+    "Id": "Microsoft.AppInstaller",
+    "Name": "App Installer",
+    "Version": "1.30.320.0",
+    "Source": "winget"
+  },
+  {
+    "Id": "Microsoft.CLRTypesSQLServer.2019",
+    "Name": "Microsoft System CLR Types for SQL Server 2019",
+    "Version": "15.0.2000.5",
+    "Source": "winget"
+  },
+  {
+    "Id": "Microsoft.DotNet.Native.Runtime",
+    "Name": "Microsoft .NET Native Runtime",
+    "Version": "2.2.28604.0",
+    "Source": "winget"
+  },
+  {
+    "Id": "Microsoft.Edge",
+    "Name": "Microsoft Edge",
+    "Version": "159.0.4402.55",
+    "Source": "winget"
+  },
+  {
+    "Id": "Microsoft.OneDrive",
+    "Name": "Microsoft OneDrive",
+    "Version": "26.213.1101.0009",
+    "Source": "winget"
+  },
+  {
+    "Id": "Microsoft.UI.Xaml.2.7",
+    "Name": "Microsoft.UI.Xaml",
+    "Version": "7.2409.9001.0",
+    "Source": "winget"
+  },
+  {
+    "Id": "Microsoft.UI.Xaml.2.8",
+    "Name": "Microsoft.UI.Xaml",
+    "Version": "8.2501.31001.0",
+    "Source": "winget"
+  },
+  {
+    "Id": "Microsoft.VCLibs.14",
+    "Name": "Microsoft Visual C++ 2015 UWP Runtime Package",
+    "Version": "14.0.33519.0",
+    "Source": "winget"
+  },
+  {
+    "Id": "Microsoft.VCLibs.Desktop.14",
+    "Name": "Microsoft Visual C++ 2015 UWP Desktop Runtime Package",
+    "Version": "14.0.33728.0",
+    "Source": "winget"
+  },
+  {
+    "Id": "Microsoft.VCRedist.2015+.x64",
+    "Name": "Microsoft Visual C++ v14 Redistributable (x64)",
+    "Version": "14.44.35211.0",
+    "Source": "winget"
+  },
+  {
+    "Id": "Microsoft.VCRedist.2015+.x86",
+    "Name": "Microsoft Visual C++ v14 Redistributable (x86)",
+    "Version": "14.44.35211.0",
+    "Source": "winget"
+  },
+  {
+    "Id": "Microsoft.VisualStudio.2022.Community",
+    "Name": "Visual Studio Community 2022",
+    "Version": "17.11.4",
+    "Source": "winget"
+  },
+  {
+    "Id": "Microsoft.VisualStudioCode",
+    "Name": "Microsoft Visual Studio Code",
+    "Version": "1.103.1",
+    "Source": "winget"
+  },
+  {
+    "Id": "Microsoft.WSL",
+    "Name": "Windows Subsystem for Linux",
+    "Version": "2.2.4.0",
+    "Source": "winget"
+  },
+  {
+    "Id": "Microsoft.WindowsAppRuntime.1.1",
+    "Name": "Windows App SDK",
+    "Version": "1.1.5",
+    "Source": "winget"
+  },
+  {
+    "Id": "Microsoft.WindowsAppRuntime.1.2",
+    "Name": "Windows App SDK",
+    "Version": "1.2.5",
+    "Source": "winget"
+  },
+  {
+    "Id": "Microsoft.WindowsAppRuntime.1.3",
+    "Name": "Windows App Runtime",
+    "Version": "1.3.3",
+    "Source": "winget"
+  },
+  {
+    "Id": "Microsoft.WindowsAppRuntime.1.4",
+    "Name": "Windows App Runtime",
+    "Version": "1.4.7",
+    "Source": "winget"
+  },
+  {
+    "Id": "Microsoft.WindowsAppRuntime.1.5",
+    "Name": "Windows App Runtime 1.5",
+    "Version": "1.5.9",
+    "Source": "winget"
+  },
+  {
+    "Id": "Microsoft.WindowsAppRuntime.1.6",
+    "Name": "Windows App Runtime 1.6",
+    "Version": "1.6.5",
+    "Source": "winget"
+  },
+  {
+    "Id": "Microsoft.WindowsAppRuntime.1.7",
+    "Name": "Windows App Runtime 1.7",
+    "Version": "1.7.9",
+    "Source": "winget"
+  },
+  {
+    "Id": "Microsoft.WindowsAppRuntime.1.8",
+    "Name": "Windows App Runtime 1.8",
+    "Version": "1.8.12",
+    "Source": "winget"
+  },
+  {
+    "Id": "Microsoft.WindowsAppRuntime.2",
+    "Name": "Windows App Runtime 2.0",
+    "Version": "2.7.2.0",
+    "Source": "winget"
+  },
+  {
+    "Id": "Microsoft.WindowsPCHealthCheck",
+    "Name": "Windows PC Health Check",
+    "Version": "3.6.2204.08001",
+    "Source": "winget"
+  },
+  {
+    "Id": "Microsoft.WindowsTerminal",
+    "Name": "Windows Terminal",
+    "Version": "1.25.3131.0",
+    "Source": "winget"
+  },
+  {
+    "Id": "Mozilla.Thunderbird.ESR",
+    "Name": "Mozilla Thunderbird ESR (en-US)",
+    "Version": "140.1.1",
+    "Source": "winget"
+  },
+  {
+    "Id": "Ollama.Ollama",
+    "Name": "Ollama",
+    "Version": "0.3.6",
+    "Source": "winget"
+  },
+  {
+    "Id": "Oracle.VirtualBox",
+    "Name": "Oracle VirtualBox",
+    "Version": "7.2.0",
+    "Source": "winget"
+  },
+  {
+    "Id": "Plex.Plex",
+    "Name": "Plex",
+    "Version": "1.102.0",
+    "Source": "winget"
+  },
+  {
+    "Id": "Plex.PlexMediaServer",
+    "Name": "Plex Media Server",
+    "Version": "1.41.0.8994",
+    "Source": "winget"
+  },
+  {
+    "Id": "Proton.ProtonDrive",
+    "Name": "Proton Drive",
+    "Version": "1.8.1",
+    "Source": "winget"
+  },
+  {
+    "Id": "Proton.ProtonMail",
+    "Name": "Proton Mail",
+    "Version": "1.6.1",
+    "Source": "winget"
+  },
+  {
+    "Id": "Proton.ProtonPass",
+    "Name": "Proton Pass",
+    "Version": "1.27.2",
+    "Source": "winget"
+  },
+  {
+    "Id": "Proton.ProtonVPN",
+    "Name": "Proton VPN",
+    "Version": "4.2.1",
+    "Source": "winget"
+  },
+  {
+    "Id": "Rainmeter.Rainmeter",
+    "Name": "Rainmeter",
+    "Version": "< 4.5.26.3894",
+    "Source": "winget"
+  },
+  {
+    "Id": "Tailscale.Tailscale",
+    "Name": "Tailscale",
+    "Version": "1.106.5",
+    "Source": "winget"
+  },
+  {
+    "Id": "TheDocumentFoundation.LibreOffice",
+    "Name": "LibreOffice",
+    "Version": "25.2.5.2",
+    "Source": "winget"
+  },
+  {
+    "Id": "VentisMedia.MediaMonkey.4",
+    "Name": "MediaMonkey",
+    "Version": "4.1",
+    "Source": "winget"
+  },
+  {
+    "Id": "Zoom.Zoom.EXE",
+    "Name": "Zoom Workplace (EXE)",
+    "Version": "6.5.9 (11873)",
+    "Source": "winget"
+  },
+  {
+    "Id": "writage.writage",
+    "Name": "Writage",
+    "Version": "3.3.1.0",
+    "Source": "winget"
+  }
+]

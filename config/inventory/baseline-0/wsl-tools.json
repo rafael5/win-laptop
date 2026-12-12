@@ -1,0 +1,42 @@
+[
+  {
+    "Distro": "Ubuntu",
+    "Tool": "claude",
+    "Output": "lsd exists; aliasing ls->lsd"
+  },
+  {
+    "Distro": "Ubuntu",
+    "Tool": "gh",
+    "Output": "lsd exists; aliasing ls->lsd"
+  },
+  {
+    "Distro": "Ubuntu",
+    "Tool": "git",
+    "Output": "lsd exists; aliasing ls->lsd"
+  },
+  {
+    "Distro": "Ubuntu",
+    "Tool": "go",
+    "Output": "lsd exists; aliasing ls->lsd"
+  },
+  {
+    "Distro": "Ubuntu",
+    "Tool": "mise",
+    "Output": "lsd exists; aliasing ls->lsd"
+  },
+  {
+    "Distro": "Ubuntu",
+    "Tool": "node",
+    "Output": "lsd exists; aliasing ls->lsd"
+  },
+  {
+    "Distro": "Ubuntu",
+    "Tool": "npm",
+    "Output": "lsd exists; aliasing ls->lsd"
+  },
+  {
+    "Distro": "Ubuntu",
+    "Tool": "python3",
+    "Output": "lsd exists; aliasing ls->lsd"
+  }
+]

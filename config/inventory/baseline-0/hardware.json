@@ -1,0 +1,12 @@
+[
+  {
+    "Manufacturer": "Dell Inc.",
+    "Model": "Latitude 5320",
+    "MemoryGB": 32,
+    "BiosVersion": "1.41.0",
+    "BiosDate": "2024-11-12",
+    "SecureBoot": false,
+    "TpmPresent": true,
+    "TpmReady": true
+  }
+]
