@@ -1,4 +1,4 @@
-# win11-laptop
+# win-laptop
 
 Single source of truth for the Windows laptop: specifications, decisions, runbooks, configuration, hardening scripts and run reports.
 
