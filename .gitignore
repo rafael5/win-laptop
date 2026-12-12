@@ -1,0 +1,26 @@
+# Secrets: never commit
+*.pem
+*.key
+*.pfx
+*.p12
+id_*
+!id_*.pub
+*.kdbx
+*recovery*key*
+*.bek
+.env
+.env.*
+secrets/
+
+# Local run output not meant for the repo (reports/ is committed)
+*.log
+transcripts/
+tmp/
+
+# OS and editor files
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
