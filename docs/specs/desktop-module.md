@@ -56,7 +56,7 @@ Kept in `config/desktop/settings.json` (registry values, or SystemParametersInfo
 Capture the current desktop so it can be rebuilt faithfully:
 
 1. Rainmeter layout: done 2026-12-12 (`config/desktop/rainmeter/Rainmeter.ini`; the skins are Rainmeter's own).
-2. Take screenshots of the desktop, Start menu and taskbar, and save them in `docs/desktop/`.
+2. Screenshots: done 2026-12-12 (`docs/desktop/windows10-*.jpg`; a work thumbnail in the Start menu is greyed out). They show the taskbar at the top with folder toolbars (Desktop, rafael, My Drive), the old search box, and Windows' own wallpaper `C:\Windows\Web\Wallpaper\Theme1\img3.jpg`.
 3. Note the WindowBlinds skin's look (colours, title-bar style) so the closest settings can be chosen in Windows 11 dark mode and StartAllBack.
 
 ## 5. Acceptance checklist
