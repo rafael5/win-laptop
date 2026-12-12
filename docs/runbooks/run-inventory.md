@@ -4,13 +4,19 @@ The inventory is read-only: it records what is on the laptop and changes nothing
 
 ## Before the first run
 
-1. Clone the repo on the laptop (Git for Windows, HTTPS).
+1. Clone the repo on the laptop to `$HOME\git\rafael5\win-laptop` (decision 0003), using Git for Windows over HTTPS:
+
+   ```powershell
+   New-Item -ItemType Directory -Path "$HOME\git\rafael5" -Force | Out-Null
+   git clone https://github.com/rafael5/win-laptop.git "$HOME\git\rafael5\win-laptop"
+   ```
+
 2. Sign in as your daily user at least once, so that account's settings are loaded.
 3. Optional but recommended: install the `Microsoft.WinGet.Client` PowerShell module. With it, winget apps are listed by name and linked to the matching entries in Windows' installed-programs list. Without it, winget apps appear by ID only.
 
 ## Capture
 
-Open PowerShell **as administrator** in the repo folder. The script is not signed yet, so allow it for this one process:
+Open PowerShell **as administrator** and go to the repo folder (`Set-Location "$HOME\git\rafael5\win-laptop"`). The script is not signed yet, so allow it for this one process:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass

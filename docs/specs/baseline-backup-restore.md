@@ -82,10 +82,10 @@ The include and exclude lists live in `config/backup/`.
 Goal: from a blank laptop to a working, hardened machine with your data, using only the repo, the backup and the password manager.
 
 1. **Install Windows** from Microsoft's media, set up offline with a local account.
-2. **Install Git** with winget and clone the repo over HTTPS.
+2. **Install Git** with winget and clone the repo over HTTPS to `$HOME\git\rafael5\win-laptop` (decision 0003).
 3. **Run Apply** with the firewall and app control in learning mode. It reinstalls every app on the keep list and applies all settings and policies.
 4. **Join Tailscale** as a new device. Generate new SSH keys for this laptop and add them to GitHub and Mint; old keys are never copied across.
-5. **Install WSL and Ubuntu 24.04**, then run the Linux-side setup from the dev environment spec. Clone projects from GitHub.
+5. **Install WSL and Ubuntu 24.04**, then run the Linux-side setup from the dev environment spec. Clone projects from GitHub into `~/git/<owner>/<repo>`.
 6. **Restore data** from the restic repository on Mint into the home folder.
 7. **Run Audit and compare the inventory** with the latest committed baseline. A clean diff means the restore is complete; differences are fixed in the repo, not by hand.
 8. **Enforce** the firewall and app control once everything works (hardening spec rollout).
