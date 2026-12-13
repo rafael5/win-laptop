@@ -144,6 +144,8 @@ Goal: WSL2 Ubuntu 24.04 is a full dev machine matching Mint and runs VistA; nati
 1. Add the OpenSSH Server optional feature; set the service to start automatically.
 2. Set the default SSH shell to PowerShell 7, so commands from Mint run in PowerShell.
 3. Put the public keys for Mint and your laptop in the test account's authorized keys file. Turn password login off.
+
+*As built (2026-12-13, `Invoke-Rebuild.ps1 -Step Ssh`, rebuild module spec):* the test account doesn't exist yet, so keys go to `rafael` (an administrator: `C:\ProgramData\ssh\administrators_authorized_keys`), from `config/ssh/authorized_keys`. The SSH shell is Windows PowerShell 5.1, not PowerShell 7: PowerShell 7 here is the Store (MSIX) package, whose per-user app alias is unreliable as sshd's default shell; run `pwsh` from the session when 7 is needed. Port 22 and port 2222 (WSL sshd, keys only, `AllowUsers rafael@100.64.0.0/10`) are open to the tailnet only.
 4. Allow port 22 in Windows Firewall from the Tailscale address range only.
 
 **WSL2: VistA and secondary development**

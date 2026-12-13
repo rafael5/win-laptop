@@ -10,7 +10,7 @@ This is the procedure as it was run on 2026-12-12 (Dell Latitude 5320, Windows 1
 | --- | --- |
 | 1 to 4, 5.1 to 5.5 | Done 2026-12-12 |
 | 3 Windows Update | To do |
-| 5.6 By hand, 5.7 Harden, 6 Afterwards | To do (widgets in 5.6 done) |
+| 5.6 By hand, 5.7 Harden, 5.8 Ssh, 6 Afterwards | To do (widgets in 5.6 done) |
 
 ## 1. Before the install
 
@@ -169,6 +169,24 @@ After the restart, in a new admin window (run the `Set-Location` line first):
 ```
 
 Then check WSL, VS Code, Tailscale and Git still work.
+### 5.8 Ssh
+
+SSH from the tailnet into this laptop: Windows on port 22 (lands in Windows PowerShell), Ubuntu on port 2222. Keys only, user `rafael` only, tailnet addresses only. Needs the public key of each machine that may connect in `config/ssh/authorized_keys`, one line each; on minty that is the output of `cat ~/.ssh/id_ed25519.pub`. Ubuntu must be set up (step 5.4). Takes a few minutes the first time (Windows downloads the OpenSSH server).
+
+```powershell
+.\scripts\Invoke-Rebuild.ps1 -Step Ssh
+.\scripts\Invoke-Rebuild.ps1 -Step Ssh -Apply
+.\scripts\Invoke-Rebuild.ps1 -Step Ssh
+```
+
+Then, on minty:
+
+```bash
+ssh rafael@dell-win11 'whoami; $PSVersionTable.PSVersion.ToString()'
+ssh -p 2222 rafael@dell-win11 'whoami; uname -r'
+```
+
+Ubuntu's sshd answers only while Ubuntu is running (open an Ubuntu tab, or any `wsl` command, after a restart).
 ## 6. Afterwards
 
 1. Sign in to Tailscale as a new device; remove the old laptop's entry in the Tailscale admin console.
@@ -177,7 +195,7 @@ Then check WSL, VS Code, Tailscale and Git still work.
 4. Final check, in an admin window after the `Set-Location` line: every line should be `[ok]`.
 
 ```powershell
-'Apps', 'Firmware', 'Desktop', 'Wsl', 'VistaForge', 'Harden' | ForEach-Object { .\scripts\Invoke-Rebuild.ps1 -Step $_ }
+'Apps', 'Firmware', 'Desktop', 'Wsl', 'VistaForge', 'Harden', 'Ssh' | ForEach-Object { .\scripts\Invoke-Rebuild.ps1 -Step $_ }
 ```
 
 ## If something goes wrong

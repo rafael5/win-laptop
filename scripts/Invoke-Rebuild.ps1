@@ -13,6 +13,7 @@
     Wsl         .wslconfig, Ubuntu-24.04, /etc/wsl.conf, then the vista-forge VistA setup.  Admin.
     VistaForge  The vista-forge toolkit on Windows, with its own installer.
     Harden      config/hardening/settings.json (hardening spec, week-1 settings).  Admin.
+    Ssh         SSH from the tailnet: Windows sshd on 22, Ubuntu sshd on 2222, keys in config/ssh.  Admin.
 
 .EXAMPLE
     .\scripts\Invoke-Rebuild.ps1 -Step Apps          # see what would change
@@ -21,7 +22,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)]
-    [ValidateSet('Apps', 'Firmware', 'Desktop', 'Wsl', 'VistaForge', 'Harden')]
+    [ValidateSet('Apps', 'Firmware', 'Desktop', 'Wsl', 'VistaForge', 'Harden', 'Ssh')]
     [string]$Step,
     [switch]$Apply,
     [string]$RepoRoot = (Split-Path -Parent $PSScriptRoot)
@@ -179,5 +180,86 @@ switch ($Step) {
         Write-Output 'Hardening settings (config/hardening/settings.json):'
         Invoke-SettingsFile (Join-Path $config 'hardening\settings.json')
         if ($Apply) { Write-Output 'Restart Windows to finish (services, UAC and policies take effect after a restart).' }
+    }
+    'Ssh' {
+        if ($Apply) { Assert-Admin }
+        $tailnet = '100.64.0.0/10'
+        $keysFile = Join-Path $config 'ssh\authorized_keys'
+        if (-not ((Test-Path -LiteralPath $keysFile) -and ((Get-Content -Raw $keysFile) -match 'ssh-'))) { throw 'config/ssh/authorized_keys has no public key: add the key of each machine that may connect, one line each.' }
+        $keys = (Get-Content -Raw $keysFile) -replace "`r`n", "`n"
+        $winConf = (Get-Content -Raw (Join-Path $config 'ssh\sshd_config')) -replace "`r`n", "`n"
+        $wslConf = (Get-Content -Raw (Join-Path $config 'ssh\sshd-wsl.conf')) -replace "`r`n", "`n"
+        $sshDir = Join-Path $env:ProgramData 'ssh'
+        $adminKeys = Join-Path $sshDir 'administrators_authorized_keys'
+        $shell = [pscustomobject]@{ kind = 'registry'; path = 'HKLM\SOFTWARE\OpenSSH'; name = 'DefaultShell'; type = 'String'; value = (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe') }
+        $utf8 = New-Object System.Text.UTF8Encoding $false
+        function Test-Text([string]$Path, [string]$Want) { (Test-Path -LiteralPath $Path) -and (((Get-Content -Raw $Path) -replace "`r`n", "`n") -eq $Want) }
+        function ConvertTo-B64([string]$Text) { [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($Text)) }
+
+        # Windows: OpenSSH server on 22.
+        $hasServer = Test-Path -LiteralPath (Join-Path $env:SystemRoot 'System32\OpenSSH\sshd.exe')
+        $confOk = Test-Text (Join-Path $sshDir 'sshd_config') $winConf
+        $keysOk = Test-Text $adminKeys $keys
+        $shellOk = Test-RbSettingMatch -Desired $shell.value -Current (Get-RbSettingValue $shell) -Type 'String'
+        $svc = Get-Service sshd -ErrorAction SilentlyContinue
+        $svcOk = [bool]($svc -and $svc.Status -eq 'Running' -and $svc.StartType -eq 'Automatic')
+        $rule = Get-NetFirewallRule -Name 'OpenSSH-Server-In-TCP' -ErrorAction SilentlyContinue
+        $ruleOk = [bool]($rule -and ((@($rule | Get-NetFirewallAddressFilter).RemoteAddress -join ',') -match '^100\.64\.0\.0/(10|255\.192\.0\.0)$'))
+        $hvRule = Get-NetFirewallHyperVRule -Name 'WSL-SSH-2222' -ErrorAction SilentlyContinue
+        $checks = @(
+            @($hasServer, 'Windows OpenSSH server installed'),
+            @($confOk, 'sshd_config from config/ssh'),
+            @($keysOk, 'administrators_authorized_keys from config/ssh/authorized_keys'),
+            @($shellOk, 'SSH sessions open in Windows PowerShell'),
+            @($svcOk, 'sshd running, starts automatically'),
+            @($ruleOk, "firewall: port 22 from $tailnet only"),
+            @([bool]$hvRule, "WSL firewall: port 2222 from $tailnet")
+        )
+        foreach ($i in $checks) { if ($i[0]) { Write-Item 'ok' $i[1] } else { Write-Item 'change' $i[1] } }
+
+        # Ubuntu: OpenSSH server on 2222, checked in one call.
+        $probe = 'echo pkg=$(dpkg-query -W -f=''${Status}'' openssh-server 2>/dev/null); echo conf=$(base64 -w0 /etc/ssh/sshd_config.d/laptop.conf 2>/dev/null); echo keys=$(base64 -w0 /home/rafael/.ssh/authorized_keys 2>/dev/null); echo svc=$(systemctl is-active ssh.service 2>/dev/null)'
+        $state = @{}
+        foreach ($line in (Invoke-RbNative 'wsl.exe' @('-d', $distro, '-u', 'root', '--exec', 'bash', '-c', "echo $(ConvertTo-B64 $probe) | base64 -d | bash")).Output) {
+            $kv = "$line".Split('=', 2)
+            if ($kv.Count -eq 2) { $state[$kv[0].Trim()] = $kv[1].Trim() }
+        }
+        $wslOk = ($state['pkg'] -match 'ok installed') -and ($state['conf'] -eq (ConvertTo-B64 $wslConf)) -and ($state['keys'] -eq (ConvertTo-B64 $keys)) -and ($state['svc'] -eq 'active')
+        if ($wslOk) { Write-Item 'ok' 'Ubuntu sshd on 2222, keys from config/ssh/authorized_keys' }
+        else { Write-Item 'change' "Ubuntu sshd on 2222 (package: $($state['pkg']); service: $($state['svc']))" }
+
+        if ($Apply) {
+            if (-not $hasServer) { Add-WindowsCapability -Online -Name 'OpenSSH.Server~~~~0.0.1.0' | Out-Null }
+            if (-not (Test-Path -LiteralPath $sshDir)) { New-Item -ItemType Directory -Path $sshDir | Out-Null }
+            [IO.File]::WriteAllText((Join-Path $sshDir 'sshd_config'), $winConf, $utf8)
+            [IO.File]::WriteAllText($adminKeys, $keys, $utf8)
+            # sshd ignores this file unless only Administrators and SYSTEM can change it.
+            $null = Invoke-RbNative 'icacls.exe' @($adminKeys, '/inheritance:r', '/grant', '*S-1-5-32-544:F', '/grant', '*S-1-5-18:F')
+            if (-not $shellOk) { Write-RbSettingValue $shell }
+            Set-Service sshd -StartupType Automatic
+            Restart-Service sshd
+            if (Get-NetFirewallRule -Name 'OpenSSH-Server-In-TCP' -ErrorAction SilentlyContinue) { Set-NetFirewallRule -Name 'OpenSSH-Server-In-TCP' -RemoteAddress $tailnet }
+            else { New-NetFirewallRule -Name 'OpenSSH-Server-In-TCP' -DisplayName 'OpenSSH Server (sshd)' -Direction Inbound -Protocol TCP -LocalPort 22 -Action Allow -RemoteAddress $tailnet | Out-Null }
+            if (-not $hvRule) { New-NetFirewallHyperVRule -Name 'WSL-SSH-2222' -DisplayName 'WSL sshd 2222 from the tailnet' -Direction Inbound -VMCreatorId '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -Protocol TCP -LocalPorts 2222 -RemoteAddresses $tailnet -Action Allow | Out-Null }
+
+            $setup = @(
+                'set -e',
+                'export DEBIAN_FRONTEND=noninteractive',
+                'dpkg-query -W -f=''${Status}'' openssh-server 2>/dev/null | grep -q ''ok installed'' || { apt-get update -qq; apt-get install -y -qq openssh-server; }',
+                "echo $(ConvertTo-B64 $wslConf) | base64 -d > /etc/ssh/sshd_config.d/laptop.conf",
+                'install -d -m 700 -o rafael -g rafael /home/rafael/.ssh',
+                "echo $(ConvertTo-B64 $keys) | base64 -d > /home/rafael/.ssh/authorized_keys",
+                'chown rafael:rafael /home/rafael/.ssh/authorized_keys',
+                'chmod 600 /home/rafael/.ssh/authorized_keys',
+                'mkdir -p /run/sshd',
+                'sshd -t',
+                'systemctl disable --now ssh.socket 2>/dev/null || true',
+                'systemctl enable ssh.service',
+                'systemctl restart ssh.service'
+            ) -join "`n"
+            $r = Invoke-RbNative 'wsl.exe' @('-d', $distro, '-u', 'root', '--exec', 'bash', '-c', "echo $(ConvertTo-B64 $setup) | base64 -d | bash")
+            if ($r.ExitCode -ne 0) { throw "Ubuntu sshd setup failed: $($r.Output -join ' ')" }
+            Write-Output 'From minty: ssh rafael@dell-win11 (Windows) and ssh -p 2222 rafael@dell-win11 (Ubuntu).'
+        }
     }
 }
