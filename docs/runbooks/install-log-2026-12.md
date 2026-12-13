@@ -8,7 +8,7 @@ The runbooks were split by component on 2026-12-13 (decision 0011); the table us
 
 | Part | State |
 | --- | --- |
-| `new-machine.md` 1 to 4 | Done 2026-12-12. Windows Update: still to finish (install until nothing is left, restart) |
+| `new-machine.md` 1 to 4 | Done 2026-12-12. Windows Update finished 2026-12-13 (nothing left to install) |
 | `apps.md` | Done 2026-12-12 |
 | `remote-access.md` | Done 2026-12-13: Tailscale (`dell-win11`); access rules checked; RustDesk direct IP access, permanent password, IP whitelist; phone and Mac connect by Tailscale address |
 | `updates.md` | Firmware done 2026-12-12. Active hours 07:00 to 01:00 to set by hand |
