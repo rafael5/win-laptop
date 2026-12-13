@@ -47,7 +47,7 @@ An attack or a data leak has to get past every layer. The audit trail watches al
 
 Decision 0007. Hardening is one more step of the rebuild script, not a separate tool: `scripts/Invoke-Rebuild.ps1 -Step Harden` reads `config/hardening/settings.json` and works like the Desktop step (rebuild module spec). Without `-Apply` it lists every setting as `[ok]` or `[change]`, with the current value next to each change; with `-Apply` (administrator) it sets the ones that differ. A write Windows refuses is reported as `[failed]`, the rest still run, and the step then fails naming what was not set. Restart afterwards.
 
-Each entry in the settings file has an ID (`HRD-P` platform, `HRD-T` telemetry and AI, `HRD-N` network, `HRD-A` attack surface reduction, `HRD-L` logging), a plain-language description, a registry path, value name, type and value. All settings are registry values, most of them Group Policy keys under `HKLM\SOFTWARE\Policies`, so no LGPO tool is needed and Windows Update can't quietly undo them.
+Each entry in the settings file has an ID (`HRD-P` platform, `HRD-T` telemetry and AI, `HRD-N` network, `HRD-A` attack surface reduction, `HRD-L` logging, `HRD-S` services), a plain-language description, a registry path, value name, type and value. All settings are registry values, most of them Group Policy keys under `HKLM\SOFTWARE\Policies`, so no LGPO tool is needed and Windows Update can't quietly undo them.
 
 **Rollback.** The `[change]` lines of the run before `-Apply` show each old value (or "not set"). To undo one setting, take it out of the settings file and set the old value back by hand (or delete a value that was not set before), then record it in the runbook.
 
@@ -62,6 +62,9 @@ Each entry in the settings file has an ID (`HRD-P` platform, `HRD-T` telemetry a
 | 3 Network (learning phase) | LLMNR off; file sharing server and Remote Registry disabled; firewall logs dropped and allowed connections on private and public networks |
 | 4 App control (audit) | The eight attack surface reduction rules below, in audit mode |
 | 5 Logging | PowerShell 5.1 and 7 script block logging; PowerShell log 256 MB, Security 256 MB, System and Application 64 MB |
+| 6 Services (decision 0009) | Disabled: network discovery (SSDP, UPnP, Function Discovery, Network Connected Devices Auto-Setup, Windows Connect Now); NetBIOS helper; WinRM, WebDAV client, Remote Desktop Services; compatibility inventory, compatibility assistant, Error Reporting, Windows AI host; Print Spooler and printer notifications; geolocation and maps; Xbox; phone, telephony, SMS, mobile hotspot, payments and wallet; media sharing, retail demo, parental controls, SNMP trap, iSCSI |
+
+**Services that are never disabled.** SSH, Tailscale, WSL and RustDesk depend on these, so no hardening entry may disable them; a test in `tests/` enforces the list: sshd, Tailscale, RustDesk, WSLService, vmcompute, hns, HvHost, nvagent, SharedAccess (WSL networking), iphlpsvc, BFE and mpssvc (firewall), Dnscache (MagicDNS), Dhcp, nsi, netprofm, NlaSvc, Wcmsvc, WlanSvc, LanmanWorkstation, RpcSs, RpcEptMapper, DcomLaunch, Schedule (it runs the `Start Ubuntu` task), WinHttpAutoProxySvc, CryptSvc, EventLog, WinDefend, wuauserv, UsoSvc, DoSvc, DellClientManagementService (Dell Command Update).
 
 Widgets are off through `gpedit.msc` (desktop module spec): Windows refuses that policy from a script. Built-in Administrator and Guest are disabled by Windows already.
 
@@ -81,6 +84,7 @@ Widgets are off through `gpedit.msc` (desktop module spec): Windows refuses that
 | OneDrive uninstall | Uninstalls need your go-ahead each time; its sync is already blocked by policy |
 | Telemetry scheduled tasks, NetBIOS, WPAD, per-app privacy permissions, PowerShell transcription | Little gain over what is set (DiagTrack is off), or per-interface and per-app settings that need more machinery; transcripts would also record secrets typed at the prompt |
 | Firefox policy file | Firefox isn't installed yet |
+| IPsec and VPN services, Bluetooth, fingerprint reader, Connected Devices, whesvc | Kept by choice (decision 0009); Tailscale doesn't need IPsec, but Windows VPN connections would |
 
 **Starting point.** Microsoft's Windows 11 security baseline (Security Compliance Toolkit) remains the reference to compare against quarterly.
 

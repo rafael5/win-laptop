@@ -225,7 +225,7 @@ ssh-keygen -R '[dell-win11.warg-torino.ts.net]:2222'
 
 ### 5.9 Harden (last)
 
-Hardening, week 1 (hardening spec): UAC asks for a password, telemetry and AI features off, firewall logging, attack surface reduction rules in audit mode, PowerShell logging. Last, because it changes UAC, locking and remote access: everything else is set up and tested first. The first line saves the check to the Desktop; its `[change]` lines are the old values, the only record for undoing a setting.
+Hardening, week 1 (hardening spec): UAC asks for a password, telemetry and AI features off, firewall logging, attack surface reduction rules in audit mode, PowerShell logging, and 33 unneeded services disabled (decision 0009). Last, because it changes UAC, locking and remote access: everything else is set up and tested first. The first line saves the check to the Desktop; its `[change]` lines are the old values, the only record for undoing a setting.
 
 ```powershell
 .\scripts\Invoke-Rebuild.ps1 -Step Harden > "$HOME\Desktop\harden-before.txt"
@@ -240,6 +240,8 @@ After the restart, in a new admin window (the `Set-Location` line first):
 ```
 
 Then check WSL, VS Code, Tailscale and Git still work, and from minty `ssh dell-win11 whoami` and `ssh -p 2222 dell-win11 whoami`. Firewall enforcement, app control, BitLocker PIN and a standard account follow later (hardening spec, "Not scripted yet").
+
+**Watch out:** printing is off (Print Spooler disabled, so Print to PDF too), and the laptop no longer shows up in other PCs' Network folder. Both are on purpose. To turn a service back on, follow decision 0009 (take its entry out of the settings file, set `Start` back to the value in `harden-before.txt`, restart).
 
 ## 6. Afterwards
 

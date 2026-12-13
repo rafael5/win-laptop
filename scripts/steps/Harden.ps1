@@ -10,13 +10,16 @@
     record for undoing a setting (decision 0007). Restart Windows afterwards.
 
     Settings (IDs): HRD-P platform, HRD-T telemetry and AI, HRD-N network,
-                    HRD-A attack surface reduction rules (audit mode), HRD-L logging.
+                    HRD-A attack surface reduction rules (audit mode), HRD-L logging,
+                    HRD-S services disabled (decision 0009; a test keeps SSH, Tailscale,
+                    WSL and networking services off that list).
     Config: config/hardening/settings.json
     Needs:  administrator
     Spec:   docs/specs/hardening-spec.md ("What -Step Harden sets now")
 
     Run it last in the rebuild: it changes UAC, locking and remote access, so the other
     steps and SSH are set up and tested first, then checked again after the restart.
+    Disabled services keep running until that restart; to undo one, see decision 0009.
 
 .EXAMPLE
     .\scripts\Invoke-Rebuild.ps1 -Step Harden > "$HOME\Desktop\harden-before.txt"

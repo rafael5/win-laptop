@@ -91,6 +91,18 @@ Describe 'Rebuild config files' {
             if ($x.kind -eq 'registry') { $x.type | Should -BeIn @('DWord', 'String') }
         }
     }
+    It 'hardening never disables a service that SSH, Tailscale, WSL, RustDesk or networking needs' {
+        # Keep in step with "Services that are never disabled" in docs/specs/hardening-spec.md.
+        $keep = 'sshd', 'Tailscale', 'RustDesk', 'WSLService', 'vmcompute', 'hns', 'HvHost', 'nvagent', 'SharedAccess',
+            'iphlpsvc', 'BFE', 'mpssvc', 'Dnscache', 'Dhcp', 'nsi', 'netprofm', 'NlaSvc', 'Wcmsvc', 'WlanSvc',
+            'LanmanWorkstation', 'RpcSs', 'RpcEptMapper', 'DcomLaunch', 'Schedule', 'WinHttpAutoProxySvc', 'CryptSvc',
+            'EventLog', 'WinDefend', 'wuauserv', 'UsoSvc', 'DoSvc', 'DellClientManagementService'
+        $disabled = @(Read-RbJsonArray (Join-Path $script:Root 'config/hardening/settings.json') |
+                Where-Object { $_.path -match '\\Services\\([^\\]+)$' -and $_.name -eq 'Start' -and $_.value -eq 4 } |
+                ForEach-Object { ($_.path -split '\\')[-1] })
+        $disabled.Count | Should -BeGreaterThan 0
+        foreach ($s in $disabled) { $s | Should -Not -BeIn $keep }
+    }
     It 'sshd configs: keys only, rafael only, no address part in AllowUsers (Windows sshd refuses it)' -ForEach @('config/ssh/sshd_config', 'config/ssh/sshd-wsl.conf') {
         $c = Get-Content -Raw (Join-Path $script:Root $_)
         $c | Should -Match '(?m)^PasswordAuthentication no'
