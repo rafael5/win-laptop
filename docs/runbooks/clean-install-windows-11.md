@@ -111,7 +111,7 @@ Restart-Computer
 
 ### 5.4 Desktop
 
-Desktop settings (desktop module spec): mouse-over window activation, classic right-click menu, dark mode, no ads or suggestions. Per user, so run it in your own account. Sign out and back in afterwards.
+Desktop settings (desktop module spec): mouse-over window activation, classic right-click menu, light mode, no ads or suggestions. Per user, so run it in your own account. Sign out and back in afterwards.
 
 ```powershell
 .\scripts\Invoke-Rebuild.ps1 -Step Desktop
@@ -119,7 +119,6 @@ Desktop settings (desktop module spec): mouse-over window activation, classic ri
 .\scripts\Invoke-Rebuild.ps1 -Step Desktop
 ```
 
-**Watch out:** dark mode (DSK-05a, DSK-05b) switched itself back to light once after being set. If a later check shows them as `[change]`, run the `-Apply` line again.
 ### 5.5 Wsl
 
 Copies `.wslconfig`, installs Ubuntu 24.04, writes `/etc/wsl.conf`, adds the task `Start Ubuntu` (starts Ubuntu with no window at each sign-in), then runs the vista-forge VistA setup inside Ubuntu (about 9 GB download).

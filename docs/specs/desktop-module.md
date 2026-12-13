@@ -9,7 +9,7 @@ Windows 11 Pro is made to look and work like the old Windows 10 desktop, without
 | Feature | Provided by | Kept in the repo as |
 | --- | --- | --- |
 | Activate and raise window on mouse-over | Windows setting (active window tracking) | Settings in the desktop settings file |
-| Classic right-click menus, dark mode, no ads or recommendations | Windows settings | Settings in the desktop settings file |
+| Classic right-click menus, light mode, no ads or recommendations | Windows settings | Settings in the desktop settings file |
 | No widgets | Group Policy (Allow widgets: Disabled) | Set by hand once in `gpedit.msc` (section 1) |
 | Windows 10 Start menu and taskbar | StartAllBack ($4.99 one-off licence per PC) | Set up by hand once; installed by the Apps step |
 | CPU, memory and network meters in the taskbar | XMeters | Set up by hand once; installed by the Apps step |
@@ -26,7 +26,7 @@ Kept in `config/desktop/settings.json` (registry values, or SystemParametersInfo
 | DSK-02 | Raise the hovered window to the front | On |
 | DSK-03 | Hover delay | 200 ms |
 | DSK-04 | Classic (Windows 10) right-click menu in Explorer | On |
-| DSK-05 | Apps and system theme | Dark |
+| DSK-05 | Apps and system theme | Light |
 | DSK-06 | Task View button, Copilot button, search box on taskbar | Off |
 | DSK-07 | Start recommendations, tips, suggested apps, lock-screen ads | Off |
 | DSK-08 | Show file extensions and hidden files in Explorer | On |
