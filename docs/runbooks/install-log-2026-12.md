@@ -12,7 +12,7 @@ The runbooks were split by component on 2026-12-13 (decision 0011); the table us
 | `apps.md` | Done 2026-12-12 |
 | `remote-access.md` | Done 2026-12-13: Tailscale (`dell-win11`); access rules checked; RustDesk direct IP access, permanent password, IP whitelist; phone and Mac connect by Tailscale address |
 | `updates.md` | Firmware done 2026-12-12. Active hours 07:00 to 01:00 set by hand 2026-12-13 |
-| `desktop.md` | Step done 2026-12-12; light mode since 2026-12-13. By hand: widgets and folder toolbars done 2026-12-13; StartAllBack, XMeters, Terminal default profile to do |
+| `desktop.md` | Step done 2026-12-12; light mode since 2026-12-13. By hand: widgets, folder toolbars and Terminal default profile done 2026-12-13; StartAllBack, XMeters to do |
 | `wsl-vista.md` | Done: Wsl and VistaForge 2026-12-12; VS Code sync on, toolkit extensions (m-vscode, vista-atlas, vista-compass) in Windows and in WSL, 2026-12-13 |
 | `ssh.md` | Done 2026-12-13; tested from minty on both ports |
 | `hardening.md` | Done 2026-12-13, all `[ok]` after the restart. Same day: RustDesk firewall rule, AC power (HRD-P12, P13); ASR to block except ransomware, PUA blocking (HRD-P14), all `[ok]`. Checked again after the Windows Update restart of 2026-12-13: all `[ok]`, RustDesk and SSH work. About 2026-12-20: ransomware rule to block |
