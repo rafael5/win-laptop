@@ -9,7 +9,7 @@ The laptop is wiped and Windows 11 Pro is installed clean, set up offline with a
 
 The laptop's role at first is narrow: a Windows dev and test laptop for the vista-forge toolkit releases, VS Code with the toolkit's extensions (VistA Compass, VistA Atlas, M Language Tools), and VistA under WSL. Main development stays on the Linux Mint server.
 
-App decisions for the old install are in `config/apps-decisions.json` (baseline-0 triage): 61 keep, 93 remove, 3 investigate. Only the essentials are reinstalled; the install list is `config/apps.json`.
+App decisions for the old install are in `config/apps-decisions.json` (baseline-0 triage): 61 keep, 93 remove, 3 investigate. Only the essentials are reinstalled; the install list is `config/apps.json`. (Revised 2026-12-12: the triage file and baseline-0 were removed after the install, decision 0006; they remain in git history.)
 
 Steps: `docs/runbooks/clean-install-windows-11.md`.
 

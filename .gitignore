@@ -12,7 +12,7 @@ id_*
 .env.*
 secrets/
 
-# Local run output not meant for the repo (reports/ is committed)
+# Local run output not meant for the repo
 *.log
 transcripts/
 tmp/
