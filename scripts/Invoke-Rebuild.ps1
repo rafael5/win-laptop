@@ -45,6 +45,7 @@ switch ($Step) {
 
     'Apps' {
         if ($Apply) { Assert-Admin }
+        if ($isAdmin -and $PSVersionTable.PSEdition -eq 'Core') { throw 'Run this step in Windows PowerShell 5.1 (powershell.exe): in PowerShell 7 Get-AppxProvisionedPackage fails with "Class not registered".' }
         $plan = Get-RbAppPlan -Apps (Read-RbJsonArray (Join-Path $config 'apps.json')) -InstalledIds (Get-RbWingetInstalledIds) -InstalledNames (Get-RbInstalledProgramNames)
         Write-Output 'Apps (config/apps.json):'
         foreach ($p in $plan) {
@@ -87,8 +88,9 @@ switch ($Step) {
 
     'Firmware' {
         Assert-Admin
-        $dcu = 'C:\Program Files\Dell\CommandUpdate\dcu-cli.exe'
-        if (-not (Test-Path -LiteralPath $dcu)) { throw 'Dell Command | Update is not installed: run -Step Apps -Apply first.' }
+        # The winget package (classic build) installs under Program Files (x86); the Universal build under Program Files.
+        $dcu = @('C:\Program Files (x86)\Dell\CommandUpdate\dcu-cli.exe', 'C:\Program Files\Dell\CommandUpdate\dcu-cli.exe') | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+        if (-not $dcu) { throw 'Dell Command | Update is not installed: run -Step Apps -Apply first.' }
         if ($Apply) {
             # Suspends BitLocker for one restart if it is on, so a BIOS update doesn't ask for the recovery key.
             $r = Invoke-RbNative $dcu @('/applyUpdates', '-reboot=disable', '-autoSuspendBitLocker=enable') -Interactive

@@ -15,7 +15,7 @@ Decision 0005. Wipes the laptop completely; nothing is carried over. After step 
 1. With the USB drive in, restart and press **F12** for the one-time boot menu; choose the USB drive.
 2. Choose **Windows 11 Pro** and **"I don't have a product key"**. The licence activates from the laptop's digital licence once online (Windows 10 Pro retail was activated, checked 2026-12-12).
 3. Choose **Custom: install Windows only**. Delete every partition on the internal disk (Disk 0) and install to the unallocated space. This erases everything on the laptop.
-4. The answer file finishes setup and signs in as `rafael`, which has **no password yet**. Set one at once: Ctrl+Alt+Del > Change a password (Windows also asks at the next sign-in). Keep it in Proton Pass. If setup instead asks for a Microsoft account, the answer file was not read: check it is at the root of the USB drive and start again.
+4. The answer file finishes setup and signs in as `rafael`, which has **no password yet**. Set one at once: Ctrl+Alt+Del > Change a password (Windows also asks at the next sign-in). Keep it in Proton Pass. If setup instead asks for a Microsoft account, the answer file was not read: see "Setup made a Microsoft account" at the end.
 
 ## 3. First checks
 
@@ -44,11 +44,15 @@ New-Item -ItemType Directory -Force -Path "$HOME\git\rafael5" | Out-Null
 git clone https://github.com/rafael5/win-laptop.git "$HOME\git\rafael5\win-laptop"
 Set-Location "$HOME\git\rafael5\win-laptop"
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+git config --global user.name "Rafael Richards"
+git config --global user.email "you@example.com"
 ```
+
+The last two lines give Git the author identity the repo's commits use; without them `git commit` stops with "Author identity unknown".
 
 ## 5. Rebuild with scripts
 
-Each step: run it without `-Apply` first and read what it will change, then run it with `-Apply`, then once more without `-Apply` to check. Use Windows PowerShell (Terminal's default tab) as administrator. Windows blocks scripts by default, so in every new window (after a restart, for example) first run:
+Each step: run it without `-Apply` first and read what it will change, then run it with `-Apply`, then once more without `-Apply` to check. Use Windows PowerShell 5.1 (Terminal's default tab) as administrator, not PowerShell 7: in 7 the Apps step's Store-app check fails ("Class not registered"), so the script refuses to run there. Claude Code's shell is PowerShell 7, so from Claude run steps as `powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "& .\scripts\Invoke-Rebuild.ps1 -Step Apps"` (not `-File`, which leaves `$PSScriptRoot` empty in 5.1). Claude Code and VS Code install per user: every account that needs them runs step 5.1 itself. Windows blocks scripts by default, so in every new window (after a restart, for example) first run:
 
 ```powershell
 Set-Location "$HOME\git\rafael5\win-laptop"; Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
@@ -84,4 +88,5 @@ Commit the capture and the diff report. `baseline-0` stays as the record of the 
 - **A rebuild step fails:** read its message, fix the cause, run the same step again. Every step checks first and only does what is still missing.
 - **Setup fails or Windows won't start:** boot the USB drive again (F12) and start over from step 2. Nothing of value is on the laptop, so a second install costs only time.
 - **No going back to Windows 10:** the old install is erased at step 2.3. That is accepted (decision 0005).
+- **Setup made a Microsoft account** (the answer file was not read; the profile folder is named from the email, e.g. `C:\Users\rmric`): don't rename the account or its folder. From that account, in an admin Windows PowerShell, create the local admin `rafael` with no password, which must be changed at first sign-in: `New-LocalUser -Name rafael -FullName Rafael -NoPassword; Add-LocalGroupMember -Group Administrators -Member rafael; net user rafael /logonpasswordchg:yes`. Sign in as `rafael`, set the password, and go on from step 4 (skip the Git install if it is already there) and step 5.1 again (for the per-user apps). Once `rafael` works, delete the Microsoft account and its profile (Settings > Accounts > Other users > Remove).
 - **Not activated after a day online:** Settings > System > Activation > Troubleshoot; the retail digital licence belongs to this hardware.

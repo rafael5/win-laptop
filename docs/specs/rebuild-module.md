@@ -6,8 +6,8 @@ Dec 12, 2026
 
 | Step | Config | With -Apply |
 | --- | --- | --- |
-| Apps | `config/apps.json`, `config/appx-remove.json` | Installs missing winget apps; installs the latest RustDesk `.msi` from GitHub (not in winget); removes the listed bundled Store apps for all users and from the image |
-| Firmware | none | Dell Command \| Update applies BIOS, firmware and driver updates, no automatic restart (BitLocker suspended for one restart if on) |
+| Apps | `config/apps.json`, `config/appx-remove.json` | Installs missing winget apps; installs the latest RustDesk `.msi` from GitHub (not in winget); removes the listed bundled Store apps for all users and from the image. Refuses to run as admin in PowerShell 7, where `Get-AppxProvisionedPackage` fails ("Class not registered"). Claude Code and VS Code install per user: run this step again in each account that needs them |
+| Firmware | none | Dell Command \| Update (`dcu-cli.exe` under `Program Files (x86)`, where the winget package puts it, or `Program Files`) applies BIOS, firmware and driver updates, no automatic restart (BitLocker suspended for one restart if on) |
 | Desktop | `config/desktop/settings.json` | Sets the desktop settings that differ (desktop module spec). HKLM settings need admin |
 | Wsl | `config/wsl/.wslconfig`, `config/wsl/wsl.conf` | Copies `.wslconfig`, installs Ubuntu-24.04 (asks for a Linux user and password), writes `/etc/wsl.conf`, then runs the vista-forge toolkit's `setup-wsl-vista-dev.sh` inside Ubuntu (Docker, toolkit, disposable VistA) unless `vehu-dev:ready` exists |
 | VistaForge | none | Runs the toolkit's own `install-windows.ps1` (checks SHA256SUMS, puts `m` and `v` on the Path, installs the VS Code extensions) |
