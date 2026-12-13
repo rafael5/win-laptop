@@ -15,7 +15,7 @@ Windows 11 Pro was installed clean on 2026-12-12 and is being rebuilt with [`doc
 | `docs/specs/` | Specs: rebuild module, desktop module, dev environment, hardening, backup and restore |
 | `docs/decisions/` | One short record per decision: what was chosen, why, date |
 | `docs/runbooks/` | Clean install of Windows 11 Pro and rebuild from the repo |
-| `config/` | Answer file, app lists, desktop settings, WSL settings |
+| `config/` | Answer file, app lists, desktop and hardening settings, WSL settings |
 | `scripts/` | `Invoke-Rebuild.ps1` (checks by default, `-Apply` to change) and its module |
 | `tests/` | Pester tests, run by GitHub Actions on PowerShell 7 and Windows PowerShell 5.1 |
 

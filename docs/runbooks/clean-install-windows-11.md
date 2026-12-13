@@ -10,7 +10,7 @@ This is the procedure as it was run on 2026-12-12 (Dell Latitude 5320, Windows 1
 | --- | --- |
 | 1 to 4, 5.1 to 5.5 | Done 2026-12-12 |
 | 3 Windows Update | To do |
-| 5.6 By hand, 5.7 Hardening, 6 Afterwards | To do |
+| 5.6 By hand, 5.7 Harden, 6 Afterwards | To do (widgets in 5.6 done) |
 
 ## 1. Before the install
 
@@ -85,7 +85,7 @@ Set-Location "$HOME\git\rafael5\win-laptop"; Set-ExecutionPolicy -Scope Process 
 | 5.4 | `.\scripts\Invoke-Rebuild.ps1 -Step Wsl` | Copies `.wslconfig`, installs Ubuntu 24.04 (asks for a Linux user name and password: use `rafael`), writes `/etc/wsl.conf`, then runs the vista-forge VistA setup inside it (sudo asks for that password; about 9 GB download). If it says to restart, restart and run it again | Done. The first VistA setup was cut off while VistA was starting (the build container stopped with exit code 137); running the step again with `-Apply` finished it. The check then shows `[ok] VistA (vehu-dev:ready)` |
 | 5.5 | `.\scripts\Invoke-Rebuild.ps1 -Step VistaForge` | The vista-forge toolkit on Windows (`m`, `v`) and its VS Code extensions | Done: toolkit 0.1.18 |
 | 5.6 | By hand, once | **StartAllBack:** enter the licence; Windows 10 Start menu and taskbar; taskbar at the top, small icons. **XMeters:** right-click the taskbar > Toolbars > XMeters. **Folder toolbars:** right-click the taskbar > Toolbars > New toolbar, once each for `C:\Users\rafael`, `C:\Users\rafael\Desktop` and `\\wsl.localhost\Ubuntu-24.04\home\rafael` (with Ubuntu running). **No widgets:** `gpedit.msc` > Computer Configuration > Administrative Templates > Windows Components > Widgets > Allow widgets > Disabled. **Windows Terminal:** Settings > Default profile > PowerShell. **VS Code:** turn on Settings Sync | To do |
-| 5.7 | Hardening module | Minimal telemetry, accounts, firewall, app control in audit mode first (hardening spec). Written once the base install works | To do |
+| 5.7 | `.\scripts\Invoke-Rebuild.ps1 -Step Harden` | Hardening, week 1 (hardening spec): UAC asks for a password, telemetry and AI features off, firewall logging, attack surface reduction rules in audit mode, PowerShell logging. Restart afterwards. Save the output of the check before `-Apply`: it lists the old values, for undoing a setting. Firewall enforcement, app control, BitLocker PIN and a standard account follow later | To do |
 
 ## 6. Afterwards
 

@@ -45,28 +45,45 @@ An attack or a data leak has to get past every layer. The audit trail watches al
 
 ## Script design
 
-One PowerShell entry script, a set of modules, and a settings file that is the single statement of how the laptop should be. All of it lives in the private GitHub repo described in the next section, so every change is reviewed and dated.
+Decision 0007. Hardening is one more step of the rebuild script, not a separate tool: `scripts/Invoke-Rebuild.ps1 -Step Harden` reads `config/hardening/settings.json` and works like the Desktop step (rebuild module spec). Without `-Apply` it lists every setting as `[ok]` or `[change]`, with the current value next to each change; with `-Apply` (administrator) it sets the ones that differ. A write Windows refuses is reported as `[failed]`, the rest still run, and the step then fails naming what was not set. Restart afterwards.
 
-**Modes**
+Each entry in the settings file has an ID (`HRD-P` platform, `HRD-T` telemetry and AI, `HRD-N` network, `HRD-A` attack surface reduction, `HRD-L` logging), a plain-language description, a registry path, value name, type and value. All settings are registry values, most of them Group Policy keys under `HKLM\SOFTWARE\Policies`, so no LGPO tool is needed and Windows Update can't quietly undo them.
 
-| Mode | What it does | Changes the system |
-| --- | --- | --- |
-| Audit | Compares every setting to the settings file and lists matches and differences | No |
-| Apply | Sets everything that differs, module by module, after making a restore point and exporting current state | Yes |
-| Report | Writes a dated report (what was checked, what passed, what changed) into the repo | No |
-| Rollback | Restores the exported state from a chosen run | Yes |
+**Rollback.** The `[change]` lines of the run before `-Apply` show each old value (or "not set"). To undo one setting, take it out of the settings file and set the old value back by hand (or delete a value that was not set before), then record it in the runbook.
 
-**Rules for the script**
+**Not built, on purpose (keep it simple):** separate Report and Rollback modes, restore points, code signing, event-log logging of runs. Git history and the step's own output cover them; revisit if app control is enforced (it would need the script signed).
 
-- Idempotent: running Apply twice changes nothing the second time.
-- Every setting has an ID, a reason, the source it comes from (Microsoft baseline, CIS, or your own choice), and the editions it applies to.
-- Settings the edition can't enforce are reported as "not supported", never silently skipped.
-- Uses built-in tools only: PowerShell, Group Policy (through Microsoft's LGPO tool from the Security Compliance Toolkit), firewall and Defender cmdlets. No third-party "debloat" scripts run blind.
-- Each module can run alone, so a breakage can be traced to one module and rolled back.
-- Logs every run to the Windows event log and to a file.
-- Signed with your own code-signing certificate, so app control can allow the script itself.
+### What `-Step Harden` sets now (week 1 of the rollout)
 
-**Starting point.** Begin from Microsoft's Windows 11 security baseline (Security Compliance Toolkit), then layer the privacy and lockdown modules below on top.
+| Module | Settings |
+| --- | --- |
+| 1 Platform | UAC asks for a password on the secure desktop; no Microsoft account sign-in; lock after 5 minutes; Remote Desktop and Remote Assistance off; memory integrity and LSA protection checked (already on); feature updates deferred 60 days; lid close on battery hibernates |
+| 2 Telemetry and AI | Diagnostic data Required; DiagTrack and dmwappushservice disabled; no feedback prompts, tailored experiences, advertising ID, activity history, clipboard sync, inking and typing data, app launch tracking; Recall, Click to Do and Copilot off; no web or Bing results in search, no search highlights; location off; settings sync off; OneDrive can't sync; Edge: no background mode, startup boost, diagnostic data, ad personalization or sidebar; Error Reporting off; Defender never sends samples; MRT doesn't report; Delivery Optimization from Microsoft only |
+| 3 Network (learning phase) | LLMNR off; file sharing server and Remote Registry disabled; firewall logs dropped and allowed connections on private and public networks |
+| 4 App control (audit) | The eight attack surface reduction rules below, in audit mode |
+| 5 Logging | PowerShell 5.1 and 7 script block logging; PowerShell log 256 MB, Security 256 MB, System and Application 64 MB |
+
+Widgets are off through `gpedit.msc` (desktop module spec): Windows refuses that policy from a script. Built-in Administrator and Guest are disabled by Windows already.
+
+### Not scripted yet
+
+| Item | Why not yet |
+| --- | --- |
+| BitLocker with a startup PIN | Needs your go-ahead each time (CLAUDE.md); a by-hand step with `manage-bde`, recovery key into the password manager |
+| Firmware password, USB boot off | BIOS setup, by hand |
+| Standard daily account | A decision: daily work moves to a new account, and per-user apps (Claude Code, VS Code) and WSL belong to one account |
+| Outbound firewall allow-list and block | After 1 to 2 weeks of firewall logs (learning phase) |
+| App Control for Business policy | After the learning phase; then the script needs signing |
+| ASR rules to block mode | After a week of audit events |
+| Sysmon | Extra download and config file; add when the firewall allow-list is built |
+| Encrypted DNS | Choose the resolver first (Quad9 or NextDNS) |
+| WSL Hyper-V firewall | Together with sshd on 2222 (dev environment spec, Phase 4) |
+| Weekly scheduled audit | Run the step by hand for now |
+| OneDrive uninstall | Uninstalls need your go-ahead each time; its sync is already blocked by policy |
+| Telemetry scheduled tasks, NetBIOS, WPAD, per-app privacy permissions, PowerShell transcription | Little gain over what is set (DiagTrack is off), or per-interface and per-app settings that need more machinery; transcripts would also record secrets typed at the prompt |
+| Firefox policy file | Firefox isn't installed yet |
+
+**Starting point.** Microsoft's Windows 11 security baseline (Security Compliance Toolkit) remains the reference to compare against quarterly.
 
 ## Source control: one repo is the source of truth
 

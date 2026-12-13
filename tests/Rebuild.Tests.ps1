@@ -53,8 +53,8 @@ Describe 'Rebuild config files' {
             $names | Should -Not -Contain $keep
         }
     }
-    It 'desktop settings: unique IDs, known kinds and types' {
-        $s = Read-RbJsonArray (Join-Path $script:Root 'config/desktop/settings.json')
+    It '<_>: unique IDs, known kinds and types' -ForEach @('config/desktop/settings.json', 'config/hardening/settings.json') {
+        $s = Read-RbJsonArray (Join-Path $script:Root $_)
         @($s.id | Sort-Object -Unique).Count | Should -Be @($s).Count
         foreach ($x in $s) {
             $x.kind | Should -BeIn @('registry', 'spi')

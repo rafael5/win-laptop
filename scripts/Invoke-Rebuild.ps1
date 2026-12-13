@@ -12,6 +12,7 @@
     Desktop     config/desktop/settings.json.                                  Admin for HKLM settings.
     Wsl         .wslconfig, Ubuntu-24.04, /etc/wsl.conf, then the vista-forge VistA setup.  Admin.
     VistaForge  The vista-forge toolkit on Windows, with its own installer.
+    Harden      config/hardening/settings.json (hardening spec, week-1 settings).  Admin.
 
 .EXAMPLE
     .\scripts\Invoke-Rebuild.ps1 -Step Apps          # see what would change
@@ -20,7 +21,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)]
-    [ValidateSet('Apps', 'Firmware', 'Desktop', 'Wsl', 'VistaForge')]
+    [ValidateSet('Apps', 'Firmware', 'Desktop', 'Wsl', 'VistaForge', 'Harden')]
     [string]$Step,
     [switch]$Apply,
     [string]$RepoRoot = (Split-Path -Parent $PSScriptRoot)
@@ -39,6 +40,31 @@ function Assert-Admin {
     if (-not $isAdmin) { throw 'This needs an administrator window: open Windows Terminal with Run as administrator and run the same command.' }
 }
 
+function Invoke-SettingsFile([string]$Path) {
+    # Reports each setting (with its current value when it differs); with -Apply sets the ones that differ.
+    # A refused write is reported and the rest still run; the step then fails, naming what was not set.
+    $todo = @()
+    foreach ($s in (Read-RbJsonArray $Path)) {
+        $type = 'spi'
+        if ($s.kind -eq 'registry') { $type = $s.type }
+        $now = Get-RbSettingValue $s
+        if (Test-RbSettingMatch -Desired $s.value -Current $now -Type $type) { Write-Item 'ok' "$($s.id) $($s.setting)" }
+        else {
+            $shown = 'not set'
+            if ($null -ne $now) { $shown = "now $now" }
+            Write-Item 'change' "$($s.id) $($s.setting) ($shown, wanted $($s.value))"
+            $todo += $s
+        }
+    }
+    if (-not $Apply -or -not $todo.Count) { return }
+    if (@($todo | Where-Object { $_.path -like 'HKLM*' }).Count) { Assert-Admin }
+    $failed = @()
+    foreach ($s in $todo) {
+        try { Write-RbSettingValue $s }
+        catch { Write-Item 'failed' "$($s.id) $($_.Exception.Message)"; $failed += $s.id }
+    }
+    if ($failed.Count) { throw "Not set: $($failed -join ', ')." }
+}
 if (-not $Apply) { Write-Output "$Step (nothing is changed; add -Apply to change it)" }
 
 switch ($Step) {
@@ -100,19 +126,9 @@ switch ($Step) {
     }
 
     'Desktop' {
-        $todo = @()
         Write-Output 'Desktop settings (config/desktop/settings.json):'
-        foreach ($s in (Read-RbJsonArray (Join-Path $config 'desktop\settings.json'))) {
-            $type = 'spi'
-            if ($s.kind -eq 'registry') { $type = $s.type }
-            if (Test-RbSettingMatch -Desired $s.value -Current (Get-RbSettingValue $s) -Type $type) { Write-Item 'ok' "$($s.id) $($s.setting)" }
-            else { Write-Item 'change' "$($s.id) $($s.setting)"; $todo += $s }
-        }
-        if ($Apply) {
-            if (@($todo | Where-Object { $_.path -like 'HKLM*' }).Count) { Assert-Admin }
-            foreach ($s in $todo) { Write-RbSettingValue $s }
-            Write-Output 'Sign out and back in to see every change.'
-        }
+        Invoke-SettingsFile (Join-Path $config 'desktop\settings.json')
+        if ($Apply) { Write-Output 'Sign out and back in to see every change.' }
     }
 
     'Wsl' {
@@ -156,5 +172,12 @@ switch ($Step) {
             Invoke-WebRequest -UseBasicParsing -Uri "$toolkitRaw/install-windows.ps1" -OutFile $tmp
             try { & $tmp } finally { Remove-Item -LiteralPath $tmp -Force }
         }
+    }
+
+    'Harden' {
+        if ($Apply) { Assert-Admin }
+        Write-Output 'Hardening settings (config/hardening/settings.json):'
+        Invoke-SettingsFile (Join-Path $config 'hardening\settings.json')
+        if ($Apply) { Write-Output 'Restart Windows to finish (services, UAC and policies take effect after a restart).' }
     }
 }

@@ -9,7 +9,7 @@ This repo is the single source of truth for Rafael's Windows laptop: specs, deci
 | `docs/specs/` | Master specs (rebuild module, desktop module, dev environment, hardening, backup and restore) |
 | `docs/decisions/` | Numbered decision records; add a new file for a new decision, never rewrite history in an old one beyond marking it revised |
 | `docs/runbooks/` | Step-by-step procedures (clean-install-windows-11) |
-| `config/` | Answer file, app lists, desktop settings, WSL settings |
+| `config/` | Answer file, app lists, desktop and hardening settings, WSL settings |
 | `scripts/` | `Invoke-Rebuild.ps1` (audit by default, `-Apply` to change), `modules/` |
 | `tests/` | Pester 5 tests; run in GitHub Actions on PowerShell 7 and Windows PowerShell 5.1 |
 

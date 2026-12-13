@@ -11,6 +11,9 @@ Dec 12, 2026
 | Desktop | `config/desktop/settings.json` | Sets the desktop settings that differ (desktop module spec). HKLM settings need admin |
 | Wsl | `config/wsl/.wslconfig`, `config/wsl/wsl.conf` | Copies `.wslconfig`, installs Ubuntu-24.04 (asks for a Linux user and password), writes `/etc/wsl.conf`, then runs the vista-forge toolkit's `setup-wsl-vista-dev.sh` inside Ubuntu (Docker, toolkit, disposable VistA) unless `vehu-dev:ready` exists |
 | VistaForge | none | Runs the toolkit's own `install-windows.ps1` (checks SHA256SUMS, puts `m` and `v` on the Path, installs the VS Code extensions) |
+| Harden | `config/hardening/settings.json` | Sets the hardening settings that differ (hardening spec, "What -Step Harden sets now"). Admin; restart afterwards |
+
+Desktop and Harden share one settings loop: a `[change]` line shows the current value and the wanted one; with `-Apply`, a write Windows refuses is reported as `[failed]`, the other settings are still set, and the step then fails naming what was not set.
 
 Not scripted, on purpose: Windows Terminal (defaults; choose PowerShell 7 as default profile once), VS Code extensions and settings (Settings Sync), StartAllBack and XMeters (set up by hand once; their settings are not kept in the repo).
 
