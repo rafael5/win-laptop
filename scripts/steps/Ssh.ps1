@@ -47,14 +47,6 @@ $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path (Split-Path -Parent $PSScriptRoot) 'modules\Rebuild.psm1') -Force
 if ($Apply) { Assert-RbAdmin }
 
-# Tailscale's address ranges: IPv4 100.64.0.0/10 and IPv6 fd7a:115c:a1e0::/48.
-$tailnet = @('100.64.0.0/10', 'fd7a:115c:a1e0::/48')
-function Test-Tailnet($Addresses) {
-    # True when a firewall rule allows exactly the two Tailscale ranges. Windows may show the
-    # IPv4 range as a mask (100.64.0.0/255.192.0.0).
-    $all = @($Addresses) -join ','
-    return (@($Addresses).Count -eq 2) -and ($all -match '100\.64\.0\.0/(10|255\.192\.0\.0)') -and ($all -match 'fd7a:115c:a1e0::/48')
-}
 function Test-FileText([string]$Path, [string]$Want) {
     # True when a file exists and holds exactly $Want (line endings ignored).
     return (Test-Path -LiteralPath $Path) -and ((Read-RbText $Path) -eq $Want)
@@ -91,9 +83,9 @@ $shellOk = Test-RbSettingMatch -Desired $shell.value -Current (Get-RbSettingValu
 $svc = Get-Service sshd -ErrorAction SilentlyContinue
 $svcOk = [bool]($svc -and $svc.Status -eq 'Running' -and $svc.StartType -eq 'Automatic')
 $rule = Get-NetFirewallRule -Name 'OpenSSH-Server-In-TCP' -ErrorAction SilentlyContinue
-$ruleOk = [bool]($rule -and (Test-Tailnet ($rule | Get-NetFirewallAddressFilter).RemoteAddress))
+$ruleOk = [bool]($rule -and (Test-RbTailnet ($rule | Get-NetFirewallAddressFilter).RemoteAddress))
 $hvRule = Get-NetFirewallHyperVRule -Name 'WSL-SSH-2222' -ErrorAction SilentlyContinue
-$hvOk = [bool]($hvRule -and (Test-Tailnet $hvRule.RemoteAddresses))
+$hvOk = [bool]($hvRule -and (Test-RbTailnet $hvRule.RemoteAddresses))
 
 # Ubuntu: ssh-ubuntu.sh check prints pkg=, conf=, keys=, svc= lines.
 $ubuntuScript = Read-RbText (Join-Path $PSScriptRoot 'ssh-ubuntu.sh')
@@ -136,12 +128,12 @@ Set-Service sshd -StartupType Automatic
 Restart-Service sshd
 
 # The capability creates OpenSSH-Server-In-TCP open to everyone; narrow it to the tailnet.
-if ($rule) { Set-NetFirewallRule -Name 'OpenSSH-Server-In-TCP' -RemoteAddress $tailnet }
-else { New-NetFirewallRule -Name 'OpenSSH-Server-In-TCP' -DisplayName 'OpenSSH Server (sshd)' -Direction Inbound -Protocol TCP -LocalPort 22 -Action Allow -RemoteAddress $tailnet | Out-Null }
+if ($rule) { Set-NetFirewallRule -Name 'OpenSSH-Server-In-TCP' -RemoteAddress $RbTailnet }
+else { New-NetFirewallRule -Name 'OpenSSH-Server-In-TCP' -DisplayName 'OpenSSH Server (sshd)' -Direction Inbound -Protocol TCP -LocalPort 22 -Action Allow -RemoteAddress $RbTailnet | Out-Null }
 
 # WSL's own (Hyper-V) firewall blocks all inbound to Ubuntu by default. The VMCreatorId is WSL's.
-if ($hvRule) { Set-NetFirewallHyperVRule -Name 'WSL-SSH-2222' -RemoteAddresses $tailnet }
-else { New-NetFirewallHyperVRule -Name 'WSL-SSH-2222' -DisplayName 'WSL sshd 2222 from the tailnet' -Direction Inbound -VMCreatorId '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -Protocol TCP -LocalPorts 2222 -RemoteAddresses $tailnet -Action Allow | Out-Null }
+if ($hvRule) { Set-NetFirewallHyperVRule -Name 'WSL-SSH-2222' -RemoteAddresses $RbTailnet }
+else { New-NetFirewallHyperVRule -Name 'WSL-SSH-2222' -DisplayName 'WSL sshd 2222 from the tailnet' -Direction Inbound -VMCreatorId '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -Protocol TCP -LocalPorts 2222 -RemoteAddresses $RbTailnet -Action Allow | Out-Null }
 
 # --- Apply: Ubuntu ----------------------------------------------------------------------------
 $r = Invoke-RbWslRoot -Script $ubuntuScript -Arguments (@('apply') + $ubuntuArgs)

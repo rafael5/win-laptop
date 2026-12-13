@@ -26,6 +26,8 @@ Set-StrictMode -Version 1.0
 Set-Variable -Name RbDistro -Value 'Ubuntu-24.04'
 # The Linux user inside it, chosen at Ubuntu's first start (runbook step Wsl):
 Set-Variable -Name RbLinuxUser -Value 'rafael'
+# Tailscale's address ranges (IPv4 and IPv6); firewall rules for SSH and RustDesk allow only these:
+Set-Variable -Name RbTailnet -Value @('100.64.0.0/10', 'fd7a:115c:a1e0::/48')
 
 # --- Paths, output, safety -------------------------------------------------------------------
 
@@ -57,6 +59,17 @@ function Assert-RbAdmin {
     [CmdletBinding()]
     param()
     if (-not (Test-RbAdmin)) { throw 'This needs an administrator window: open Windows Terminal with Run as administrator and run the same command.' }
+}
+
+function Test-RbTailnet {
+    <#
+        True when a firewall rule's remote addresses are exactly the two Tailscale ranges.
+        Windows may show the IPv4 range as a mask (100.64.0.0/255.192.0.0).
+    #>
+    [CmdletBinding()]
+    param([string[]]$Addresses)
+    $all = @($Addresses) -join ','
+    return (@($Addresses).Count -eq 2) -and ($all -match '100\.64\.0\.0/(10|255\.192\.0\.0)') -and ($all -match 'fd7a:115c:a1e0::/48')
 }
 
 function Invoke-RbNative {
@@ -303,4 +316,4 @@ function Invoke-RbWslRoot {
     return (Invoke-RbNative -FilePath 'wsl.exe' -Arguments @('-d', $RbDistro, '-u', 'root', '--exec', 'bash', '-c', $cmd))
 }
 
-Export-ModuleMember -Function *-Rb* -Variable RbDistro, RbLinuxUser
+Export-ModuleMember -Function *-Rb* -Variable RbDistro, RbLinuxUser, RbTailnet

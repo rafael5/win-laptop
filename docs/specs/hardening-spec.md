@@ -61,7 +61,7 @@ Each entry in the settings file has an ID (`HRD-P` platform, `HRD-T` telemetry a
 | --- | --- |
 | 1 Platform | UAC asks for a password on the secure desktop; no Microsoft account sign-in; lock after 5 minutes; Remote Desktop and Remote Assistance off; memory integrity and LSA protection checked (already on); feature updates deferred 60 days; lid close on battery hibernates |
 | 2 Telemetry and AI | Diagnostic data Required; DiagTrack and dmwappushservice disabled; no feedback prompts, tailored experiences, advertising ID, activity history, clipboard sync, inking and typing data, app launch tracking; Recall, Click to Do and Copilot off; no web or Bing results in search, no search highlights; location off; settings sync off; OneDrive can't sync; Edge: no background mode, startup boost, diagnostic data, ad personalization or sidebar; Error Reporting off; Defender never sends samples; MRT doesn't report; Delivery Optimization from Microsoft only |
-| 3 Network (learning phase) | LLMNR off; file sharing server and Remote Registry disabled; firewall logs dropped and allowed connections on private and public networks |
+| 3 Network (learning phase) | LLMNR off; file sharing server and Remote Registry disabled; firewall logs dropped and allowed connections on private and public networks; RustDesk's inbound firewall rules allow only Tailscale addresses (decision 0010; its installer opens them to every address, and an update may again) |
 | 4 App control (audit) | The eight attack surface reduction rules below, in audit mode |
 | 5 Logging | PowerShell 5.1 and 7 script block logging; PowerShell log 256 MB, Security 256 MB, System and Application 64 MB |
 | 6 Services (decision 0009) | Disabled: network discovery (SSDP, UPnP, Function Discovery, Network Connected Devices Auto-Setup, Windows Connect Now); NetBIOS helper; WinRM, WebDAV client, Remote Desktop Services; compatibility inventory, compatibility assistant, Error Reporting, Windows AI host; Print Spooler and printer notifications; geolocation and maps; Xbox; phone, telephony, SMS, mobile hotspot, payments and wallet; media sharing, retail demo, parental controls, SNMP trap, iSCSI |
@@ -76,7 +76,7 @@ Each one a small change, approved on its own.
 
 | Item | How |
 | --- | --- |
-| RustDesk: direct IP access over Tailscale only, strong permanent password | By hand in RustDesk; recorded in the runbook |
+| RustDesk: direct IP access, IP whitelist of the Tailscale ranges, strong permanent password | By hand in RustDesk (runbook 5.2); its firewall rules are narrowed to the tailnet by step Harden |
 | Tailscale ACL: only Rafael's devices reach `dell-win11` | Tailscale admin console |
 | ASR rules from audit to block | After a week of audit events: change the values in the settings file |
 | Never sleep on AC power; BIOS powers on after a power cut | Power settings; BIOS setup by hand |

@@ -46,6 +46,16 @@ Describe 'Test-RbSettingMatch' {
     }
 }
 
+Describe 'Test-RbTailnet' {
+    It 'accepts exactly the two Tailscale ranges, either IPv4 form' {
+        Test-RbTailnet $RbTailnet | Should -BeTrue
+        Test-RbTailnet @('100.64.0.0/255.192.0.0', 'fd7a:115c:a1e0::/48') | Should -BeTrue
+        Test-RbTailnet @('Any') | Should -BeFalse
+        Test-RbTailnet @('100.64.0.0/10') | Should -BeFalse
+        Test-RbTailnet @('100.64.0.0/10', 'fd7a:115c:a1e0::/48', '192.168.1.0/24') | Should -BeFalse
+    }
+}
+
 Describe 'ConvertTo-RbBase64' {
     It 'encodes UTF-8 text that decodes back unchanged' {
         $text = "Port 2222`nAllowUsers rafael`n"

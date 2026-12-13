@@ -13,6 +13,8 @@
                     HRD-A attack surface reduction rules (audit mode), HRD-L logging,
                     HRD-S services disabled (decision 0009; a test keeps SSH, Tailscale,
                     WSL and networking services off that list).
+    Also:   RustDesk's inbound firewall rules allow only Tailscale addresses (decision
+            0010); its installer makes them open to every address, and updates may again.
     Config: config/hardening/settings.json
     Needs:  administrator
     Spec:   docs/specs/hardening-spec.md ("What -Step Harden sets now")
@@ -35,4 +37,17 @@ if ($Apply) { Assert-RbAdmin }
 
 Write-Output 'Hardening settings (config/hardening/settings.json):'
 Invoke-RbSettingsFile -Path (Get-RbConfigPath 'hardening\settings.json') -Apply:$Apply
+
+# RustDesk's installer adds an inbound rule for RustDesk.exe open to every address (and
+# re-adds it on update); narrow every such rule to the tailnet (decision 0010).
+Write-Output 'RustDesk firewall:'
+$rdExe = Join-Path $env:ProgramFiles 'RustDesk\RustDesk.exe'
+$rdRules = @(Get-NetFirewallApplicationFilter -Program $rdExe -ErrorAction SilentlyContinue | Get-NetFirewallRule | Where-Object { $_.Direction -eq 'Inbound' })
+if ($rdRules.Count -eq 0) { Write-RbItem 'ok' 'no inbound rule for RustDesk.exe' }
+foreach ($r in $rdRules) {
+    if (Test-RbTailnet ($r | Get-NetFirewallAddressFilter).RemoteAddress) { Write-RbItem 'ok' "$($r.DisplayName): from the tailnet only"; continue }
+    Write-RbItem 'change' "$($r.DisplayName): from the tailnet only"
+    if ($Apply) { $r | Set-NetFirewallRule -RemoteAddress $RbTailnet }
+}
+
 if ($Apply) { Write-Output 'Restart Windows to finish (services, UAC and policies take effect after a restart).' }

@@ -97,7 +97,12 @@ Signed in now, so remote help and SSH from minty work for the rest of the rebuil
 
 1. **Tailscale:** open it from the Start menu and sign in. In the Tailscale admin console, check the laptop appears as `dell-win11`, turn off key expiry for it, and remove the old laptop's entry if it is still there.
 2. Check from the laptop: `tailscale status` lists `dell-win11` and minty (`active` once you connect to it).
-3. **RustDesk:** settings as in the dev environment spec, Phase 3 (direct IP access, permanent password from Proton Pass, run as a service).
+3. **RustDesk:** settings as in the dev environment spec, Phase 3. Settings > Security > Unlock security settings:
+   - **Enable direct IP access** (port 21118).
+   - **Permanent password:** long and random, kept in Proton Pass.
+   - **Use IP whitelisting:** `100.64.0.0/10` and `fd7a:115c:a1e0::/48` (Tailscale's ranges). Connections through RustDesk's public relay come from other addresses, so they are refused: only connections over Tailscale get in (decision 0010).
+
+   Connect from minty or the phone to `dell-win11.warg-torino.ts.net`, with Tailscale on there. Step Harden (5.9) also limits RustDesk's firewall rules to Tailscale addresses.
 
 ### 5.3 Firmware
 
@@ -224,7 +229,7 @@ ssh-keygen -R '[dell-win11.warg-torino.ts.net]:2222'
 
 ### 5.9 Harden (last)
 
-Hardening, week 1 (hardening spec): UAC asks for a password, telemetry and AI features off, firewall logging, attack surface reduction rules in audit mode, PowerShell logging, and 33 unneeded services disabled (decision 0009). Last, because it changes UAC, locking and remote access: everything else is set up and tested first. The first line saves the check to the Desktop; its `[change]` lines are the old values, the only record for undoing a setting.
+Hardening, week 1 (hardening spec): UAC asks for a password, telemetry and AI features off, firewall logging, attack surface reduction rules in audit mode, PowerShell logging, 33 unneeded services disabled (decision 0009), and RustDesk's firewall rules limited to Tailscale addresses (decision 0010). Last, because it changes UAC, locking and remote access: everything else is set up and tested first. The first line saves the check to the Desktop; its `[change]` lines are the old values, the only record for undoing a setting.
 
 ```powershell
 .\scripts\Invoke-Rebuild.ps1 -Step Harden > "$HOME\Desktop\harden-before.txt"
