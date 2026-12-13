@@ -1,7 +1,7 @@
 # 0010: Hardening scope: an always-on dev laptop at home, reached remotely
 
 Date: 2026-12-13
-Status: accepted
+Status: accepted; revised 2026-12-13 (Ubuntu starting at boot moved to "Not doing")
 
 ## Context
 
@@ -23,7 +23,6 @@ Keep hardening practical: easy measures that make a big difference, nothing that
 | Tailscale ACL: only Rafael's devices reach `dell-win11` | Who can reach the laptop at all |
 | ASR rules from audit to block, after a week of audit events | One value per rule; large gain for its cost |
 | Never sleep on AC power; BIOS powers on after a power cut | Stays reachable |
-| Ubuntu starts at boot, not at sign-in (task `Start Ubuntu`) | Port 2222 answers after an unattended restart |
 | Windows Update and Defender automatic (the default), with active hours set | Patched without restarts during work |
 
 **Not doing:**
@@ -37,6 +36,7 @@ Keep hardening practical: easy measures that make a big difference, nothing that
 | Sysmon, weekly drift report | Only needed for the two above; run step Harden by hand now and then instead |
 | Standard daily account | Claude Code, VS Code and WSL are per user; moving them costs more than it gains |
 | Encrypted DNS, OneDrive uninstall | Little gain (OneDrive sync is already blocked) |
+| Ubuntu starts at boot, not at sign-in | The task would have to store the Windows password or use an S4U logon, in which WSL is unreliable. After an unattended restart, RustDesk (a service) and sshd on port 22 still answer; signing in once through RustDesk starts Ubuntu and port 2222 |
 
 Firewall logging and the logging settings from week 1 stay on: they cost nothing and help when something goes wrong.
 
