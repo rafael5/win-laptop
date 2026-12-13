@@ -226,6 +226,7 @@ ssh-keygen -R '[dell-win11.warg-torino.ts.net]:2222'
    ```
 5. **Windows Terminal:** Settings > Startup > Default profile > PowerShell > Save.
 6. **VS Code:** Accounts (bottom left) > Backup and Sync Settings; sign in. Then run **WSL: Connect to WSL** and install the toolkit's extensions in that window too (toolkit's WINDOWS-VISTA-DEV.md, "Your editor").
+7. **Active hours:** Settings > Windows Update > Advanced options > Active hours > Manually, 07:00 to 01:00 (the 18-hour maximum). Update restarts then happen only between 01:00 and 07:00; afterwards sign in through RustDesk to start Ubuntu (decision 0010).
 
 ### 5.9 Harden (last)
 

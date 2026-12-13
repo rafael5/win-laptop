@@ -80,7 +80,7 @@ Each one a small change, approved on its own.
 | Tailscale ACL: only Rafael's devices reach `dell-win11` | Done 2026-12-13, checked in the admin console: grant `autogroup:member` to `*` (all ports); `autogroup:shared` gets only `tcp:8444`, and only minty is shared |
 | ASR rules from audit to block | After a week of audit events: change the values in the settings file |
 | Never sleep on AC power, lid close does nothing | HRD-P12, HRD-P13 in step Harden. BIOS power-on after a power cut left out: the battery covers a power cut |
-| Windows Update and Defender automatic, active hours set | Windows default; active hours by hand |
+| Windows Update and Defender automatic, active hours set | Windows default; active hours 07:00 to 01:00 by hand (runbook 5.8) |
 
 ### Not doing (decision 0010)
 
