@@ -1,7 +1,7 @@
 # 0010: Hardening scope: an always-on dev laptop at home, reached remotely
 
 Date: 2026-12-13
-Status: accepted; revised 2026-12-13 (Ubuntu starting at boot moved to "Not doing")
+Status: accepted; revised 2026-12-13 (Ubuntu starting at boot moved to "Not doing"; BIOS power-on after a power cut left out)
 
 ## Context
 
@@ -22,7 +22,7 @@ Keep hardening practical: easy measures that make a big difference, nothing that
 | RustDesk: direct IP access over Tailscale only, strong permanent password | RustDesk is the other way in besides SSH |
 | Tailscale ACL: only Rafael's devices reach `dell-win11` | Who can reach the laptop at all |
 | ASR rules from audit to block, after a week of audit events | One value per rule; large gain for its cost |
-| Never sleep on AC power; BIOS powers on after a power cut | Stays reachable |
+| Never sleep on AC power; lid close on AC does nothing | Stays reachable (BIOS power-on after a power cut left out: the battery covers a power cut) |
 | Windows Update and Defender automatic (the default), with active hours set | Patched without restarts during work |
 
 **Not doing:**
