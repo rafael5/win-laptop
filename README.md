@@ -8,28 +8,13 @@ Rules for Claude Code working in this repo are in `CLAUDE.md`.
 
 ## Start here (rebuild in progress, 2026-12-12)
 
-Windows 11 Pro is installed; the rebuild follows [`docs/runbooks/clean-install-windows-11.md`](docs/runbooks/clean-install-windows-11.md). Setup ignored the answer file and made the Microsoft account `rmric`. Step 5.1 (Apps) was done as `rmric`, then the local admin account `rafael` was created to replace it (runbook, "Setup made a Microsoft account"). Next, as `rafael`:
+Windows 11 Pro is installed; the rebuild follows [`docs/runbooks/clean-install-windows-11.md`](docs/runbooks/clean-install-windows-11.md). Setup ignored the answer file and made a Microsoft account (`rmric`); it was replaced by the local admin account `rafael` and then removed, profile folder included (runbook, "Setup made a Microsoft account"). Steps 1 to 4 and 5.1 (Apps) are done for `rafael`.
 
-1. Sign in as `rafael`; Windows asks for a new password. Keep it in Proton Pass.
-2. Open Windows Terminal with **Run as administrator** (Windows PowerShell tab) and bootstrap the repo (runbook step 4; Git is already installed):
+Next, in Windows Terminal with **Run as administrator** (Windows PowerShell 5.1 tab, not PowerShell 7):
 
-   ```powershell
-   New-Item -ItemType Directory -Force -Path "$HOME\git\rafael5" | Out-Null
-   git clone https://github.com/rafael5/win-laptop.git "$HOME\git\rafael5\win-laptop"
-   Set-Location "$HOME\git\rafael5\win-laptop"; Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
-   git config --global user.name "Rafael Richards"
-   git config --global user.email "you@example.com"
-   ```
-
-3. Step 5.1 again, for the per-user apps (Claude Code, VS Code); everything else is already installed:
-
-   ```powershell
-   .\scripts\Invoke-Rebuild.ps1 -Step Apps -Apply
-   ```
-
-4. Open a new admin terminal (so the Path change applies), `Set-Location "$HOME\git\rafael5\win-laptop"`, run `claude` and say: *"Read the README's Start here and continue the runbook from step 5.2."*
-5. Step 5.2 Firmware: the scan as `rmric` found 8 Dell driver and app updates and no BIOS update (BIOS 1.54.0 is current). Apply them, restart, then steps 5.3 to 5.6.
-6. Once `rafael` works: remove `rmric` and its profile (Settings > Accounts > Other users), and delete `C:\Users\Public\NEXT-STEPS-rafael.txt` and `C:\Users\Public\win-laptop-pending.patch`. Then update or remove this section.
+1. Step 5.2 Firmware: an earlier scan found 8 Dell driver and app updates and no BIOS update (BIOS 1.54.0 is current). Apply them and restart.
+2. Step 5.3 Desktop: run the audit first; some settings already match.
+3. Steps 5.4 to 5.7, then section 6 of the runbook. Remove this section once the rebuild is done.
 
 ## Layout
 
