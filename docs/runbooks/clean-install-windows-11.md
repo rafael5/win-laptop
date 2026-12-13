@@ -172,7 +172,26 @@ After the restart, in a new admin window (run the `Set-Location` line first):
 Then check WSL, VS Code, Tailscale and Git still work.
 ### 5.8 Ssh
 
-SSH from the tailnet into this laptop: Windows on port 22 (lands in Windows PowerShell), Ubuntu on port 2222. Keys only, user `rafael` only, tailnet addresses only. Needs the public key of each machine that may connect in `config/ssh/authorized_keys`, one line each; on minty that is the output of `cat ~/.ssh/id_ed25519.pub`. Ubuntu must be set up (step 5.4). Takes a few minutes the first time (Windows downloads the OpenSSH server).
+SSH from minty (and any other tailnet machine whose key is listed) into this laptop: Windows on port 22, landing in Windows PowerShell 5.1; Ubuntu on port 2222. Keys only, user `rafael` only, Tailscale addresses only. Takes a few minutes the first time (Windows downloads the OpenSSH server).
+
+**Before you start:** Ubuntu is set up (step 5.4), and Tailscale on the laptop is signed in and named `dell-win11` (`tailscale status` lists it, and minty as `active`). Minty is reached through RustDesk, which can't paste into it, so every minty command here is short enough to type by hand.
+
+**1. Minty's public key.** `config/ssh/authorized_keys` holds one public key per line for each machine allowed in. Minty's is already there (fingerprint `SHA256:gdA17Us5...`); skip to 2 unless minty's key changed or another machine is added. To fetch a key, send it from minty with Taildrop (Tailscale SSH is not enabled on minty, so the laptop can't pull it):
+
+```bash
+sudo tailscale file cp ~/.ssh/id_ed25519.pub dell-win11:
+```
+
+Windows saves it to Downloads with no prompt. On the laptop, add it to the repo with the comment set to the machine's name, compare the fingerprint with `ssh-keygen -lf ~/.ssh/id_ed25519.pub` on minty, then commit:
+
+```powershell
+$k = (Get-Content -Raw "$HOME\Downloads\id_ed25519.pub").Trim() -replace '\S+$', 'minty'
+Add-Content -Encoding ascii config\ssh\authorized_keys $k
+ssh-keygen -lf config\ssh\authorized_keys
+git add config\ssh\authorized_keys; git commit -m "SSH: allow minty's key"; git push
+```
+
+**2. Run the step** (admin window):
 
 ```powershell
 .\scripts\Invoke-Rebuild.ps1 -Step Ssh
@@ -180,7 +199,9 @@ SSH from the tailnet into this laptop: Windows on port 22 (lands in Windows Powe
 .\scripts\Invoke-Rebuild.ps1 -Step Ssh
 ```
 
-Then, on minty, add this to `~/.ssh/config` so the short name goes through Tailscale (the bare name `dell-win11` can resolve to the home Wi-Fi address, which the firewall blocks, and ssh just hangs):
+All 9 lines should be `[ok]`. The step also adds the task `Start Ubuntu`, which starts Ubuntu with no window at sign-in, so port 2222 answers whenever you are signed in; to start it now without signing out: `Start-ScheduledTask 'Start Ubuntu'`.
+
+**3. On minty, once.** Add this to `~/.ssh/config`, so `dell-win11` means the Tailscale name:
 
 ```text
 Host dell-win11
@@ -188,19 +209,52 @@ Host dell-win11
   User rafael
 ```
 
-and test:
+Then test:
 
 ```bash
-ssh dell-win11 'whoami; $PSVersionTable.PSVersion.ToString()'
-ssh -p 2222 dell-win11 'whoami; uname -r'
+ssh dell-win11 whoami
+ssh -p 2222 dell-win11 whoami
 ```
 
-The step also adds the task `Start Ubuntu`, which starts Ubuntu with no window when you sign in, so port 2222 answers whenever you are signed in. To start it without signing out: `Start-ScheduledTask 'Start Ubuntu'`.
+The first prints `dell-win11\rafael`, the second `rafael`. Each asks once to confirm the host key; type `yes` only if the fingerprint matches what the laptop shows (they change with every install):
 
-What happened: the first `-Apply` set up Windows but failed in Ubuntu ("Could not execute systemctl", `openssh-server` half-configured): the package started sshd on port 22, which Windows sshd already held, as Ubuntu shares the laptop's ports in mirrored networking. The step now writes port 2222 first and keeps the package from starting sshd during install; running the `-Apply` line again finishes a half-configured install. The second `-Apply` worked, but from minty `ssh rafael@dell-win11` hung and `ssh rafael@100.70.87.68` was refused ("not listed in AllowUsers"). Two causes: the name resolved to Tailscale's IPv6 address, which the firewall rules didn't allow; and Windows sshd doesn't match `AllowUsers rafael@100.64.0.0/10`. The configs now say `AllowUsers rafael`, and both firewall rules allow Tailscale IPv4 and IPv6; run the `-Apply` line again. After that, `ssh rafael@dell-win11` still hung on minty (the short name did not resolve to Tailscale) and `ssh rafael@dell-win11.warg-torino.ts.net` worked; hence the `~/.ssh/config` entry above.
+```powershell
+ssh-keygen -lf C:\ProgramData\ssh\ssh_host_ed25519_key.pub
+wsl -d Ubuntu-24.04 -- ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+After a reinstall, minty refuses with "REMOTE HOST IDENTIFICATION HAS CHANGED". Forget the old keys on minty, then connect again:
+
+```bash
+ssh-keygen -R dell-win11.warg-torino.ts.net
+ssh-keygen -R '[dell-win11.warg-torino.ts.net]:2222'
+```
+
+**How it fits together** (each point was learned the hard way on 2026-12-13):
+
+- **Two servers, two ports.** WSL uses mirrored networking, so Ubuntu shares the laptop's ports. Windows sshd has 22, Ubuntu's sshd 2222. Installing `openssh-server` in Ubuntu tries to start sshd on 22 and fails, leaving the package half-configured; the step writes port 2222 first and holds back the package's own start.
+- **Two firewalls.** Windows Firewall guards port 22 (rule `OpenSSH-Server-In-TCP`). WSL has its own Hyper-V firewall, which blocks all inbound by default, so port 2222 needs the rule `WSL-SSH-2222`. Both allow only Tailscale addresses: IPv4 `100.64.0.0/10` and IPv6 `fd7a:115c:a1e0::/48`, because a Tailscale name can resolve to either. The Tailscale adapter counts as a Private network; Wi-Fi is Public.
+- **Address limits live in the firewall only.** Windows sshd refused `AllowUsers rafael@100.64.0.0/10` even from a Tailscale address, so both sshd configs say `AllowUsers rafael`.
+- **Use the Tailscale name.** On minty the bare name `dell-win11` resolved to the laptop's home Wi-Fi address, which the firewall drops without answering, so ssh just hangs. `dell-win11.warg-torino.ts.net` always resolves to the Tailscale address (100.70.87.68). Don't put the address in `/etc/hosts`: it changes if the laptop rejoins the tailnet.
+- **Ubuntu runs only while a `wsl.exe` process is open**, hence the `Start Ubuntu` task (it runs `wsl.exe ... sleep infinity` under a hidden console).
+- **Keys.** `rafael` is an administrator, so Windows sshd reads keys from `C:\ProgramData\ssh\administrators_authorized_keys`, not `~\.ssh`, and ignores that file unless only Administrators and SYSTEM can change it; the step sets both.
+- **Shell.** SSH sessions open in Windows PowerShell 5.1: PowerShell 7 here is the Store package, which sshd can't start reliably. Run `pwsh` in the session when you need 7.
+
+**If it doesn't connect:**
+
+| On minty you see | Cause and fix |
+| --- | --- |
+| Nothing; ssh hangs | The name went to a blocked address. Use the Tailscale name (step 3); `getent hosts dell-win11` shows where the bare name goes. Check the tunnel with `tailscale ping dell-win11`. |
+| `Permission denied` | sshd turned you away; the laptop's log says why: `Get-WinEvent -LogName OpenSSH/Operational -MaxEvents 10 \| Format-List TimeCreated,Message` (port 22) or `wsl -d Ubuntu-24.04 -u root -- journalctl -u ssh -n 20` (port 2222). |
+| Port 2222 hangs or is refused after a restart | Ubuntu isn't running: sign in, or `Start-ScheduledTask 'Start Ubuntu'`. |
+| `REMOTE HOST IDENTIFICATION HAS CHANGED` | New install, new host keys: the two `ssh-keygen -R` lines in step 3. |
+| `-Apply` fails in Ubuntu, `openssh-server` half-configured | Run the `-Apply` line again; it finishes the install. |
+
+What happened (2026-12-13): minty's key came over by Taildrop. The first `-Apply` set up Windows but failed in Ubuntu (sshd tried port 22); the step was fixed and a second `-Apply` finished it. From minty, `ssh rafael@dell-win11` then hung (the name went to an address the firewall dropped) and `ssh rafael@100.70.87.68` was refused ("not listed in AllowUsers"); the configs and firewall rules were fixed as above and the step applied again. With the full Tailscale name both ports worked: `dell-win11\rafael` on 22 and `rafael` on 2222. The `Start Ubuntu` task was added afterwards.
+
 ## 6. Afterwards
 
-1. Sign in to Tailscale as a new device; remove the old laptop's entry in the Tailscale admin console.
+1. In the Tailscale admin console, remove the old laptop's entry (this laptop signs in to Tailscale before step 5.8).
 2. Make new SSH keys for this laptop; add them to GitHub and Mint, and revoke the old laptop's keys.
 3. In VS Code, run **WSL: Connect to WSL** and install the toolkit's extensions in that window too (toolkit's WINDOWS-VISTA-DEV.md, "Your editor").
 4. Final check, in an admin window after the `Set-Location` line: every line should be `[ok]`.
