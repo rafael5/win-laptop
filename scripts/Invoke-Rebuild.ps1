@@ -183,7 +183,9 @@ switch ($Step) {
     }
     'Ssh' {
         if ($Apply) { Assert-Admin }
-        $tailnet = '100.64.0.0/10'
+        # Tailscale addresses: IPv4 and IPv6 (a name like dell-win11 can resolve to either).
+        $tailnet = @('100.64.0.0/10', 'fd7a:115c:a1e0::/48')
+        function Test-Tailnet($Addresses) { $a = @($Addresses) -join ','; ($a -match '100\.64\.0\.0/(10|255\.192\.0\.0)') -and ($a -match 'fd7a:115c:a1e0::/48') -and (@($Addresses).Count -eq 2) }
         $keysFile = Join-Path $config 'ssh\authorized_keys'
         if (-not ((Test-Path -LiteralPath $keysFile) -and ((Get-Content -Raw $keysFile) -match 'ssh-'))) { throw 'config/ssh/authorized_keys has no public key: add the key of each machine that may connect, one line each.' }
         $keys = (Get-Content -Raw $keysFile) -replace "`r`n", "`n"
@@ -204,16 +206,17 @@ switch ($Step) {
         $svc = Get-Service sshd -ErrorAction SilentlyContinue
         $svcOk = [bool]($svc -and $svc.Status -eq 'Running' -and $svc.StartType -eq 'Automatic')
         $rule = Get-NetFirewallRule -Name 'OpenSSH-Server-In-TCP' -ErrorAction SilentlyContinue
-        $ruleOk = [bool]($rule -and ((@($rule | Get-NetFirewallAddressFilter).RemoteAddress -join ',') -match '^100\.64\.0\.0/(10|255\.192\.0\.0)$'))
+        $ruleOk = [bool]($rule -and (Test-Tailnet ($rule | Get-NetFirewallAddressFilter).RemoteAddress))
         $hvRule = Get-NetFirewallHyperVRule -Name 'WSL-SSH-2222' -ErrorAction SilentlyContinue
+        $hvOk = [bool]($hvRule -and (Test-Tailnet $hvRule.RemoteAddresses))
         $checks = @(
             @($hasServer, 'Windows OpenSSH server installed'),
             @($confOk, 'sshd_config from config/ssh'),
             @($keysOk, 'administrators_authorized_keys from config/ssh/authorized_keys'),
             @($shellOk, 'SSH sessions open in Windows PowerShell'),
             @($svcOk, 'sshd running, starts automatically'),
-            @($ruleOk, "firewall: port 22 from $tailnet only"),
-            @([bool]$hvRule, "WSL firewall: port 2222 from $tailnet")
+            @($ruleOk, 'firewall: port 22 from the tailnet only (IPv4 and IPv6)'),
+            @($hvOk, 'WSL firewall: port 2222 from the tailnet only (IPv4 and IPv6)')
         )
         foreach ($i in $checks) { if ($i[0]) { Write-Item 'ok' $i[1] } else { Write-Item 'change' $i[1] } }
 
@@ -240,7 +243,8 @@ switch ($Step) {
             Restart-Service sshd
             if (Get-NetFirewallRule -Name 'OpenSSH-Server-In-TCP' -ErrorAction SilentlyContinue) { Set-NetFirewallRule -Name 'OpenSSH-Server-In-TCP' -RemoteAddress $tailnet }
             else { New-NetFirewallRule -Name 'OpenSSH-Server-In-TCP' -DisplayName 'OpenSSH Server (sshd)' -Direction Inbound -Protocol TCP -LocalPort 22 -Action Allow -RemoteAddress $tailnet | Out-Null }
-            if (-not $hvRule) { New-NetFirewallHyperVRule -Name 'WSL-SSH-2222' -DisplayName 'WSL sshd 2222 from the tailnet' -Direction Inbound -VMCreatorId '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -Protocol TCP -LocalPorts 2222 -RemoteAddresses $tailnet -Action Allow | Out-Null }
+            if ($hvRule) { Set-NetFirewallHyperVRule -Name 'WSL-SSH-2222' -RemoteAddresses $tailnet }
+            else { New-NetFirewallHyperVRule -Name 'WSL-SSH-2222' -DisplayName 'WSL sshd 2222 from the tailnet' -Direction Inbound -VMCreatorId '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -Protocol TCP -LocalPorts 2222 -RemoteAddresses $tailnet -Action Allow | Out-Null }
 
             $setup = @(
                 'set -e',

@@ -1,11 +1,11 @@
 # C:\ProgramData\ssh\sshd_config on Windows, copied by Invoke-Rebuild.ps1 -Step Ssh.
-# Keys only, user rafael, from the tailnet only (the firewall rule also limits port 22 to 100.64.0.0/10).
+# Keys only, user rafael. The firewall rule limits port 22 to the tailnet (Windows sshd does not match user@CIDR).
 Port 22
 PubkeyAuthentication yes
 PasswordAuthentication no
 KbdInteractiveAuthentication no
 PermitEmptyPasswords no
-AllowUsers rafael@100.64.0.0/10
+AllowUsers rafael
 AuthorizedKeysFile .ssh/authorized_keys
 Subsystem sftp sftp-server.exe
 

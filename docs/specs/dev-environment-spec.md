@@ -145,7 +145,7 @@ Goal: WSL2 Ubuntu 24.04 is a full dev machine matching Mint and runs VistA; nati
 2. Set the default SSH shell to PowerShell 7, so commands from Mint run in PowerShell.
 3. Put the public keys for Mint and your laptop in the test account's authorized keys file. Turn password login off.
 
-*As built (2026-12-13, `Invoke-Rebuild.ps1 -Step Ssh`, rebuild module spec):* the test account doesn't exist yet, so keys go to `rafael` (an administrator: `C:\ProgramData\ssh\administrators_authorized_keys`), from `config/ssh/authorized_keys`. The SSH shell is Windows PowerShell 5.1, not PowerShell 7: PowerShell 7 here is the Store (MSIX) package, whose per-user app alias is unreliable as sshd's default shell; run `pwsh` from the session when 7 is needed. Port 22 and port 2222 (WSL sshd, keys only, `AllowUsers rafael@100.64.0.0/10`) are open to the tailnet only.
+*As built (2026-12-13, `Invoke-Rebuild.ps1 -Step Ssh`, rebuild module spec):* the test account doesn't exist yet, so keys go to `rafael` (an administrator: `C:\ProgramData\ssh\administrators_authorized_keys`), from `config/ssh/authorized_keys`. The SSH shell is Windows PowerShell 5.1, not PowerShell 7: PowerShell 7 here is the Store (MSIX) package, whose per-user app alias is unreliable as sshd's default shell; run `pwsh` from the session when 7 is needed. Port 22 and port 2222 (WSL sshd, keys only, `AllowUsers rafael`) are open to the tailnet only: the firewall rules allow Tailscale IPv4 (100.64.0.0/10) and IPv6 (fd7a:115c:a1e0::/48), because a name like `dell-win11` can resolve to either. The address limit is in the firewall only: Windows sshd refused `AllowUsers rafael@100.64.0.0/10` for a tailnet address.
 4. Allow port 22 in Windows Firewall from the Tailscale address range only.
 
 **WSL2: VistA and secondary development**
@@ -171,7 +171,7 @@ Steps:
 1. Install WSL2 and Ubuntu 24.04 under your own account. Restart WSL fully after writing the settings files.
 2. Add a Task Scheduler job that starts the distro at boot (run whether logged on or not) with a long-running process. Some WSL releases ignore the idle setting, and VistA has to stay up.
 3. Hyper-V firewall rules for the WSL VM: TCP 2222 (SSH), UDP 60000–61000 (mosh), and the VistA service ports you use.
-4. OpenSSH server inside WSL on port 2222: keys only, no root, password login off, your user allowed only from the Tailscale range 100.64.0.0/10.
+4. OpenSSH server inside WSL on port 2222: keys only, no root, password login off, your user only; the firewall allows only the Tailscale ranges.
 5. Run VistA as a systemd service so it starts whenever WSL does.
 6. Dev setup, matching Mint: repos in the Linux home folder (never under `/mnt/c`), Go and Node through mise, gh, tmux, Claude Code with the native installer, the same CLAUDE.md per repo. Sync with Mint through GitHub only.
 7. For clean tests of the toolkit's WSL route, import a second, empty Ubuntu distro so test installs never touch the VistA distro.
