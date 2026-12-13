@@ -195,7 +195,7 @@ ssh dell-win11 'whoami; $PSVersionTable.PSVersion.ToString()'
 ssh -p 2222 dell-win11 'whoami; uname -r'
 ```
 
-Ubuntu's sshd answers only while Ubuntu is running (open an Ubuntu tab, or any `wsl` command, after a restart).
+The step also adds the task `Start Ubuntu`, which starts Ubuntu with no window when you sign in, so port 2222 answers whenever you are signed in. To start it without signing out: `Start-ScheduledTask 'Start Ubuntu'`.
 
 What happened: the first `-Apply` set up Windows but failed in Ubuntu ("Could not execute systemctl", `openssh-server` half-configured): the package started sshd on port 22, which Windows sshd already held, as Ubuntu shares the laptop's ports in mirrored networking. The step now writes port 2222 first and keeps the package from starting sshd during install; running the `-Apply` line again finishes a half-configured install. The second `-Apply` worked, but from minty `ssh rafael@dell-win11` hung and `ssh rafael@100.70.87.68` was refused ("not listed in AllowUsers"). Two causes: the name resolved to Tailscale's IPv6 address, which the firewall rules didn't allow; and Windows sshd doesn't match `AllowUsers rafael@100.64.0.0/10`. The configs now say `AllowUsers rafael`, and both firewall rules allow Tailscale IPv4 and IPv6; run the `-Apply` line again. After that, `ssh rafael@dell-win11` still hung on minty (the short name did not resolve to Tailscale) and `ssh rafael@dell-win11.warg-torino.ts.net` worked; hence the `~/.ssh/config` entry above.
 ## 6. Afterwards

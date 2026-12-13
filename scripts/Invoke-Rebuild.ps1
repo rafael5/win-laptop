@@ -209,6 +209,11 @@ switch ($Step) {
         $ruleOk = [bool]($rule -and (Test-Tailnet ($rule | Get-NetFirewallAddressFilter).RemoteAddress))
         $hvRule = Get-NetFirewallHyperVRule -Name 'WSL-SSH-2222' -ErrorAction SilentlyContinue
         $hvOk = [bool]($hvRule -and (Test-Tailnet $hvRule.RemoteAddresses))
+        # Ubuntu (and its sshd) runs only while a wsl.exe process is open: this task keeps one open,
+        # with no window, from sign-in.
+        $taskArgs = "--headless wsl.exe -d $distro --exec sleep infinity"
+        $task = Get-ScheduledTask -TaskName 'Start Ubuntu' -ErrorAction SilentlyContinue
+        $taskOk = [bool]($task -and (@($task.Actions)[0].Arguments -eq $taskArgs))
         $checks = @(
             @($hasServer, 'Windows OpenSSH server installed'),
             @($confOk, 'sshd_config from config/ssh'),
@@ -216,7 +221,8 @@ switch ($Step) {
             @($shellOk, 'SSH sessions open in Windows PowerShell'),
             @($svcOk, 'sshd running, starts automatically'),
             @($ruleOk, 'firewall: port 22 from the tailnet only (IPv4 and IPv6)'),
-            @($hvOk, 'WSL firewall: port 2222 from the tailnet only (IPv4 and IPv6)')
+            @($hvOk, 'WSL firewall: port 2222 from the tailnet only (IPv4 and IPv6)'),
+            @($taskOk, 'task ''Start Ubuntu'' keeps Ubuntu running from sign-in (for port 2222)')
         )
         foreach ($i in $checks) { if ($i[0]) { Write-Item 'ok' $i[1] } else { Write-Item 'change' $i[1] } }
 
@@ -246,6 +252,14 @@ switch ($Step) {
             if ($hvRule) { Set-NetFirewallHyperVRule -Name 'WSL-SSH-2222' -RemoteAddresses $tailnet }
             else { New-NetFirewallHyperVRule -Name 'WSL-SSH-2222' -DisplayName 'WSL sshd 2222 from the tailnet' -Direction Inbound -VMCreatorId '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -Protocol TCP -LocalPorts 2222 -RemoteAddresses $tailnet -Action Allow | Out-Null }
 
+            if (-not $taskOk) {
+                $action = New-ScheduledTaskAction -Execute 'conhost.exe' -Argument $taskArgs
+                $trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
+                $principal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel Limited
+                $settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+                Register-ScheduledTask -TaskName 'Start Ubuntu' -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force | Out-Null
+            }
+
             $setup = @(
                 'set -e',
                 'export DEBIAN_FRONTEND=noninteractive',
@@ -271,7 +285,7 @@ switch ($Step) {
             ) -join "`n"
             $r = Invoke-RbNative 'wsl.exe' @('-d', $distro, '-u', 'root', '--exec', 'bash', '-c', "echo $(ConvertTo-B64 $setup) | base64 -d | bash")
             if ($r.ExitCode -ne 0) { throw "Ubuntu sshd setup failed: $($r.Output -join ' ')" }
-            Write-Output 'From minty: ssh rafael@dell-win11 (Windows) and ssh -p 2222 rafael@dell-win11 (Ubuntu).'
+            Write-Output 'From minty: ssh rafael@dell-win11.warg-torino.ts.net (Windows) and ssh -p 2222 rafael@dell-win11.warg-torino.ts.net (Ubuntu). Ubuntu starts at your next sign-in, or now: Start-ScheduledTask ''Start Ubuntu'''
         }
     }
 }
