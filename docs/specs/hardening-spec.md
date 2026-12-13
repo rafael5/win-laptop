@@ -77,7 +77,6 @@ Widgets are off through `gpedit.msc` (desktop module spec): Windows refuses that
 | ASR rules to block mode | After a week of audit events |
 | Sysmon | Extra download and config file; add when the firewall allow-list is built |
 | Encrypted DNS | Choose the resolver first (Quad9 or NextDNS) |
-| WSL Hyper-V firewall | Together with sshd on 2222 (dev environment spec, Phase 4) |
 | Weekly scheduled audit | Run the step by hand for now |
 | OneDrive uninstall | Uninstalls need your go-ahead each time; its sync is already blocked by policy |
 | Telemetry scheduled tasks, NetBIOS, WPAD, per-app privacy permissions, PowerShell transcription | Little gain over what is set (DiagTrack is off), or per-interface and per-app settings that need more machinery; transcripts would also record secrets typed at the prompt |

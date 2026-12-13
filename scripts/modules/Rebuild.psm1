@@ -1,11 +1,81 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Helpers for Invoke-Rebuild.ps1. See docs/specs/rebuild-module.md.
-    Get-Rb*Plan and Test-RbSettingMatch are pure and tested in tests/Rebuild.Tests.ps1.
+    Shared helpers for the rebuild steps in scripts/steps/. See docs/specs/rebuild-module.md.
+
+.DESCRIPTION
+    Every step script imports this module. It holds:
+      - paths and names every step shares ($RbDistro, Get-RbConfigPath)
+      - output and safety helpers (Write-RbItem, Assert-RbAdmin, Invoke-RbNative)
+      - the settings loop used by the Desktop and Harden steps (Invoke-RbSettingsFile)
+      - small wrappers around winget, the registry, SystemParametersInfo and wsl.exe
+
+    Pure functions (no system access) are tested in tests/Rebuild.Tests.ps1:
+    Get-RbAppPlan, Get-RbAppxRemovalPlan, Test-RbSettingMatch, ConvertTo-RbBase64.
+
+    Must work on Windows PowerShell 5.1 and PowerShell 7 (CLAUDE.md, PowerShell conventions).
+    Functions that return lists use a leading comma (return , $list) so a one-item or empty
+    list stays a list; assign the result to a variable before counting it.
 #>
 
 Set-StrictMode -Version 1.0
+
+# Names every step shares, exported to the step scripts. (Set-Variable, because the linter
+# doesn't see that exported variables are used.)
+# The one WSL distro the laptop uses (dev environment spec, decision 0005):
+Set-Variable -Name RbDistro -Value 'Ubuntu-24.04'
+# The Linux user inside it, chosen at Ubuntu's first start (runbook step Wsl):
+Set-Variable -Name RbLinuxUser -Value 'rafael'
+
+# --- Paths, output, safety -------------------------------------------------------------------
+
+function Get-RbConfigPath {
+    <# Full path of a file under config/, e.g. Get-RbConfigPath 'ssh\sshd_config'. #>
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][string]$Name)
+    $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)   # scripts/modules -> repo root
+    return (Join-Path (Join-Path $root 'config') $Name)
+}
+
+function Write-RbItem {
+    <# One line of step output: '  [ok] text', '  [change] text', '  [failed] text' and so on. #>
+    [CmdletBinding()]
+    param([string]$State, [string]$Text)
+    Write-Output ('  [{0}] {1}' -f $State, $Text)
+}
+
+function Test-RbAdmin {
+    <# True when this window runs as administrator. #>
+    [CmdletBinding()]
+    param()
+    $p = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
+    return $p.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+}
+
+function Assert-RbAdmin {
+    <# Stops the step unless it runs as administrator. Never elevates by itself (CLAUDE.md rule 2). #>
+    [CmdletBinding()]
+    param()
+    if (-not (Test-RbAdmin)) { throw 'This needs an administrator window: open Windows Terminal with Run as administrator and run the same command.' }
+}
+
+function Invoke-RbNative {
+    <#
+        Runs a native program (winget, wsl.exe, icacls...) and returns its exit code and output.
+        ErrorActionPreference is Continue inside, because 5.1 turns a native program's stderr
+        into errors under Stop. -Interactive leaves the console attached (prompts, progress)
+        and returns no output.
+    #>
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][string]$FilePath, [string[]]$Arguments = @(), [switch]$Interactive)
+    $ErrorActionPreference = 'Continue'
+    if ($Interactive) {
+        & $FilePath @Arguments
+        return [pscustomobject]@{ ExitCode = $LASTEXITCODE; Output = @() }
+    }
+    $out = & $FilePath @Arguments 2>&1 | ForEach-Object { [string]$_ }
+    return [pscustomobject]@{ ExitCode = $LASTEXITCODE; Output = @($out) }
+}
 
 function Read-RbJsonArray {
     <# Reads a JSON file holding an array and always returns an array (5.1 and 7 differ). #>
@@ -15,6 +85,22 @@ function Read-RbJsonArray {
     foreach ($x in (ConvertFrom-Json -InputObject ([System.IO.File]::ReadAllText($Path)))) { if ($null -ne $x) { $list.Add($x) } }
     return , $list.ToArray()
 }
+
+function Read-RbText {
+    <# A text file's content with LF line endings (git may check files out with CRLF). #>
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][string]$Path)
+    return (([System.IO.File]::ReadAllText($Path)) -replace "`r`n", "`n")
+}
+
+function ConvertTo-RbBase64 {
+    <# UTF-8 text as base64. Used to pass scripts and files through wsl.exe unchanged. #>
+    [CmdletBinding()]
+    param([string]$Text)
+    return [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($Text))
+}
+
+# --- Apps step -------------------------------------------------------------------------------
 
 function Get-RbAppPlan {
     <# For each app in config/apps.json: present, install (winget), github, or other (another step). #>
@@ -50,38 +136,8 @@ function Get-RbAppxRemovalPlan {
     return , @($plan | Sort-Object Name)
 }
 
-function Test-RbSettingMatch {
-    <# True when the current value equals the desired one (numbers compared as numbers). #>
-    [CmdletBinding()]
-    param($Desired, $Current, [string]$Type)
-    if ($null -eq $Current) { return $false }
-    if ($Type -in @('DWord', 'spi')) {
-        try { return ([int64]$Current -eq [int64]$Desired) } catch { return $false }
-    }
-    return ([string]$Current -ceq [string]$Desired)
-}
-
-function Test-RbAdmin {
-    [CmdletBinding()]
-    param()
-    $p = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
-    return $p.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-}
-
-function Invoke-RbNative {
-    <# Runs a native command with ErrorActionPreference Continue; -Interactive keeps the console attached. #>
-    [CmdletBinding()]
-    param([Parameter(Mandatory)][string]$FilePath, [string[]]$Arguments = @(), [switch]$Interactive)
-    $ErrorActionPreference = 'Continue'
-    if ($Interactive) {
-        & $FilePath @Arguments
-        return [pscustomobject]@{ ExitCode = $LASTEXITCODE; Output = @() }
-    }
-    $out = & $FilePath @Arguments 2>&1 | ForEach-Object { [string]$_ }
-    return [pscustomobject]@{ ExitCode = $LASTEXITCODE; Output = @($out) }
-}
-
 function Get-RbWingetInstalledIds {
+    <# Package IDs winget knows are installed (from winget export). #>
     [CmdletBinding()]
     param()
     $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ('rb-winget-' + [guid]::NewGuid().ToString('N') + '.json')
@@ -95,6 +151,7 @@ function Get-RbWingetInstalledIds {
 }
 
 function Get-RbInstalledProgramNames {
+    <# Display names of installed programs (Add/Remove Programs), for apps winget can't see. #>
     [CmdletBinding()]
     param()
     $names = Get-ItemProperty -ErrorAction SilentlyContinue -Path @(
@@ -103,6 +160,24 @@ function Get-RbInstalledProgramNames {
         'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*') |
         Where-Object { $_.PSObject.Properties['DisplayName'] } | ForEach-Object { [string]$_.DisplayName }
     return , @($names | Sort-Object -Unique)
+}
+
+# --- Settings (Desktop and Harden steps) -----------------------------------------------------
+#
+# A settings file is a JSON array of entries like
+#   { "id": "DSK-05a", "setting": "Dark mode for apps", "kind": "registry",
+#     "path": "HKCU\\Software\\...", "name": "AppsUseLightTheme", "type": "DWord", "value": 0 }
+# or, for kind "spi", a SystemParametersInfo get/set action pair instead of path/name/type.
+
+function Test-RbSettingMatch {
+    <# True when the current value equals the desired one (numbers compared as numbers). #>
+    [CmdletBinding()]
+    param($Desired, $Current, [string]$Type)
+    if ($null -eq $Current) { return $false }
+    if ($Type -in @('DWord', 'spi')) {
+        try { return ([int64]$Current -eq [int64]$Desired) } catch { return $false }
+    }
+    return ([string]$Current -ceq [string]$Desired)
 }
 
 # Registry through .NET, so the default value ("") and the 64-bit view behave the same on 5.1 and 7.
@@ -118,6 +193,7 @@ function Get-RbRegistryKey {
 }
 
 function Initialize-RbSpi {
+    <# Loads a tiny C# wrapper for SystemParametersInfo (mouse-over window tracking settings). #>
     [CmdletBinding()]
     param()
     if (-not ('RbSpi' -as [type])) {
@@ -137,7 +213,7 @@ public static class RbSpi {
 }
 
 function Get-RbSettingValue {
-    <# Current value of a desktop setting, or $null if not set. #>
+    <# Current value of a setting entry, or $null if not set. #>
     [CmdletBinding()]
     param([Parameter(Mandatory)]$Setting)
     if ($Setting.kind -eq 'spi') { Initialize-RbSpi; return [RbSpi]::Get([uint32]$Setting.get) }
@@ -151,6 +227,7 @@ function Get-RbSettingValue {
 }
 
 function Write-RbSettingValue {
+    <# Sets a setting entry to its value (creates the registry key if needed). #>
     [CmdletBinding()]
     param([Parameter(Mandatory)]$Setting)
     if ($Setting.kind -eq 'spi') { Initialize-RbSpi; [RbSpi]::Set([uint32]$Setting.set, [uint32]$Setting.value); return }
@@ -162,8 +239,43 @@ function Write-RbSettingValue {
     finally { $k.Close() }
 }
 
+function Invoke-RbSettingsFile {
+    <#
+        The Desktop and Harden steps. Reports every entry of a settings file as [ok] or
+        [change] (with the current and wanted value, so the output before -Apply is also the
+        record for undoing a change). With -Apply it sets the entries that differ. A write
+        Windows refuses (as the widgets policy was, blocked by UCPD) is reported as [failed],
+        the other entries are still set, and the step then fails naming what was not set.
+    #>
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][string]$Path, [switch]$Apply)
+    $todo = @()
+    foreach ($s in (Read-RbJsonArray $Path)) {
+        $type = 'spi'
+        if ($s.kind -eq 'registry') { $type = $s.type }
+        $now = Get-RbSettingValue $s
+        if (Test-RbSettingMatch -Desired $s.value -Current $now -Type $type) { Write-RbItem 'ok' "$($s.id) $($s.setting)" }
+        else {
+            $shown = 'not set'
+            if ($null -ne $now) { $shown = "now $now" }
+            Write-RbItem 'change' "$($s.id) $($s.setting) ($shown, wanted $($s.value))"
+            $todo += $s
+        }
+    }
+    if (-not $Apply -or -not $todo.Count) { return }
+    if (@($todo | Where-Object { $_.path -like 'HKLM*' }).Count) { Assert-RbAdmin }
+    $failed = @()
+    foreach ($s in $todo) {
+        try { Write-RbSettingValue $s }
+        catch { Write-RbItem 'failed' "$($s.id) $($_.Exception.Message)"; $failed += $s.id }
+    }
+    if ($failed.Count) { throw "Not set: $($failed -join ', ')." }
+}
+
+# --- WSL -------------------------------------------------------------------------------------
+
 function Get-RbWslDistros {
-    <# Registered WSL distro names (WSL_UTF8 makes wsl.exe print UTF-8). #>
+    <# Registered WSL distro names (WSL_UTF8 makes wsl.exe print UTF-8 instead of UTF-16). #>
     [CmdletBinding()]
     param()
     $old = $env:WSL_UTF8
@@ -176,4 +288,19 @@ function Get-RbWslDistros {
     finally { $env:WSL_UTF8 = $old }
 }
 
-Export-ModuleMember -Function *-Rb*
+function Invoke-RbWslRoot {
+    <#
+        Runs a bash script as root inside the distro and returns exit code and output.
+        The script (and any arguments) travel base64-encoded: wsl.exe mangles quotes and
+        line endings differently on 5.1 and 7, base64 has neither. Arguments reach the
+        script as $1, $2... (bash -s); they must have no spaces or quotes, so pass text as
+        base64 (ConvertTo-RbBase64) and decode it in the script.
+    #>
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][string]$Script, [string[]]$Arguments = @())
+    $b64 = ConvertTo-RbBase64 ($Script -replace "`r`n", "`n")
+    $cmd = "echo $b64 | base64 -d | bash -s -- $($Arguments -join ' ')"
+    return (Invoke-RbNative -FilePath 'wsl.exe' -Arguments @('-d', $RbDistro, '-u', 'root', '--exec', 'bash', '-c', $cmd))
+}
+
+Export-ModuleMember -Function *-Rb* -Variable RbDistro, RbLinuxUser

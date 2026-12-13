@@ -1,9 +1,14 @@
 #Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.0.0' }
-# Tests for scripts/modules/Rebuild.psm1 (pure functions) and the rebuild config files.
+<#
+    Tests for the rebuild scripts. They touch nothing on the machine: they test the module's
+    pure functions, the shape of the config files, and that every step has a documented script.
+    CI runs them on PowerShell 7 and Windows PowerShell 5.1 (.github/workflows/ci.yml).
+#>
 
 BeforeAll {
     $script:Root = Join-Path $PSScriptRoot '..'
-    Import-Module (Join-Path (Join-Path (Join-Path $script:Root 'scripts') 'modules') 'Rebuild.psm1') -Force
+    $script:Scripts = Join-Path $script:Root 'scripts'
+    Import-Module (Join-Path (Join-Path $script:Scripts 'modules') 'Rebuild.psm1') -Force
 }
 
 Describe 'Get-RbAppPlan' {
@@ -41,6 +46,31 @@ Describe 'Test-RbSettingMatch' {
     }
 }
 
+Describe 'ConvertTo-RbBase64' {
+    It 'encodes UTF-8 text that decodes back unchanged' {
+        $text = "Port 2222`nAllowUsers rafael`n"
+        $b64 = ConvertTo-RbBase64 $text
+        $b64 | Should -Match '^[A-Za-z0-9+/=]+$'
+        [System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b64)) | Should -BeExactly $text
+    }
+}
+
+Describe 'Step scripts' {
+    BeforeDiscovery {
+        # The step names Invoke-Rebuild.ps1 accepts, minus 'All'.
+        $runner = Get-Command (Join-Path (Join-Path (Join-Path $PSScriptRoot '..') 'scripts') 'Invoke-Rebuild.ps1')
+        $script:StepNames = @($runner.Parameters['Step'].Attributes | Where-Object { $_ -is [System.Management.Automation.ValidateSetAttribute] } |
+                ForEach-Object { $_.ValidValues } | Where-Object { $_ -ne 'All' })
+    }
+    It '<_>: has scripts/steps/<_>.ps1 with a synopsis and an -Apply switch' -ForEach $script:StepNames {
+        $file = Join-Path (Join-Path $script:Scripts 'steps') "$_.ps1"
+        Test-Path -LiteralPath $file | Should -BeTrue
+        $cmd = Get-Command $file
+        $cmd.Parameters.Keys | Should -Contain 'Apply'
+        (Get-Help $file).Synopsis | Should -Match "^Step $_\b"
+    }
+}
+
 Describe 'Rebuild config files' {
     It 'apps.json: winget apps have IDs' {
         foreach ($a in (Read-RbJsonArray (Join-Path $script:Root 'config/apps.json'))) {
@@ -59,6 +89,16 @@ Describe 'Rebuild config files' {
         foreach ($x in $s) {
             $x.kind | Should -BeIn @('registry', 'spi')
             if ($x.kind -eq 'registry') { $x.type | Should -BeIn @('DWord', 'String') }
+        }
+    }
+    It 'sshd configs: keys only, rafael only, no address part in AllowUsers (Windows sshd refuses it)' -ForEach @('config/ssh/sshd_config', 'config/ssh/sshd-wsl.conf') {
+        $c = Get-Content -Raw (Join-Path $script:Root $_)
+        $c | Should -Match '(?m)^PasswordAuthentication no'
+        $c | Should -Match '(?m)^AllowUsers rafael\s*$'
+    }
+    It 'authorized_keys holds public keys only' {
+        foreach ($line in (Get-Content (Join-Path $script:Root 'config/ssh/authorized_keys') | Where-Object { $_ -and $_ -notmatch '^#' })) {
+            $line | Should -Match '^(ssh-ed25519|ssh-rsa|ecdsa-sha2-\S+) \S+'
         }
     }
     It 'the answer file is valid XML and holds no password' {

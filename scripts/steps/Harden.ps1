@@ -1,0 +1,35 @@
+<#
+.SYNOPSIS
+    Step Harden: the hardening settings in config/hardening/settings.json (week 1 of the
+    hardening spec's rollout).
+
+.DESCRIPTION
+    Lists every setting as [ok] or [change] (with the current and wanted value); -Apply sets
+    the ones that differ. Uses Invoke-RbSettingsFile, the same loop as step Desktop.
+    Save the check's output before -Apply: its [change] lines are the old values, the only
+    record for undoing a setting (decision 0007). Restart Windows afterwards.
+
+    Settings (IDs): HRD-P platform, HRD-T telemetry and AI, HRD-N network,
+                    HRD-A attack surface reduction rules (audit mode), HRD-L logging.
+    Config: config/hardening/settings.json
+    Needs:  administrator
+    Spec:   docs/specs/hardening-spec.md ("What -Step Harden sets now")
+
+    Run it last in the rebuild: it changes UAC, locking and remote access, so the other
+    steps and SSH are set up and tested first, then checked again after the restart.
+
+.EXAMPLE
+    .\scripts\Invoke-Rebuild.ps1 -Step Harden > "$HOME\Desktop\harden-before.txt"
+    .\scripts\Invoke-Rebuild.ps1 -Step Harden -Apply
+#>
+#Requires -Version 5.1
+[CmdletBinding()]
+param([switch]$Apply)
+
+$ErrorActionPreference = 'Stop'
+Import-Module (Join-Path (Split-Path -Parent $PSScriptRoot) 'modules\Rebuild.psm1') -Force
+if ($Apply) { Assert-RbAdmin }
+
+Write-Output 'Hardening settings (config/hardening/settings.json):'
+Invoke-RbSettingsFile -Path (Get-RbConfigPath 'hardening\settings.json') -Apply:$Apply
+if ($Apply) { Write-Output 'Restart Windows to finish (services, UAC and policies take effect after a restart).' }

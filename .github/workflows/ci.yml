@@ -28,6 +28,10 @@ jobs:
           $results | Format-Table -AutoSize | Out-String -Width 200 | Write-Output
           if ($results) { throw "PSScriptAnalyzer reported $(@($results).Count) issue(s)." }
 
+      - name: Syntax check (bash scripts run inside Ubuntu)
+        shell: bash
+        run: for f in scripts/steps/*.sh; do bash -n "$f"; done
+
       - name: Test on PowerShell 7
         shell: pwsh
         run: |

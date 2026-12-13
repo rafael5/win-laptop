@@ -1,9 +1,9 @@
 @{
     Severity     = @('Error', 'Warning')
     ExcludeRules = @(
-        # Collector names describe collections (Get-InvPrograms, Get-InvServices).
+        # Some helpers return lists and say so (Get-RbWslDistros, Get-RbInstalledProgramNames).
         'PSUseSingularNouns',
-        # Every collector takes the same context parameter, even when it doesn't need it.
+        # Step scripts and helpers keep one parameter shape even where a parameter goes unused.
         'PSReviewUnusedParameter'
     )
 }

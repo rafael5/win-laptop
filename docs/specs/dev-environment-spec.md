@@ -58,7 +58,7 @@ Both dev machines push and pull through GitHub. The Mac and Pixel only connect i
 Goal: every machine on one private network, with access limited to what each role needs.
 
 1. Install Tailscale on Mint, the Windows laptop, the Mac and the Pixel, all signed in to one account.
-2. Name the machines clearly (for example `minty`, `winlaptop`) and enable MagicDNS.
+2. Name the machines clearly (`minty`, `dell-win11`) and enable MagicDNS. Connect by the full MagicDNS name (`dell-win11.warg-torino.ts.net`): a bare name can resolve to a LAN address instead.
 3. Tag both dev machines `tag:dev` and disable key expiry on them.
 4. On the Windows laptop, turn on unattended mode so Tailscale runs before anyone signs in. Install it on the Windows host only, not inside WSL; WSL reaches the tailnet through mirrored networking (Phase 4).
 5. On Mint, turn on Tailscale SSH.
@@ -139,14 +139,17 @@ Goal: WSL2 Ubuntu 24.04 is a full dev machine matching Mint and runs VistA; nati
 | VS Code | Check the toolkit's .vsix extensions (M Language Tools, VistA Compass, VistA Atlas) |
 | RustDesk, Tailscale | Remote access (Phases 1 and 3) |
 
-**OpenSSH Server**
+**OpenSSH server (as built 2026-12-13, rebuild step Ssh)**
 
-1. Add the OpenSSH Server optional feature; set the service to start automatically.
-2. Set the default SSH shell to PowerShell 7, so commands from Mint run in PowerShell.
-3. Put the public keys for Mint and your laptop in the test account's authorized keys file. Turn password login off.
-
-*As built (2026-12-13, `Invoke-Rebuild.ps1 -Step Ssh`, rebuild module spec):* the test account doesn't exist yet, so keys go to `rafael` (an administrator: `C:\ProgramData\ssh\administrators_authorized_keys`), from `config/ssh/authorized_keys`. The SSH shell is Windows PowerShell 5.1, not PowerShell 7: PowerShell 7 here is the Store (MSIX) package, whose per-user app alias is unreliable as sshd's default shell; run `pwsh` from the session when 7 is needed. Port 22 and port 2222 (WSL sshd, keys only, `AllowUsers rafael`) are open to the tailnet only: the firewall rules allow Tailscale IPv4 (100.64.0.0/10) and IPv6 (fd7a:115c:a1e0::/48), because a name like `dell-win11` can resolve to either. The address limit is in the firewall only: Windows sshd refused `AllowUsers rafael@100.64.0.0/10` for a tailnet address.
-4. Allow port 22 in Windows Firewall from the Tailscale address range only.
+| Part | As built | Why |
+| --- | --- | --- |
+| Windows sshd | Port 22; keys only; `AllowUsers rafael`; keys in `C:\ProgramData\ssh\administrators_authorized_keys`, writable by Administrators and SYSTEM only | `rafael` is an administrator, and Windows sshd reads administrators' keys from there, ignoring the file if anyone else can change it. The test account doesn't exist yet, so keys go to `rafael` |
+| SSH shell | Windows PowerShell 5.1 | PowerShell 7 here is the Store (MSIX) package, which sshd can't start reliably as its shell; run `pwsh` in the session when 7 is needed |
+| Ubuntu sshd | Port 2222; keys only, no root, `AllowUsers rafael`; `ssh.service` rather than `ssh.socket` | Mirrored networking shares the laptop's ports with Ubuntu, and Windows sshd has 22. Installing `openssh-server` starts sshd on 22 by itself and fails, so port 2222 is written first and the package's own start is held back |
+| Firewalls | Windows rule `OpenSSH-Server-In-TCP` (22) and WSL's Hyper-V rule `WSL-SSH-2222` (2222), both from 100.64.0.0/10 and fd7a:115c:a1e0::/48 only | Tailscale's IPv4 and IPv6 ranges; a Tailscale name can resolve to either. WSL's Hyper-V firewall blocks all inbound by default. The address limit is in the firewall only: Windows sshd refused `AllowUsers rafael@100.64.0.0/10` from a Tailscale address |
+| Keys allowed | `config/ssh/authorized_keys`, one line per machine (minty now) | One list for Windows and Ubuntu |
+| Keep-alive | Task `Start Ubuntu` at sign-in (rebuild step Wsl) | Ubuntu, and so port 2222, runs only while a `wsl.exe` process is open |
+| Client side | On minty, `~/.ssh/config` maps `dell-win11` to `dell-win11.warg-torino.ts.net` | The bare name resolved on minty to the laptop's home Wi-Fi address, which the firewall drops, so ssh hung |
 
 **WSL2: VistA and secondary development**
 
@@ -169,9 +172,9 @@ WSL2 Ubuntu 24.04 is a full dev machine, set up to match Mint, and runs VistA (w
 Steps:
 
 1. Install WSL2 and Ubuntu 24.04 under your own account. Restart WSL fully after writing the settings files.
-2. Add a Task Scheduler job that starts the distro at boot (run whether logged on or not) with a long-running process. Some WSL releases ignore the idle setting, and VistA has to stay up.
+2. Add a Task Scheduler job that starts the distro with a long-running process, so VistA and sshd stay up. As built: the task `Start Ubuntu` runs at your sign-in, not at boot, which is enough while you sign in after every restart; a boot task is the change to make if the laptop must serve VistA or SSH before anyone signs in.
 3. Hyper-V firewall rules for the WSL VM: TCP 2222 (SSH), UDP 60000–61000 (mosh), and the VistA service ports you use.
-4. OpenSSH server inside WSL on port 2222: keys only, no root, password login off, your user only; the firewall allows only the Tailscale ranges.
+4. OpenSSH server inside WSL on port 2222: keys only, no root, password login off, your user only (see "OpenSSH server (as built)" above).
 5. Run VistA as a systemd service so it starts whenever WSL does.
 6. Dev setup, matching Mint: repos in the Linux home folder (never under `/mnt/c`), Go and Node through mise, gh, tmux, Claude Code with the native installer, the same CLAUDE.md per repo. Sync with Mint through GitHub only.
 7. For clean tests of the toolkit's WSL route, import a second, empty Ubuntu distro so test installs never touch the VistA distro.
@@ -210,7 +213,7 @@ What a release ships for Windows: one `windows_amd64` zip plus a SHA256SUMS file
 **Mac M1 laptop (remote access only)**
 
 1. Install Tailscale, a terminal with mosh, and RustDesk.
-2. Add SSH config entries: `minty` (Tailscale SSH), `winlaptop` (port 22, test account) and `winlaptop-wsl` (port 2222, your Linux user). Use one key per device.
+2. Add SSH config entries: `minty` (Tailscale SSH), `dell-win11` (port 22) and the same host on port 2222 for WSL, each with the full MagicDNS name as HostName. Use one key per device, and add its public key to the laptop's `config/ssh/authorized_keys`.
 3. Attach to the tmux session on whichever dev machine you're working on; use RustDesk for either desktop.
 
 **Pixel 8 (remote access only)**
@@ -259,12 +262,13 @@ What a release ships for Windows: one `windows_amd64` zip plus a SHA256SUMS file
 | RustDesk to Mint shows a black screen | No desktop session, or a Wayland session | Confirm auto-login to Cinnamon on X11 |
 | RustDesk to Windows fails after reboot | RustDesk not running as a service | Install the service from RustDesk settings |
 | Machine offline in Tailscale | Asleep, or Windows not in unattended mode | Check power settings; turn on unattended mode |
-| SSH from Mint to Windows refused | Firewall rule or access rule missing | Recheck the port 22 firewall rule and the devhost-to-testbox rule |
-| Commands from Mint run in the wrong shell | Default SSH shell not set | Set the OpenSSH default shell to PowerShell 7 |
+| SSH from Mint to the laptop hangs | The name resolved to a LAN address, which the firewall drops | Use the full MagicDNS name; `getent hosts dell-win11` shows where the name goes |
+| SSH from Mint to Windows refused | Key not listed, or the sshd config changed | The laptop's `OpenSSH/Operational` event log says why; rerun step Ssh |
+| Commands from Mint run in the wrong shell | Default SSH shell not set | Rerun step Ssh (it sets Windows PowerShell 5.1); run `pwsh` for 7 |
 | `m` not found after install | Old PowerShell window | Open a new window; the Path change applies to new sessions |
 | Remote Control session missing | Not started with Remote Control, or plan setting | Restart Claude in tmux with Remote Control on |
 | SSH to WSL on 2222 times out | Hyper-V firewall rule missing, mirrored mode off, or WSL stopped | SSH to Windows on 22, restart WSL, recheck the firewall rule and .wslconfig |
-| WSL and VistA stop when idle | Idle timeout ignored by the current WSL release | Confirm the keep-alive task runs at boot; update WSL |
+| WSL and VistA stop when idle | Nothing keeps a `wsl.exe` open | Check the `Start Ubuntu` task ran at sign-in (`Start-ScheduledTask 'Start Ubuntu'`) |
 | Windows and WSL traffic broken over Tailscale | Tailscale installed inside WSL as well as on the host | Remove Tailscale from WSL; keep it on the host only |
 
 **Sources:** [vista-forge toolkit-releases](https://github.com/vista-forge/toolkit-releases) · [Tailscale: RustDesk over a tailnet](https://tailscale.com/docs/solutions/access-remote-desktops-with-rustdesk) · [Tailscale: WSL 2 considerations](https://tailscale.com/docs/install/windows/wsl2) · [Microsoft: WSL networking](https://learn.microsoft.com/windows/wsl/networking) · [Claude Code: Remote Control](https://code.claude.com/docs/en/remote-control)

@@ -8,15 +8,15 @@ This repo is the single source of truth for Rafael's Windows laptop: specs, deci
 | --- | --- |
 | `docs/specs/` | Master specs (rebuild module, desktop module, dev environment, hardening, backup and restore) |
 | `docs/decisions/` | Numbered decision records; add a new file for a new decision, never rewrite history in an old one beyond marking it revised |
-| `docs/runbooks/` | Step-by-step procedures (clean-install-windows-11) |
-| `config/` | Answer file, app lists, desktop and hardening settings, WSL settings |
-| `scripts/` | `Invoke-Rebuild.ps1` (audit by default, `-Apply` to change), `modules/` |
+| `docs/runbooks/` | `clean-install-windows-11.md` (the procedure) and `install-log-2026-12.md` (what happened on the first run, and its Status table) |
+| `config/` | Answer file, app lists, desktop and hardening settings, WSL settings, SSH configs and allowed public keys |
+| `scripts/` | `Invoke-Rebuild.ps1` (runner: checks by default, `-Apply` to change, `-Step All` checks everything), `steps/` (one documented script per step, plus `ssh-ubuntu.sh`), `modules/Rebuild.psm1` (shared helpers) |
 | `tests/` | Pester 5 tests; run in GitHub Actions on PowerShell 7 and Windows PowerShell 5.1 |
 
 ## The machine
 
 - Dell Latitude 5320, user `rafael`, repo at `C:\Users\rafael\git\rafael5\win-laptop` (decision 0003: repos live at `~/git/<owner>/<repo>`).
-- Windows 11 Pro 26H2, installed clean on 2026-12-12 and rebuilt entirely by scripts in this repo (decisions 0004, 0005; `docs/runbooks/clean-install-windows-11.md`, whose Status table shows progress). Role: Windows dev and test laptop for vista-forge releases, VS Code and VistA under WSL.
+- Windows 11 Pro 26H2, installed clean on 2026-12-12 and rebuilt entirely by scripts in this repo (decisions 0004, 0005, 0008; `docs/runbooks/clean-install-windows-11.md`; progress in the Status table of `docs/runbooks/install-log-2026-12.md`). Role: Windows dev and test laptop for vista-forge releases, VS Code and VistA under WSL.
 - WSL 2 distro `Ubuntu-24.04` (Linux user `rafael`) runs VistA from the vista-forge setup and development. Main dev machine is a separate Linux Mint server.
 
 ## Rules
@@ -36,6 +36,8 @@ This repo is the single source of truth for Rafael's Windows laptop: specs, deci
 - Native commands: set `$ErrorActionPreference = 'Continue'` locally around them (5.1 turns redirected stderr into errors under Stop). Don't pass arguments containing double quotes to native commands; base64-encode scripts sent to `wsl.exe`.
 - Files are ASCII; outputs are UTF-8 without BOM, sorted for stable diffs.
 - Lint with `PSScriptAnalyzerSettings.psd1`; add Pester tests in `tests/` for new pure logic.
+- A new rebuild step is a new `scripts/steps/<Name>.ps1` with the same header as the others (what it checks and changes, config, admin, lessons), added to the runner's list, the rebuild module spec and the runbook.
+- Run steps through `.\scripts\Invoke-Rebuild.ps1`; it runs them in Windows PowerShell 5.1 even from PowerShell 7. Bash for Ubuntu goes in `scripts/steps/*.sh` (LF, via `.gitattributes`) and is run with `Invoke-RbWslRoot`.
 
 ## Git
 
