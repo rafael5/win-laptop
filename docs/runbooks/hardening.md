@@ -60,7 +60,7 @@ Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-Windows Defender/Oper
   ForEach-Object { $_.TimeCreated; ($_.Message -split "`n" | Select-String 'ID:|Path:|Process Name:') -join "`n" }
 ```
 
-Rule IDs are the GUIDs in the settings file. **Around 2026-12-20:** if no 1122 event names the ransomware rule (`c1db55ab-...`) on the vista-forge toolkit or other tools you use, set HRD-A10 to `"1"` (and its description to "ASR block: ..."), check, apply, and update this runbook and the hardening spec.
+Rule IDs are the GUIDs in the settings file. One 1121 event at boot is normal (seen at both boots on 2026-12-13): `svchost.exe` reading `lsass.exe`, blocked by the LSASS rule (`9e6c4e1f-...`), with nothing seen to break. **Around 2026-12-20:** if no 1122 event names the ransomware rule (`c1db55ab-...`) on the vista-forge toolkit or other tools you use, set HRD-A10 to `"1"` (and its description to "ASR block: ..."), check, apply, and update this runbook and the hardening spec.
 
 If Defender shows a "blocked" notification for something you need, find the rule in the log above and set that rule back to audit (`"2"`) the same way.
 
@@ -86,5 +86,6 @@ If Defender shows a "blocked" notification for something you need, find the rule
 
 - After the first apply and restart, all checks were `[ok]` and remote access kept working.
 - One ASR audit event in the first half day: `svchost.exe` reading `lsass.exe` at boot, normal Windows behaviour; so 8 rules moved to block early. The ransomware rule waits, as it can block new unsigned programs such as the toolkit.
+- After the Windows Update restart the same day, all checks were `[ok]` again and RustDesk and SSH from minty (both ports) worked; the `svchost.exe` event came back as a block (1121).
 - PUA protection was in audit mode by default and wasn't in the repo; HRD-P14 now blocks.
 - The lid on AC power defaulted to sleep, which would take the laptop off the tailnet; HRD-P12 and HRD-P13 fix it.

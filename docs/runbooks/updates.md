@@ -18,7 +18,7 @@ Microsoft supports only Windows Update itself on an unmanaged PC: there is no su
 3. Skip **Optional updates** unless one fixes a problem you have; Dell drivers come from step Firmware below.
 4. **Active hours (by hand, once):** Advanced options > Active hours > **Manually**, **07:00 to 01:00** (the 18-hour maximum). Update restarts then happen only between 01:00 and 07:00.
 
-**After an update restart** the laptop waits at the sign-in screen. RustDesk (a service) and SSH on port 22 answer; sign in once through RustDesk to start Ubuntu and port 2222 (decision 0010: Ubuntu does not start at boot).
+**After an update restart** Windows signs `rafael` in again by itself and locks (a Windows default, seen on 2026-12-13): the task `Start Ubuntu` runs, so RustDesk, SSH on port 22 and Ubuntu on port 2222 all answer, and RustDesk shows the lock screen. After any other restart (Start menu, power cut) the laptop waits at the sign-in screen: RustDesk and port 22 answer; sign in once through RustDesk to start Ubuntu and port 2222 (decision 0010: Ubuntu does not start at boot).
 
 **After a feature update** (yearly, deferred 60 days): run `.\scripts\Invoke-Rebuild.ps1 -Step All`. Feature updates may turn some settings back on; re-apply the steps that show `[change]`.
 

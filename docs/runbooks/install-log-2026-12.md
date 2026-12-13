@@ -15,7 +15,7 @@ The runbooks were split by component on 2026-12-13 (decision 0011); the table us
 | `desktop.md` | Step done 2026-12-12; light mode since 2026-12-13. By hand: widgets done 2026-12-13; StartAllBack, XMeters, folder toolbars, Terminal default profile to do |
 | `wsl-vista.md` | Done: Wsl and VistaForge 2026-12-12; VS Code sync on, toolkit extensions (m-vscode, vista-atlas, vista-compass) in Windows and in WSL, 2026-12-13 |
 | `ssh.md` | Done 2026-12-13; tested from minty on both ports |
-| `hardening.md` | Done 2026-12-13, all `[ok]` after the restart. Same day: RustDesk firewall rule, AC power (HRD-P12, P13); ASR to block except ransomware, PUA blocking (HRD-P14), all `[ok]`. About 2026-12-20: ransomware rule to block |
+| `hardening.md` | Done 2026-12-13, all `[ok]` after the restart. Same day: RustDesk firewall rule, AC power (HRD-P12, P13); ASR to block except ransomware, PUA blocking (HRD-P14), all `[ok]`. Checked again after the Windows Update restart of 2026-12-13: all `[ok]`, RustDesk and SSH work. About 2026-12-20: ransomware rule to block |
 | `new-machine.md` 6 Finish | New outgoing SSH keys done 2026-12-13 (`ssh.md` section 4): Windows and Ubuntu reach minty, Ubuntu reaches GitHub; old laptop key removed from minty and GitHub. Final `-Step All` (admin): every line `[ok]` |
 
 ## What happened
@@ -47,7 +47,7 @@ The runbooks were split by component on 2026-12-13 (decision 0011); the table us
 
 **RustDesk (2026-12-13).** The installer's firewall rule let RustDesk in from any address, and direct IP access was off, so connections went through RustDesk's public relay. With the IP whitelist on, the phone got "Login Error: your IP is blocked by the peer": it connected by RustDesk ID, through the relay, from its public address. Typing the laptop's Tailscale address (100.70.87.68) in the ID box works, from the phone and the Mac.
 
-**After the Windows Update restart (2026-12-13, 16:50).** Harden check all `[ok]`; Defender and firewall as before; the LSASS rule blocked `svchost.exe` once at boot (the same harmless event, now in block mode). One RustDesk session from the phone at 17:07 showed a frozen lock screen and dropped after 15 seconds: a connection timeout in the server log, not a hardening setting. Later sessions worked, also at the lock screen; closed as a one-off. SSH from minty works on both ports.
+**After the Windows Update restart (2026-12-13, 16:50).** Harden check all `[ok]`; Defender and firewall as before; the LSASS rule blocked `svchost.exe` once at boot (the same harmless event, now in block mode). One RustDesk session from the phone at 17:07 showed a frozen lock screen and dropped after 15 seconds: a connection timeout in the server log, not a hardening setting. Later sessions worked, also at the lock screen; closed as a one-off. SSH from minty works on both ports. Windows had signed `rafael` in again by itself and locked, so the task `Start Ubuntu` ran at 16:50 and Ubuntu was up without a sign-in (`updates.md`).
 
 **Tailscale access rules (2026-12-13).** Checked, no change: own devices (`autogroup:member`) reach every device on every port; users a machine is shared with (`autogroup:shared`, the Certo demo testers) reach only `tcp:8444`, and only minty is shared, so they cannot reach the laptop.
 

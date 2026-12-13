@@ -46,7 +46,7 @@ A client needs nothing else: no RustDesk server settings, no whitelist.
 
 ## Verify
 
-From the phone or the Mac, with Tailscale on: RustDesk to `100.70.87.68` connects. After a restart, it reaches the sign-in screen; sign in there to start Ubuntu (port 2222, `ssh.md`).
+From the phone or the Mac, with Tailscale on: RustDesk to `100.70.87.68` connects. After a restart, it reaches the sign-in screen; sign in there to start Ubuntu (port 2222, `ssh.md`). After a Windows Update restart it reaches the lock screen instead, with Ubuntu already running (`updates.md`).
 
 ## Troubleshooting
 
@@ -59,7 +59,7 @@ From the phone or the Mac, with Tailscale on: RustDesk to `100.70.87.68` connect
 
 ## Lessons (2026-12-13)
 
-- After a Windows Update restart, Windows signs `rafael` in again and locks; RustDesk then shows the lock screen, not the sign-in screen. Signing in there from the phone works.
+- After a Windows Update restart, Windows signs `rafael` in again and locks; RustDesk then shows the lock screen, not the sign-in screen, and Ubuntu is already running. Signing in there from the phone works.
 - One phone session after that restart froze and dropped after 15 seconds: a connection timeout in RustDesk's server log, not a setting. It did not repeat; closed as a one-off.
 - The installer's firewall rule let RustDesk in from any address, and direct IP access was off, so every session went through RustDesk's public servers.
 - The whitelist made ID-based favourites fail; connecting by Tailscale address fixed it, on the phone and the Mac.

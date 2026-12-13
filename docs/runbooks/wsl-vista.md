@@ -23,7 +23,7 @@ Copies `.wslconfig`, installs Ubuntu-24.04, writes `/etc/wsl.conf`, restarts WSL
 - If Windows asks for a restart after installing WSL, restart and run the `-Apply` line again.
 - **Watch out:** the VistA setup may stop while VistA starts (exit code 137: out of memory). Run the `-Apply` line again; it carries on.
 
-**The task `Start Ubuntu`** runs at your sign-in, with no window: `wsl.exe -d Ubuntu-24.04 --exec sleep infinity`. Ubuntu, and with it VistA, Docker and sshd on 2222, runs only while some `wsl.exe` is open. It does not run before anyone signs in, on purpose (decision 0010): after a restart, sign in once (through RustDesk when remote). To start it by hand: `Start-ScheduledTask 'Start Ubuntu'`.
+**The task `Start Ubuntu`** runs at your sign-in, with no window: `wsl.exe -d Ubuntu-24.04 --exec sleep infinity`. Ubuntu, and with it VistA, Docker and sshd on 2222, runs only while some `wsl.exe` is open. It does not run before anyone signs in, on purpose (decision 0010): after a restart, sign in once (through RustDesk when remote). The exception is a Windows Update restart: Windows signs you in again by itself and locks, so the task runs (`updates.md`). To start it by hand: `Start-ScheduledTask 'Start Ubuntu'`.
 
 **Watch out:** `wsl --shutdown` stops every distro, including the task's; the step starts it again, or start it by hand as above.
 
