@@ -55,9 +55,21 @@ From the phone or the Mac, with Tailscale on: RustDesk to `100.70.87.68` connect
 | "Login Error: your IP is blocked by the peer" | You connected by RustDesk ID, through the public relay. Type the Tailscale address instead, with Tailscale on in the client |
 | Connection times out | Tailscale off on the client, or the laptop asleep or off. `tailscale ping dell-win11` from the client |
 | Harden check: `[change] RustDesk Service: from the tailnet only` | RustDesk was reinstalled or updated. Run `-Step Harden -Apply` |
+| The screen shows but is frozen, no input, and it drops after about 15 seconds | The connection stalled just after it opened (seen once, 2026-12-13, from the phone). Connect again. If it repeats, read the server log (below) for that minute: `Connection closed: deadline has elapsed` means the laptop stopped hearing from the client, a network fault, not a screen or input one |
 | Black screen or no control | On a Mac server only (not used now): grant Screen Recording, Accessibility and Input Monitoring |
 
+RustDesk's server log (admin window, read-only; put the hour and first minute digit in the pattern):
+
+```powershell
+Select-String -Path 'C:\Windows\ServiceProfiles\LocalService\AppData\Roaming\RustDesk\log\server\RustDesk_rCURRENT.log' -Pattern '2026-12-13 17:0' | ForEach-Object Line
+```
+
+`Desktop changed` and `mouse_cursor ... Access is denied` lines are normal at a lock or unlock.
+
 ## Lessons (2026-12-13)
+
+- After a Windows Update restart, Windows signs `rafael` in again and locks; RustDesk then shows the lock screen, not the sign-in screen. Signing in at the lock screen from the phone works (tested with Win+L). RustDesk at the sign-in screen after a plain restart is still to test.
+- One phone session 17 minutes after that restart froze and dropped after 15 seconds; the server log showed a timeout, with screen capture set up normally. No setting was changed; later sessions worked.
 
 - The installer's firewall rule let RustDesk in from any address, and direct IP access was off, so every session went through RustDesk's public servers.
 - The whitelist made ID-based favourites fail; connecting by Tailscale address fixed it, on the phone and the Mac.
