@@ -10,7 +10,7 @@ The runbook was reordered on 2026-12-13 (decision 0008), so step numbers below a
 | --- | --- |
 | 1 to 4 | Done 2026-12-12 (Windows Update still to finish) |
 | 5.1 Apps, 5.3 Firmware, 5.5 Wsl, 5.6 VistaForge | Done 2026-12-12 |
-| 5.2 Tailscale and RustDesk | Tailscale done (`dell-win11`); RustDesk settings not checked |
+| 5.2 Tailscale and RustDesk | Done 2026-12-13: Tailscale (`dell-win11`); RustDesk direct IP access, permanent password, IP whitelist of the Tailscale ranges, firewall rule narrowed by step Harden; phone connects by Tailscale address |
 | 5.4 Desktop | Done 2026-12-12; theme changed to light on 2026-12-13 (DSK-05a, DSK-05b) |
 | 5.7 Ssh | Done 2026-12-13; tested from minty on both ports |
 | 5.8 By hand | Widgets done 2026-12-13; the rest to do |
@@ -34,6 +34,8 @@ The runbook was reordered on 2026-12-13 (decision 0008), so step numbers below a
 **Wsl.** The first VistA setup was cut off while VistA was starting (the build container stopped with exit code 137, out of memory); running the `-Apply` line again finished it.
 
 **VistaForge.** Toolkit 0.1.18.
+
+**RustDesk (2026-12-13).** The installer's firewall rule let RustDesk in from any address, and direct IP access was off, so connections went through RustDesk's public relay. With the IP whitelist on, the phone got "Login Error: your IP is blocked by the peer": it connected by RustDesk ID, through the relay, from its public address. Typing the laptop's Tailscale address (100.70.87.68) in the ID box works.
 
 **Ssh (2026-12-13).**
 1. minty's public key came over by Taildrop. Fetching it over SSH failed: Tailscale SSH isn't on for minty. minty is reached through RustDesk, which can't paste into it, so every command there was typed by hand.

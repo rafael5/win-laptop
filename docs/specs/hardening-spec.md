@@ -76,7 +76,7 @@ Each one a small change, approved on its own.
 
 | Item | How |
 | --- | --- |
-| RustDesk: direct IP access, IP whitelist of the Tailscale ranges, strong permanent password | By hand in RustDesk (runbook 5.2); its firewall rules are narrowed to the tailnet by step Harden |
+| RustDesk: direct IP access, IP whitelist of the Tailscale ranges, strong permanent password | Done 2026-12-13: by hand in RustDesk (runbook 5.2); its firewall rules are narrowed to the tailnet by step Harden |
 | Tailscale ACL: only Rafael's devices reach `dell-win11` | Tailscale admin console |
 | ASR rules from audit to block | After a week of audit events: change the values in the settings file |
 | Never sleep on AC power; BIOS powers on after a power cut | Power settings; BIOS setup by hand |

@@ -102,7 +102,7 @@ Signed in now, so remote help and SSH from minty work for the rest of the rebuil
    - **Permanent password:** long and random, kept in Proton Pass.
    - **Use IP whitelisting:** `100.64.0.0/10` and `fd7a:115c:a1e0::/48` (Tailscale's ranges). Connections through RustDesk's public relay come from other addresses, so they are refused: only connections over Tailscale get in (decision 0010).
 
-   Connect from minty or the phone to `dell-win11.warg-torino.ts.net`, with Tailscale on there. Step Harden (5.9) also limits RustDesk's firewall rules to Tailscale addresses.
+   Connect from minty or the phone by typing the laptop's Tailscale address (`tailscale ip -4`, now 100.70.87.68) in RustDesk's ID box, with Tailscale on there. **Watch out:** connecting by RustDesk ID goes through the public relay and now fails with "your IP is blocked by the peer"; replace saved ID entries with the address. Step Harden (5.9) also limits RustDesk's firewall rules to Tailscale addresses.
 
 ### 5.3 Firmware
 
