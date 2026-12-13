@@ -187,6 +187,8 @@ ssh -p 2222 rafael@dell-win11 'whoami; uname -r'
 ```
 
 Ubuntu's sshd answers only while Ubuntu is running (open an Ubuntu tab, or any `wsl` command, after a restart).
+
+What happened: the first `-Apply` set up Windows but failed in Ubuntu ("Could not execute systemctl", `openssh-server` half-configured): the package started sshd on port 22, which Windows sshd already held, as Ubuntu shares the laptop's ports in mirrored networking. The step now writes port 2222 first and keeps the package from starting sshd during install; running the `-Apply` line again finishes a half-configured install.
 ## 6. Afterwards
 
 1. Sign in to Tailscale as a new device; remove the old laptop's entry in the Tailscale admin console.

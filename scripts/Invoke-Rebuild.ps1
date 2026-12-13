@@ -245,8 +245,16 @@ switch ($Step) {
             $setup = @(
                 'set -e',
                 'export DEBIAN_FRONTEND=noninteractive',
-                'dpkg-query -W -f=''${Status}'' openssh-server 2>/dev/null | grep -q ''ok installed'' || { apt-get update -qq; apt-get install -y -qq openssh-server; }',
+                # Port 2222 is set before the package installs, and policy-rc.d stops the package
+                # starting sshd itself: with mirrored networking, port 22 belongs to Windows sshd.
+                'mkdir -p /etc/ssh/sshd_config.d',
                 "echo $(ConvertTo-B64 $wslConf) | base64 -d > /etc/ssh/sshd_config.d/laptop.conf",
+                'printf ''#!/bin/sh\nexit 101\n'' > /usr/sbin/policy-rc.d',
+                'chmod 755 /usr/sbin/policy-rc.d',
+                'trap ''rm -f /usr/sbin/policy-rc.d'' EXIT',
+                'dpkg --configure -a',
+                'dpkg-query -W -f=''${Status}'' openssh-server 2>/dev/null | grep -q ''ok installed'' || { apt-get update -qq; apt-get install -y -qq openssh-server; }',
+                'rm -f /usr/sbin/policy-rc.d',
                 'install -d -m 700 -o rafael -g rafael /home/rafael/.ssh',
                 "echo $(ConvertTo-B64 $keys) | base64 -d > /home/rafael/.ssh/authorized_keys",
                 'chown rafael:rafael /home/rafael/.ssh/authorized_keys',
