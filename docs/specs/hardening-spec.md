@@ -59,10 +59,10 @@ Each entry in the settings file has an ID (`HRD-P` platform, `HRD-T` telemetry a
 
 | Module | Settings |
 | --- | --- |
-| 1 Platform | UAC asks for a password on the secure desktop; no Microsoft account sign-in; lock after 5 minutes; Remote Desktop and Remote Assistance off; memory integrity and LSA protection checked (already on); feature updates deferred 60 days; lid close on battery hibernates; on AC power, lid close does nothing and the laptop never sleeps (decision 0010: stays reachable) |
+| 1 Platform | UAC asks for a password on the secure desktop; no Microsoft account sign-in; lock after 5 minutes; Remote Desktop and Remote Assistance off; memory integrity and LSA protection checked (already on); feature updates deferred 60 days; lid close on battery hibernates; on AC power, lid close does nothing and the laptop never sleeps (decision 0010: stays reachable); Defender blocks potentially unwanted apps |
 | 2 Telemetry and AI | Diagnostic data Required; DiagTrack and dmwappushservice disabled; no feedback prompts, tailored experiences, advertising ID, activity history, clipboard sync, inking and typing data, app launch tracking; Recall, Click to Do and Copilot off; no web or Bing results in search, no search highlights; location off; settings sync off; OneDrive can't sync; Edge: no background mode, startup boost, diagnostic data, ad personalization or sidebar; Error Reporting off; Defender never sends samples; MRT doesn't report; Delivery Optimization from Microsoft only |
 | 3 Network (learning phase) | LLMNR off; file sharing server and Remote Registry disabled; firewall logs dropped and allowed connections on private and public networks; RustDesk's inbound firewall rules allow only Tailscale addresses (decision 0010; its installer opens them to every address, and an update may again) |
-| 4 App control (audit) | The eight attack surface reduction rules below, in audit mode |
+| 4 App control | The attack surface reduction rules below: the ransomware rule (HRD-A10) in audit mode until about 2026-12-20, the rest blocking (decision 0010); Defender blocks potentially unwanted apps (HRD-P14) |
 | 5 Logging | PowerShell 5.1 and 7 script block logging; PowerShell log 256 MB, Security 256 MB, System and Application 64 MB |
 | 6 Services (decision 0009) | Disabled: network discovery (SSDP, UPnP, Function Discovery, Network Connected Devices Auto-Setup, Windows Connect Now); NetBIOS helper; WinRM, WebDAV client, Remote Desktop Services; compatibility inventory, compatibility assistant, Error Reporting, Windows AI host; Print Spooler and printer notifications; geolocation and maps; Xbox; phone, telephony, SMS, mobile hotspot, payments and wallet; media sharing, retail demo, parental controls, SNMP trap, iSCSI |
 
@@ -78,7 +78,7 @@ Each one a small change, approved on its own.
 | --- | --- |
 | RustDesk: direct IP access, IP whitelist of the Tailscale ranges, strong permanent password | Done 2026-12-13: by hand in RustDesk (runbook 5.2); its firewall rules are narrowed to the tailnet by step Harden |
 | Tailscale ACL: only Rafael's devices reach `dell-win11` | Done 2026-12-13, checked in the admin console: grant `autogroup:member` to `*` (all ports); `autogroup:shared` gets only `tcp:8444`, and only minty is shared |
-| ASR rules from audit to block | After a week of audit events: change the values in the settings file |
+| Ransomware ASR rule (HRD-A10) from audit to block | About 2026-12-20, if its audit events never flagged the vista-forge toolkit (unsigned). The other ASR rules block since 2026-12-13 |
 | Never sleep on AC power, lid close does nothing | HRD-P12, HRD-P13 in step Harden. BIOS power-on after a power cut left out: the battery covers a power cut |
 | Windows Update and Defender automatic, active hours set | Windows default; active hours 07:00 to 01:00 by hand (runbook 5.8) |
 
@@ -93,6 +93,7 @@ Each one a small change, approved on its own.
 | Weekly scheduled audit | Run step Harden by hand now and then |
 | Standard daily account | Claude Code, VS Code and WSL are per user; moving them costs more than it gains |
 | Encrypted DNS, OneDrive uninstall | Little gain; OneDrive sync is already blocked by policy |
+| Defender network protection | Can get in the way of WSL and development traffic; SmartScreen already checks downloads and sites |
 | Ubuntu starts at boot, not at sign-in | The task would have to store the Windows password or use an S4U logon, in which WSL is unreliable. After an unattended restart, RustDesk (a service) and sshd on port 22 still answer; signing in once through RustDesk starts Ubuntu and port 2222 |
 | Telemetry scheduled tasks, NetBIOS, WPAD, per-app privacy permissions, PowerShell transcription | Little gain over what is set (DiagTrack is off); transcripts would also record secrets typed at the prompt |
 | IPsec and VPN services, Bluetooth, fingerprint reader, Connected Devices, whesvc | Kept by choice (decision 0009) |
@@ -229,7 +230,7 @@ Linux programs inside WSL are not covered by this policy; WSL needs its own hygi
 | Block JavaScript or VBScript from launching downloaded executables | Script droppers |
 | Use advanced protection against ransomware | Ransomware |
 
-Each rule starts in audit mode for a week so you can see what it would block, then moves to block.
+Each rule starts in audit mode so you can see what it would block, then moves to block. On this laptop all but the ransomware rule moved to block on 2026-12-13, after one harmless event (svchost reading LSASS at boot); the ransomware rule waits a week, because it can block new unsigned programs such as the toolkit.
 
 ## Module 5: Auditing and monitoring
 

@@ -10,7 +10,7 @@
     record for undoing a setting (decision 0007). Restart Windows afterwards.
 
     Settings (IDs): HRD-P platform, HRD-T telemetry and AI, HRD-N network,
-                    HRD-A attack surface reduction rules (audit mode), HRD-L logging,
+                    HRD-A attack surface reduction rules (block; ransomware rule in audit), HRD-L logging,
                     HRD-S services disabled (decision 0009; a test keeps SSH, Tailscale,
                     WSL and networking services off that list).
     Also:   RustDesk's inbound firewall rules allow only Tailscale addresses (decision

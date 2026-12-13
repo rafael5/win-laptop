@@ -230,7 +230,7 @@ ssh-keygen -R '[dell-win11.warg-torino.ts.net]:2222'
 
 ### 5.9 Harden (last)
 
-Hardening, week 1 (hardening spec): UAC asks for a password, telemetry and AI features off, firewall logging, attack surface reduction rules in audit mode, PowerShell logging, 33 unneeded services disabled (decision 0009), and RustDesk's firewall rules limited to Tailscale addresses (decision 0010). Last, because it changes UAC, locking and remote access: everything else is set up and tested first. The first line saves the check to the Desktop; its `[change]` lines are the old values, the only record for undoing a setting.
+Hardening, week 1 (hardening spec): UAC asks for a password, telemetry and AI features off, firewall logging, attack surface reduction rules (blocking, except the ransomware rule, still in audit) and potentially unwanted apps blocked, PowerShell logging, 33 unneeded services disabled (decision 0009), and RustDesk's firewall rules limited to Tailscale addresses (decision 0010). Last, because it changes UAC, locking and remote access: everything else is set up and tested first. The first line saves the check to the Desktop; its `[change]` lines are the old values, the only record for undoing a setting.
 
 ```powershell
 .\scripts\Invoke-Rebuild.ps1 -Step Harden > "$HOME\Desktop\harden-before.txt"
