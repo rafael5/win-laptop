@@ -6,6 +6,8 @@ Dec 12, 2026 · @rafael richards
 
 Lock the laptop down in layers with one PowerShell script, kept in git, that can check, apply and report every setting. The core of it: deny all outbound traffic by default and allow only listed programs, allow only approved programs to run, keep daily work in a standard account, and turn off every Microsoft data flow that Windows lets you turn off.
 
+**Scope (decision 0010).** This laptop stays on at home and is used remotely; theft is not a concern. Only the practical part of this spec is carried out: week 1 of step Harden plus the short list in "Still to do" below. The rest of the spec stays as the reference design if that changes.
+
 **Threat model**
 
 | Threat | Main control |
@@ -68,23 +70,33 @@ Each entry in the settings file has an ID (`HRD-P` platform, `HRD-T` telemetry a
 
 Widgets are off through `gpedit.msc` (desktop module spec): Windows refuses that policy from a script. Built-in Administrator and Guest are disabled by Windows already.
 
-### Not scripted yet
+### Still to do (decision 0010)
 
-| Item | Why not yet |
+Each one a small change, approved on its own.
+
+| Item | How |
 | --- | --- |
-| BitLocker with a startup PIN | Needs your go-ahead each time (CLAUDE.md); a by-hand step with `manage-bde`, recovery key into the password manager |
-| Firmware password, USB boot off | BIOS setup, by hand |
-| Standard daily account | A decision: daily work moves to a new account, and per-user apps (Claude Code, VS Code) and WSL belong to one account |
-| Outbound firewall allow-list and block | After 1 to 2 weeks of firewall logs (learning phase) |
-| App Control for Business policy | After the learning phase; then the script needs signing |
-| ASR rules to block mode | After a week of audit events |
-| Sysmon | Extra download and config file; add when the firewall allow-list is built |
-| Encrypted DNS | Choose the resolver first (Quad9 or NextDNS) |
-| Weekly scheduled audit | Run the step by hand for now |
-| OneDrive uninstall | Uninstalls need your go-ahead each time; its sync is already blocked by policy |
-| Telemetry scheduled tasks, NetBIOS, WPAD, per-app privacy permissions, PowerShell transcription | Little gain over what is set (DiagTrack is off), or per-interface and per-app settings that need more machinery; transcripts would also record secrets typed at the prompt |
-| Firefox policy file | Firefox isn't installed yet |
-| IPsec and VPN services, Bluetooth, fingerprint reader, Connected Devices, whesvc | Kept by choice (decision 0009); Tailscale doesn't need IPsec, but Windows VPN connections would |
+| RustDesk: direct IP access over Tailscale only, strong permanent password | By hand in RustDesk; recorded in the runbook |
+| Tailscale ACL: only Rafael's devices reach `dell-win11` | Tailscale admin console |
+| ASR rules from audit to block | After a week of audit events: change the values in the settings file |
+| Never sleep on AC power; BIOS powers on after a power cut | Power settings; BIOS setup by hand |
+| Ubuntu starts at boot, not at sign-in | Change the trigger of task `Start Ubuntu` in step Wsl |
+| Windows Update and Defender automatic, active hours set | Windows default; active hours by hand |
+
+### Not doing (decision 0010)
+
+| Item | Why not |
+| --- | --- |
+| BitLocker with a startup PIN | Theft protection only; the PIN would leave the laptop unreachable after a restart |
+| Firmware password, USB boot off | Theft protection only |
+| App Control for Business | Heavy upkeep, needs signed scripts, blocks the unsigned toolkit |
+| Outbound firewall allow-list and block, Sysmon | Upkeep with every new tool; inbound firewall and Tailscale cover the remote risk |
+| Weekly scheduled audit | Run step Harden by hand now and then |
+| Standard daily account | Claude Code, VS Code and WSL are per user; moving them costs more than it gains |
+| Encrypted DNS, OneDrive uninstall | Little gain; OneDrive sync is already blocked by policy |
+| Telemetry scheduled tasks, NetBIOS, WPAD, per-app privacy permissions, PowerShell transcription | Little gain over what is set (DiagTrack is off); transcripts would also record secrets typed at the prompt |
+| IPsec and VPN services, Bluetooth, fingerprint reader, Connected Devices, whesvc | Kept by choice (decision 0009) |
+| Firefox policy file | Firefox isn't installed |
 
 **Starting point.** Microsoft's Windows 11 security baseline (Security Compliance Toolkit) remains the reference to compare against quarterly.
 

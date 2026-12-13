@@ -238,7 +238,7 @@ After the restart, in a new admin window (the `Set-Location` line first):
 .\scripts\Invoke-Rebuild.ps1 -Step Harden
 ```
 
-Then check WSL, VS Code, Tailscale and Git still work, and from minty `ssh dell-win11 whoami` and `ssh -p 2222 dell-win11 whoami`. Firewall enforcement, app control, BitLocker PIN and a standard account follow later (hardening spec, "Not scripted yet").
+Then check WSL, VS Code, Tailscale and Git still work, and from minty `ssh dell-win11 whoami` and `ssh -p 2222 dell-win11 whoami`. What else is done for hardening, and what is left out on purpose, is in decision 0010 (an always-on laptop at home, used remotely).
 
 **Watch out:** printing is off (Print Spooler disabled, so Print to PDF too), and the laptop no longer shows up in other PCs' Network folder. Both are on purpose. To turn a service back on, follow decision 0009 (take its entry out of the settings file, set `Start` back to the value in `harden-before.txt`, restart).
 
