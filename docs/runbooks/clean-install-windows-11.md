@@ -77,22 +77,108 @@ Use **Windows PowerShell 5.1** (Terminal's default tab) **as administrator**, no
 Set-Location "$HOME\git\rafael5\win-laptop"; Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 ```
 
-| # | Command | What it does | What happened |
-| --- | --- | --- | --- |
-| 5.1 | `.\scripts\Invoke-Rebuild.ps1 -Step Apps` | Installs Windows Terminal, PowerShell 7, Claude Code, Git, GitHub CLI, VS Code, WSL, Tailscale, RustDesk, 7-Zip, Proton Pass, Dell Command \| Update, StartAllBack and XMeters; removes the bundled extras | Done as `rafael`. Claude Code and VS Code install per user, so run this step again in any account that needs them. The check lists Ubuntu as `[other]` until step 5.4 |
-| 5.2 | `.\scripts\Invoke-Rebuild.ps1 -Step Firmware` | BIOS and driver updates from Dell. Restart afterwards if it says so | Done. The scan found 8 Dell driver and app updates and no BIOS update (BIOS 1.54.0 was current); applied, then restarted |
-| 5.3 | `.\scripts\Invoke-Rebuild.ps1 -Step Desktop` | Desktop settings. Sign out and back in afterwards | Done. Most settings already matched; `-Apply` set dark mode (DSK-05a, DSK-05b). The widgets policy (then DSK-06a) failed with "Attempted to perform an unauthorized operation" even as administrator, likely blocked by the User Choice Protection Driver; it moved to step 5.6 (desktop module spec) |
-| 5.4 | `.\scripts\Invoke-Rebuild.ps1 -Step Wsl` | Copies `.wslconfig`, installs Ubuntu 24.04 (asks for a Linux user name and password: use `rafael`), writes `/etc/wsl.conf`, then runs the vista-forge VistA setup inside it (sudo asks for that password; about 9 GB download). If it says to restart, restart and run it again | Done. The first VistA setup was cut off while VistA was starting (the build container stopped with exit code 137); running the step again with `-Apply` finished it. The check then shows `[ok] VistA (vehu-dev:ready)` |
-| 5.5 | `.\scripts\Invoke-Rebuild.ps1 -Step VistaForge` | The vista-forge toolkit on Windows (`m`, `v`) and its VS Code extensions | Done: toolkit 0.1.18 |
-| 5.6 | By hand, once | **StartAllBack:** enter the licence; Windows 10 Start menu and taskbar; taskbar at the top, small icons. **XMeters:** right-click the taskbar > Toolbars > XMeters. **Folder toolbars:** right-click the taskbar > Toolbars > New toolbar, once each for `C:\Users\rafael`, `C:\Users\rafael\Desktop` and `\\wsl.localhost\Ubuntu-24.04\home\rafael` (with Ubuntu running). **No widgets:** `gpedit.msc` > Computer Configuration > Administrative Templates > Windows Components > Widgets > Allow widgets > Disabled. **Windows Terminal:** Settings > Default profile > PowerShell. **VS Code:** turn on Settings Sync | To do |
-| 5.7 | `.\scripts\Invoke-Rebuild.ps1 -Step Harden` | Hardening, week 1 (hardening spec): UAC asks for a password, telemetry and AI features off, firewall logging, attack surface reduction rules in audit mode, PowerShell logging. Restart afterwards. Save the output of the check before `-Apply`: it lists the old values, for undoing a setting. Firewall enforcement, app control, BitLocker PIN and a standard account follow later | To do |
+Each block below runs the check, applies, then checks again. Paste a block into the admin window after the line above.
 
+### 5.1 Apps
+
+Installs Windows Terminal, PowerShell 7, Claude Code, Git, GitHub CLI, VS Code, WSL, Tailscale, RustDesk, 7-Zip, Proton Pass, Dell Command | Update, StartAllBack and XMeters; removes the bundled extras.
+
+```powershell
+.\scripts\Invoke-Rebuild.ps1 -Step Apps
+.\scripts\Invoke-Rebuild.ps1 -Step Apps -Apply
+.\scripts\Invoke-Rebuild.ps1 -Step Apps
+```
+
+What happened: done as `rafael`. Claude Code and VS Code install per user, so run this step again in any account that needs them. The check lists Ubuntu as `[other]` until step 5.4.
+
+### 5.2 Firmware
+
+BIOS and driver updates from Dell. Restart afterwards if it says so.
+
+```powershell
+.\scripts\Invoke-Rebuild.ps1 -Step Firmware
+.\scripts\Invoke-Rebuild.ps1 -Step Firmware -Apply
+Restart-Computer
+```
+
+What happened: done. The scan found 8 Dell driver and app updates and no BIOS update (BIOS 1.54.0 was current); applied, then restarted.
+
+### 5.3 Desktop
+
+Desktop settings (desktop module spec). Sign out and back in afterwards.
+
+```powershell
+.\scripts\Invoke-Rebuild.ps1 -Step Desktop
+.\scripts\Invoke-Rebuild.ps1 -Step Desktop -Apply
+.\scripts\Invoke-Rebuild.ps1 -Step Desktop
+```
+
+What happened: done. Most settings already matched; `-Apply` set dark mode (DSK-05a, DSK-05b). The widgets policy (then DSK-06a) failed with "Attempted to perform an unauthorized operation" even as administrator, likely blocked by the User Choice Protection Driver; it moved to step 5.6. Dark mode was later found switched back to light; if the check shows DSK-05a or DSK-05b as `[change]`, run the `-Apply` line again.
+
+### 5.4 Wsl
+
+Copies `.wslconfig`, installs Ubuntu 24.04 (asks for a Linux user name and password: use `rafael`), writes `/etc/wsl.conf`, then runs the vista-forge VistA setup inside it (sudo asks for that password; about 9 GB download). If it says to restart, restart and run the `-Apply` line again.
+
+```powershell
+.\scripts\Invoke-Rebuild.ps1 -Step Wsl
+.\scripts\Invoke-Rebuild.ps1 -Step Wsl -Apply
+.\scripts\Invoke-Rebuild.ps1 -Step Wsl
+```
+
+What happened: done. The first VistA setup was cut off while VistA was starting (the build container stopped with exit code 137); running the `-Apply` line again finished it. The check then shows `[ok] VistA (vehu-dev:ready)`.
+
+### 5.5 VistaForge
+
+The vista-forge toolkit on Windows (`m`, `v`) and its VS Code extensions.
+
+```powershell
+.\scripts\Invoke-Rebuild.ps1 -Step VistaForge
+.\scripts\Invoke-Rebuild.ps1 -Step VistaForge -Apply
+```
+
+What happened: done, toolkit 0.1.18.
+
+### 5.6 By hand, once
+
+1. **No widgets:** run `gpedit.msc` > Computer Configuration > Administrative Templates > Windows Components > Widgets > **Allow widgets** > **Disabled**. Done 2026-12-13.
+2. **StartAllBack:** enter the licence (from Proton Pass); Windows 10 Start menu and taskbar; taskbar at the top, small icons.
+3. **XMeters:** right-click the taskbar > Toolbars > XMeters (after StartAllBack).
+4. **Folder toolbars:** right-click the taskbar > Toolbars > New toolbar, once for each folder below. Start Ubuntu first for the third one (`wsl -d Ubuntu-24.04` in a Terminal tab).
+   ```text
+   C:\Users\rafael
+   C:\Users\rafael\Desktop
+   \\wsl.localhost\Ubuntu-24.04\home\rafael
+   ```
+5. **Windows Terminal:** Settings > Startup > Default profile > PowerShell > Save.
+6. **VS Code:** Accounts (bottom left) > Backup and Sync Settings; sign in.
+
+### 5.7 Harden
+
+Hardening, week 1 (hardening spec): UAC asks for a password, telemetry and AI features off, firewall logging, attack surface reduction rules in audit mode, PowerShell logging. The first line saves the check to the Desktop: it lists the old values, for undoing a setting. Restart afterwards. Firewall enforcement, app control, BitLocker PIN and a standard account follow later.
+
+```powershell
+.\scripts\Invoke-Rebuild.ps1 -Step Harden > "$HOME\Desktop\harden-before.txt"
+.\scripts\Invoke-Rebuild.ps1 -Step Harden -Apply
+Restart-Computer
+```
+
+After the restart, in a new admin window (run the `Set-Location` line first):
+
+```powershell
+.\scripts\Invoke-Rebuild.ps1 -Step Harden
+```
+
+Then check WSL, VS Code, Tailscale and Git still work.
 ## 6. Afterwards
 
 1. Sign in to Tailscale as a new device; remove the old laptop's entry in the Tailscale admin console.
 2. Make new SSH keys for this laptop; add them to GitHub and Mint, and revoke the old laptop's keys.
 3. In VS Code, run **WSL: Connect to WSL** and install the toolkit's extensions in that window too (toolkit's WINDOWS-VISTA-DEV.md, "Your editor").
-4. Final check: run every step of section 5 without `-Apply`. Every line should be `[ok]`.
+4. Final check, in an admin window after the `Set-Location` line: every line should be `[ok]`.
+
+```powershell
+'Apps', 'Firmware', 'Desktop', 'Wsl', 'VistaForge', 'Harden' | ForEach-Object { .\scripts\Invoke-Rebuild.ps1 -Step $_ }
+```
 
 ## If something goes wrong
 
