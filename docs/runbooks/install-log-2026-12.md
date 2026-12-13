@@ -11,7 +11,7 @@ The runbooks were split by component on 2026-12-13 (decision 0011); the table us
 | `new-machine.md` 1 to 4 | Done 2026-12-12. Windows Update finished 2026-12-13 (nothing left to install) |
 | `apps.md` | Done 2026-12-12 |
 | `remote-access.md` | Done 2026-12-13: Tailscale (`dell-win11`); access rules checked; RustDesk direct IP access, permanent password, IP whitelist; phone and Mac connect by Tailscale address |
-| `updates.md` | Firmware done 2026-12-12. Active hours 07:00 to 01:00 to set by hand |
+| `updates.md` | Firmware done 2026-12-12. Active hours 07:00 to 01:00 set by hand 2026-12-13 |
 | `desktop.md` | Step done 2026-12-12; light mode since 2026-12-13. By hand: widgets done 2026-12-13; StartAllBack, XMeters, folder toolbars, Terminal default profile to do |
 | `wsl-vista.md` | Done: Wsl and VistaForge 2026-12-12; VS Code sync on, toolkit extensions (m-vscode, vista-atlas, vista-compass) in Windows and in WSL, 2026-12-13 |
 | `ssh.md` | Done 2026-12-13; tested from minty on both ports |
