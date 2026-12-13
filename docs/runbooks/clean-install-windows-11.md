@@ -10,7 +10,8 @@ This is the procedure as it was run on 2026-12-12 (Dell Latitude 5320, Windows 1
 | --- | --- |
 | 1 to 4, 5.1 to 5.5 | Done 2026-12-12 |
 | 3 Windows Update | To do |
-| 5.6 By hand, 5.7 Harden, 5.8 Ssh, 6 Afterwards | To do (widgets in 5.6 done) |
+| 5.8 Ssh | Done 2026-12-13 |
+| 5.6 By hand, 5.7 Harden, 6 Afterwards | To do (widgets in 5.6 done) |
 
 ## 1. Before the install
 
@@ -179,16 +180,24 @@ SSH from the tailnet into this laptop: Windows on port 22 (lands in Windows Powe
 .\scripts\Invoke-Rebuild.ps1 -Step Ssh
 ```
 
-Then, on minty:
+Then, on minty, add this to `~/.ssh/config` so the short name goes through Tailscale (the bare name `dell-win11` can resolve to the home Wi-Fi address, which the firewall blocks, and ssh just hangs):
+
+```text
+Host dell-win11
+  HostName dell-win11.warg-torino.ts.net
+  User rafael
+```
+
+and test:
 
 ```bash
-ssh rafael@dell-win11 'whoami; $PSVersionTable.PSVersion.ToString()'
-ssh -p 2222 rafael@dell-win11 'whoami; uname -r'
+ssh dell-win11 'whoami; $PSVersionTable.PSVersion.ToString()'
+ssh -p 2222 dell-win11 'whoami; uname -r'
 ```
 
 Ubuntu's sshd answers only while Ubuntu is running (open an Ubuntu tab, or any `wsl` command, after a restart).
 
-What happened: the first `-Apply` set up Windows but failed in Ubuntu ("Could not execute systemctl", `openssh-server` half-configured): the package started sshd on port 22, which Windows sshd already held, as Ubuntu shares the laptop's ports in mirrored networking. The step now writes port 2222 first and keeps the package from starting sshd during install; running the `-Apply` line again finishes a half-configured install. The second `-Apply` worked, but from minty `ssh rafael@dell-win11` hung and `ssh rafael@100.70.87.68` was refused ("not listed in AllowUsers"). Two causes: the name resolved to Tailscale's IPv6 address, which the firewall rules didn't allow; and Windows sshd doesn't match `AllowUsers rafael@100.64.0.0/10`. The configs now say `AllowUsers rafael`, and both firewall rules allow Tailscale IPv4 and IPv6; run the `-Apply` line again.
+What happened: the first `-Apply` set up Windows but failed in Ubuntu ("Could not execute systemctl", `openssh-server` half-configured): the package started sshd on port 22, which Windows sshd already held, as Ubuntu shares the laptop's ports in mirrored networking. The step now writes port 2222 first and keeps the package from starting sshd during install; running the `-Apply` line again finishes a half-configured install. The second `-Apply` worked, but from minty `ssh rafael@dell-win11` hung and `ssh rafael@100.70.87.68` was refused ("not listed in AllowUsers"). Two causes: the name resolved to Tailscale's IPv6 address, which the firewall rules didn't allow; and Windows sshd doesn't match `AllowUsers rafael@100.64.0.0/10`. The configs now say `AllowUsers rafael`, and both firewall rules allow Tailscale IPv4 and IPv6; run the `-Apply` line again. After that, `ssh rafael@dell-win11` still hung on minty (the short name did not resolve to Tailscale) and `ssh rafael@dell-win11.warg-torino.ts.net` worked; hence the `~/.ssh/config` entry above.
 ## 6. Afterwards
 
 1. Sign in to Tailscale as a new device; remove the old laptop's entry in the Tailscale admin console.
