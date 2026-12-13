@@ -11,6 +11,7 @@
     Config: none (the toolkit's installer decides)
     Needs:  your own account; no administrator (the toolkit installs per user)
     Spec:   docs/specs/rebuild-module.md, docs/specs/dev-environment-spec.md (Phase 5)
+    Runbook: docs/runbooks/wsl-vista.md
 
     Open a new window afterwards: the Path change applies to new windows only.
 

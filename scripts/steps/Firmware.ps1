@@ -11,6 +11,7 @@
     Config: none (Dell Command | Update itself comes from step Apps)
     Needs:  administrator, also for the scan
     Spec:   docs/specs/rebuild-module.md
+    Runbook: docs/runbooks/updates.md
 
 .EXAMPLE
     .\scripts\Invoke-Rebuild.ps1 -Step Firmware

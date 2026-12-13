@@ -6,7 +6,7 @@
     Checks, and with -Apply sets up:
 
       Windows
-        - Tailscale signed in (checked only: signing in is a by-hand runbook step)
+        - Tailscale signed in (checked only: signing in is by hand, docs/runbooks/remote-access.md)
         - the OpenSSH Server capability, service sshd running and automatic
         - C:\ProgramData\ssh\sshd_config            from config/ssh/sshd_config
         - ...\administrators_authorized_keys         from config/ssh/authorized_keys
@@ -22,6 +22,7 @@
     Config: config/ssh/sshd_config, config/ssh/sshd-wsl.conf, config/ssh/authorized_keys
     Needs:  administrator; Ubuntu set up (step Wsl); Tailscale signed in.
     Spec:   docs/specs/rebuild-module.md, docs/specs/dev-environment-spec.md (Phase 4)
+    Runbook: docs/runbooks/ssh.md
 
     Lessons from the first run (2026-12-13), built in here:
       - Only Tailscale addresses may connect, IPv4 and IPv6: a Tailscale name can resolve to
@@ -33,7 +34,7 @@
       - From minty use the Tailscale name (dell-win11.<tailnet>.ts.net). The bare name can
         resolve to the home Wi-Fi address, which the firewall drops, so ssh just hangs.
       - Ubuntu's sshd only answers while Ubuntu runs: the Wsl step's 'Start Ubuntu' task
-        keeps it running from sign-in.
+        keeps it running from sign-in (not from boot: decision 0010; sign in after a restart).
 
 .EXAMPLE
     .\scripts\steps\Ssh.ps1            # check
@@ -55,7 +56,7 @@ function Test-FileText([string]$Path, [string]$Want) {
 # --- Inputs from the repo ---------------------------------------------------------------------
 $keysFile = Get-RbConfigPath 'ssh\authorized_keys'
 if (-not ((Test-Path -LiteralPath $keysFile) -and ((Read-RbText $keysFile) -match 'ssh-'))) {
-    throw 'config/ssh/authorized_keys has no public key: add the key of each machine that may connect, one line each (runbook step Ssh).'
+    throw 'config/ssh/authorized_keys has no public key: add the key of each machine that may connect, one line each (docs/runbooks/ssh.md, section 1).'
 }
 $keys = Read-RbText $keysFile
 $winConf = Read-RbText (Get-RbConfigPath 'ssh\sshd_config')
@@ -98,7 +99,7 @@ foreach ($line in (Invoke-RbWslRoot -Script $ubuntuScript -Arguments (@('check')
 $wslOk = ($state['pkg'] -match 'ok installed') -and ($state['conf'] -eq 'ok') -and ($state['keys'] -eq 'ok') -and ($state['svc'] -eq 'active')
 
 if ($tsName) { Write-RbItem 'ok' "Tailscale signed in as $tsName" }
-else { Write-RbItem 'by hand' 'Tailscale is not signed in: sign in first (runbook), then run this again' }
+else { Write-RbItem 'by hand' 'Tailscale is not signed in: sign in first (docs/runbooks/remote-access.md), then run this again' }
 $checks = @(
     @($hasServer, 'Windows OpenSSH server installed'),
     @($confOk, 'sshd_config from config/ssh'),

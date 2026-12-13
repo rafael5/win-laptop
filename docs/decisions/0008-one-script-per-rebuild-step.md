@@ -1,7 +1,7 @@
 # 0008: One script per rebuild step; the runbook is a clean procedure
 
 Date: 2026-12-13
-Status: accepted (revises the layout in the rebuild module spec)
+Status: accepted (revises the layout in the rebuild module spec); runbook layout revised by decision 0011
 
 ## Decision
 

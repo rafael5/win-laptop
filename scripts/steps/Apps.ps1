@@ -18,6 +18,7 @@
             In PowerShell 7 as administrator, Get-AppxProvisionedPackage fails with
             "Class not registered", so this step refuses to run there.
     Spec:   docs/specs/rebuild-module.md
+    Runbook: docs/runbooks/apps.md
 
     Claude Code and VS Code install per user: run this step again in each account that needs them.
 

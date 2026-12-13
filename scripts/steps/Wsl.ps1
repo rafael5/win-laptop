@@ -22,12 +22,16 @@
     Needs:  administrator. Windows may ask for a restart after installing WSL: restart, then
             run the step again; it carries on where it stopped.
     Spec:   docs/specs/rebuild-module.md, docs/specs/dev-environment-spec.md (Phase 4)
+    Runbook: docs/runbooks/wsl-vista.md
 
     Lessons from the first run (2026-12-12):
       - The first VistA setup was killed while VistA was starting (exit code 137, out of
         memory). Running the step again finished it.
       - wsl --shutdown stops every distro, including the 'Start Ubuntu' keep-alive, so the
         step starts the task again afterwards.
+      - 2026-12-13: starting Ubuntu at boot was left out (decision 0010): the task would have
+        to store the Windows password, or use a logon type in which WSL is unreliable. After
+        a restart, sign in once (through RustDesk when remote).
 
 .EXAMPLE
     .\scripts\Invoke-Rebuild.ps1 -Step Wsl

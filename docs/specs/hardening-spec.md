@@ -76,11 +76,11 @@ Each one a small change, approved on its own.
 
 | Item | How |
 | --- | --- |
-| RustDesk: direct IP access, IP whitelist of the Tailscale ranges, strong permanent password | Done 2026-12-13: by hand in RustDesk (runbook 5.2); its firewall rules are narrowed to the tailnet by step Harden |
+| RustDesk: direct IP access, IP whitelist of the Tailscale ranges, strong permanent password | Done 2026-12-13: by hand in RustDesk (`remote-access.md`); its firewall rules are narrowed to the tailnet by step Harden |
 | Tailscale ACL: only Rafael's devices reach `dell-win11` | Done 2026-12-13, checked in the admin console: grant `autogroup:member` to `*` (all ports); `autogroup:shared` gets only `tcp:8444`, and only minty is shared |
 | Ransomware ASR rule (HRD-A10) from audit to block | About 2026-12-20, if its audit events never flagged the vista-forge toolkit (unsigned). The other ASR rules block since 2026-12-13 |
 | Never sleep on AC power, lid close does nothing | HRD-P12, HRD-P13 in step Harden. BIOS power-on after a power cut left out: the battery covers a power cut |
-| Windows Update and Defender automatic, active hours set | Windows default; active hours 07:00 to 01:00 by hand (runbook 5.8) |
+| Windows Update and Defender automatic, active hours set | Windows default; active hours 07:00 to 01:00 by hand (`updates.md`) |
 
 ### Not doing (decision 0010)
 

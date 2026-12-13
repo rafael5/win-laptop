@@ -43,7 +43,7 @@ Kept in `config/desktop/settings.json` (registry values, or SystemParametersInfo
   - `rafael`: `C:\Users\rafael`, the Windows user folder
   - `Desktop`: `C:\Users\rafael\Desktop`
   - `rafael` (WSL): `\\wsl.localhost\Ubuntu-24.04\home\rafael`, the Linux home folder (assumes the Linux user is `rafael`). It opens only while Ubuntu is running; after a restart it may be empty until WSL starts.
-- Its settings are not kept in the repo: it is set up by hand once after each install (a few clicks; the runbook lists them).
+- Its settings are not kept in the repo: it is set up by hand once after each install (a few clicks; `docs/runbooks/desktop.md` lists them).
 - App control: allowed by publisher. Firewall: allowed only for its licence and update check, or blocked if offline activation works.
 - Trade-off accepted: closed-source software that modifies Explorer.
 

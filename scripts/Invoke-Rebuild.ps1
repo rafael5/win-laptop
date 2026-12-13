@@ -7,15 +7,16 @@
     Each step is its own script in scripts/steps/, documented at its top, and uses the shared
     helpers in scripts/modules/Rebuild.psm1. This file only picks the step and runs it.
 
-    Steps, in the order of the runbook (docs/runbooks/clean-install-windows-11.md):
+    Steps, in the order of docs/runbooks/new-machine.md; each has a component runbook in
+    docs/runbooks/ (index: docs/runbooks/README.md) and can be re-run on its own at any time:
 
-      Apps        apps from config/apps.json; removes config/appx-remove.json      admin
-      Firmware    Dell BIOS and driver updates (Dell Command | Update)              admin
-      Desktop     config/desktop/settings.json                                      your account
-      Wsl         .wslconfig, Ubuntu-24.04, /etc/wsl.conf, 'Start Ubuntu' task, VistA  admin
-      VistaForge  the vista-forge toolkit on Windows                                your account
-      Ssh         SSH from the tailnet: Windows on 22, Ubuntu on 2222               admin
-      Harden      config/hardening/settings.json; run it last                       admin
+      Apps        apps from config/apps.json; removes config/appx-remove.json      admin   apps.md
+      Firmware    Dell BIOS and driver updates (Dell Command | Update)             admin   updates.md
+      Desktop     config/desktop/settings.json                                     you     desktop.md
+      Wsl         .wslconfig, Ubuntu-24.04, /etc/wsl.conf, task Start Ubuntu, VistA admin   wsl-vista.md
+      VistaForge  the vista-forge toolkit on Windows                               you     wsl-vista.md
+      Ssh         SSH from the tailnet: Windows on 22, Ubuntu on 2222              admin   ssh.md
+      Harden      config/hardening/settings.json, RustDesk firewall; run it last   admin   hardening.md
       All         checks every step above, in order (no -Apply)
 
     Without -Apply nothing changes: each line says [ok], or what -Apply would do.
@@ -45,7 +46,7 @@ $ErrorActionPreference = 'Stop'
 $order = @('Apps', 'Firmware', 'Desktop', 'Wsl', 'VistaForge', 'Ssh', 'Harden')
 
 if ($Step -eq 'All') {
-    if ($Apply) { throw '-Step All only checks. Apply one step at a time, in runbook order.' }
+    if ($Apply) { throw '-Step All only checks. Apply one step at a time (docs/runbooks/README.md).' }
     $steps = $order
 }
 else { $steps = @($Step) }

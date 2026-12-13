@@ -12,7 +12,7 @@
 # apply  makes them right. Safe to run again; it also finishes an install left
 #        half-configured by an earlier failed run.
 #
-# Why it is done this way (runbook step Ssh, 2026-12-13):
+# Why it is done this way (docs/runbooks/ssh.md, 2026-12-13):
 # - WSL uses mirrored networking, so Ubuntu shares the laptop's ports and Windows sshd
 #   already has port 22. Installing openssh-server starts sshd on 22 by itself, which fails
 #   and leaves the package half-configured. So port 2222 is written first, and policy-rc.d

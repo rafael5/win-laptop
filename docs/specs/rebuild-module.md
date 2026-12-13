@@ -1,8 +1,8 @@
 # Rebuild module spec
 
-Dec 12, 2026 · revised Dec 13, 2026 (decision 0008)
+Dec 12, 2026 · revised Dec 13, 2026 (decisions 0008, 0011)
 
-The rebuild turns a clean Windows 11 Pro install into the laptop this repo describes (decision 0005). It is a set of steps, each one script, run in the order of `docs/runbooks/clean-install-windows-11.md`. Kept deliberately small: anything a Windows default or a one-time manual step covers is left out.
+The rebuild turns a clean Windows 11 Pro install into the laptop this repo describes (decision 0005). It is a set of steps, each one script, run in the order of `docs/runbooks/new-machine.md`; each step has a component runbook (`docs/runbooks/README.md`) and can be re-run on its own at any time. Kept deliberately small: anything a Windows default or a one-time manual step covers is left out.
 
 ## Layout
 
@@ -37,8 +37,8 @@ SSH design and the reasons behind it: dev environment spec, Phase 4, "OpenSSH se
 
 ## Not scripted, on purpose
 
-Windows Terminal's default profile, VS Code settings (Settings Sync), StartAllBack and XMeters set-up, folder toolbars, the widgets policy (Windows refuses it from a script), and signing in to Tailscale. They are by-hand runbook steps.
+Windows Terminal's default profile, VS Code settings (Settings Sync), StartAllBack and XMeters set-up, folder toolbars, the widgets policy (Windows refuses it from a script), signing in to Tailscale, RustDesk's security settings, the Tailscale access rules and Windows Update active hours. They are by-hand steps in the component runbooks.
 
 ## Answer file
 
-`config/install/autounattend.xml` answers only the out-of-box setup: US English, Eastern time, local administrator `rafael` with no password (one is set at first sign-in), Microsoft account screens hidden, recommended diagnostic settings off. Edition, product key and disk are chosen by hand. On 2026-12-12 setup ignored it (runbook step 2).
+`config/install/autounattend.xml` answers only the out-of-box setup: US English, Eastern time, local administrator `rafael` with no password (one is set at first sign-in), Microsoft account screens hidden, recommended diagnostic settings off. Edition, product key and disk are chosen by hand. On 2026-12-12 setup ignored it (`docs/runbooks/new-machine.md`, section 2).

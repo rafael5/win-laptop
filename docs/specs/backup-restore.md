@@ -52,7 +52,7 @@ The include and exclude lists will live in `config/backup/`.
 
 Goal: from a blank laptop to a working machine with your data, using only the repo, the backup and the password manager.
 
-1. **Install and rebuild** with `docs/runbooks/clean-install-windows-11.md`: clean Windows install, clone the repo, run every rebuild step, new Tailscale device and SSH keys.
+1. **Install and rebuild** with `docs/runbooks/new-machine.md`: clean Windows install, clone the repo, run every rebuild step, new Tailscale device and SSH keys.
 2. **Restore data** from the restic repository on Mint into the home folder.
 3. **Check:** every rebuild step without `-Apply` shows only `[ok]`. Differences are fixed in the repo, not by hand.
 4. **Retire the old laptop:** remove it from the tailnet, revoke its SSH keys and GitHub access, then wipe it.

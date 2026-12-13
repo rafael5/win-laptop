@@ -10,10 +10,11 @@
     Config: config/desktop/settings.json (IDs DSK-xx)
     Needs:  your own account (the settings are per user, HKCU). Administrator only for HKLM entries.
     Spec:   docs/specs/desktop-module.md
+    Runbook: docs/runbooks/desktop.md
 
     Not here, on purpose:
       - Widgets off: Windows refused the policy from a script (blocked by the User Choice
-        Protection Driver), so it is a by-hand gpedit step in the runbook.
+        Protection Driver), so it is a by-hand gpedit step in docs/runbooks/desktop.md.
       - StartAllBack, XMeters, folder toolbars, Terminal default profile: set by hand once.
 
 .EXAMPLE

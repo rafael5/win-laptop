@@ -108,7 +108,7 @@ Goal: full desktop access to Mint and Windows by tailnet address, with no RustDe
 4. On Windows, install RustDesk as a service so it works at the sign-in screen and after a reboot. On Mint, enable its service so it starts with the desktop session.
 5. To connect, type the machine's 100.x tailnet address (or MagicDNS name) in the remote ID box and enter the password.
 6. RustDesk will show the link as direct and unencrypted. That is expected: the tailnet already encrypts it.
-7. Turn off RustDesk's public ID and relay servers, or leave them unused, so connections never leave the tailnet.
+7. As built on the laptop (2026-12-13, decision 0010): RustDesk's **IP whitelist** holds only Tailscale's ranges (`100.64.0.0/10, fd7a:115c:a1e0::/48`), so connections through RustDesk's public relay are refused; clients connect by the 100.x address, not the RustDesk ID. Steps: `docs/runbooks/remote-access.md`.
 
 Use RustDesk for GUI checks (VS Code extensions, installer prompts, Windows dialogs) and SSH for everything scriptable.
 
@@ -124,9 +124,9 @@ Goal: WSL2 Ubuntu 24.04 is a full dev machine matching Mint and runs VistA; nati
 **Host settings**
 
 1. Power when plugged in: closing the lid does nothing and the laptop never sleeps, so it stays reachable when docked. On battery: normal sleep; it's offline while asleep.
-2. Windows Update: active hours set; restart notifications on.
+2. Windows Update: active hours 07:00 to 01:00; restart notifications on (`docs/runbooks/updates.md`).
 3. Windows 11 Pro: turn on the Windows Sandbox optional feature for clean-install tests.
-4. Leave Defender and SmartScreen at their defaults. The toolkit's programs are unsigned, so any warning they raise is a real user's experience worth recording.
+4. Defender and SmartScreen at their defaults, except: attack surface reduction rules block (the ransomware rule audits first) and potentially unwanted apps are blocked (`docs/runbooks/hardening.md`). The toolkit's programs are unsigned, so any warning they raise is a real user's experience worth recording.
 5. As a client of Mint: Windows Terminal with profiles for Mint (SSH) and the local WSL distro, the built-in OpenSSH client, RustDesk, and VS Code with the WSL and Remote - SSH extensions.
 
 **Software (installed with winget)**
@@ -148,7 +148,7 @@ Goal: WSL2 Ubuntu 24.04 is a full dev machine matching Mint and runs VistA; nati
 | Ubuntu sshd | Port 2222; keys only, no root, `AllowUsers rafael`; `ssh.service` rather than `ssh.socket` | Mirrored networking shares the laptop's ports with Ubuntu, and Windows sshd has 22. Installing `openssh-server` starts sshd on 22 by itself and fails, so port 2222 is written first and the package's own start is held back |
 | Firewalls | Windows rule `OpenSSH-Server-In-TCP` (22) and WSL's Hyper-V rule `WSL-SSH-2222` (2222), both from 100.64.0.0/10 and fd7a:115c:a1e0::/48 only | Tailscale's IPv4 and IPv6 ranges; a Tailscale name can resolve to either. WSL's Hyper-V firewall blocks all inbound by default. The address limit is in the firewall only: Windows sshd refused `AllowUsers rafael@100.64.0.0/10` from a Tailscale address |
 | Keys allowed | `config/ssh/authorized_keys`, one line per machine (minty now) | One list for Windows and Ubuntu |
-| Keep-alive | Task `Start Ubuntu` at sign-in (rebuild step Wsl) | Ubuntu, and so port 2222, runs only while a `wsl.exe` process is open |
+| Keep-alive | Task `Start Ubuntu` at sign-in, not at boot (rebuild step Wsl; decision 0010) | Ubuntu, and so port 2222, runs only while a `wsl.exe` process is open |
 | Client side | On minty, `~/.ssh/config` maps `dell-win11` to `dell-win11.warg-torino.ts.net` | The bare name resolved on minty to the laptop's home Wi-Fi address, which the firewall drops, so ssh hung |
 
 **WSL2: VistA and secondary development**
@@ -172,7 +172,7 @@ WSL2 Ubuntu 24.04 is a full dev machine, set up to match Mint, and runs VistA (w
 Steps:
 
 1. Install WSL2 and Ubuntu 24.04 under your own account. Restart WSL fully after writing the settings files.
-2. Add a Task Scheduler job that starts the distro with a long-running process, so VistA and sshd stay up. As built: the task `Start Ubuntu` runs at your sign-in, not at boot, which is enough while you sign in after every restart; a boot task is the change to make if the laptop must serve VistA or SSH before anyone signs in.
+2. Add a Task Scheduler job that starts the distro with a long-running process, so VistA and sshd stay up. As built: the task `Start Ubuntu` runs at your sign-in, not at boot, which is enough while you sign in after every restart. A boot task was looked at and left out (decision 0010): it would store the Windows password or use a logon type in which WSL is unreliable.
 3. Hyper-V firewall rules for the WSL VM: TCP 2222 (SSH), UDP 60000–61000 (mosh), and the VistA service ports you use.
 4. OpenSSH server inside WSL on port 2222: keys only, no root, password login off, your user only (see "OpenSSH server (as built)" above).
 5. Run VistA as a systemd service so it starts whenever WSL does.
