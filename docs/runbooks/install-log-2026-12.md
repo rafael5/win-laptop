@@ -37,6 +37,8 @@ The runbook was reordered on 2026-12-13 (decision 0008), so step numbers below a
 
 **RustDesk (2026-12-13).** The installer's firewall rule let RustDesk in from any address, and direct IP access was off, so connections went through RustDesk's public relay. With the IP whitelist on, the phone got "Login Error: your IP is blocked by the peer": it connected by RustDesk ID, through the relay, from its public address. Typing the laptop's Tailscale address (100.70.87.68) in the ID box works.
 
+**Tailscale ACL (2026-12-13).** Checked, no change: your own devices (`autogroup:member`) reach every device on every port; users a machine is shared with (`autogroup:shared`, the Certo demo testers) reach only `tcp:8444`, and only minty is shared, so they cannot reach the laptop.
+
 **Ssh (2026-12-13).**
 1. minty's public key came over by Taildrop. Fetching it over SSH failed: Tailscale SSH isn't on for minty. minty is reached through RustDesk, which can't paste into it, so every command there was typed by hand.
 2. The first `-Apply` set up Windows but failed in Ubuntu: "Could not execute systemctl", `openssh-server` half-configured. Installing the package started sshd on port 22, which Windows sshd already held, since Ubuntu shares the laptop's ports in mirrored networking. Fixed: port 2222 is written first, and the package's own start is held back during install.
