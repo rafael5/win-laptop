@@ -9,7 +9,8 @@ Windows 11 Pro is made to look and work like the old Windows 10 desktop, without
 | Feature | Provided by | Kept in the repo as |
 | --- | --- | --- |
 | Activate and raise window on mouse-over | Windows setting (active window tracking) | Settings in the desktop settings file |
-| Classic right-click menus, dark mode, no widgets, ads or recommendations | Windows settings | Settings in the desktop settings file |
+| Classic right-click menus, dark mode, no ads or recommendations | Windows settings | Settings in the desktop settings file |
+| No widgets | Group Policy (Allow widgets: Disabled) | Set by hand once in `gpedit.msc` (section 1) |
 | Windows 10 Start menu and taskbar | StartAllBack ($4.99 one-off licence per PC) | Set up by hand once; installed by the Apps step |
 | CPU, memory and network meters in the taskbar | XMeters | Set up by hand once; installed by the Apps step |
 
@@ -17,7 +18,7 @@ WindowBlinds is not used: it restyles the interface by hooking into running prog
 
 ## 1. Windows settings
 
-Kept in `config/desktop/settings.json` (registry values, or SystemParametersInfo for DSK-01 to DSK-03) and applied by `Invoke-Rebuild.ps1 -Step Desktop -Apply`; the step without `-Apply` reports any drift. DSK-06a is a machine policy (HKLM) and needs an administrator window.
+Kept in `config/desktop/settings.json` (registry values, or SystemParametersInfo for DSK-01 to DSK-03) and applied by `Invoke-Rebuild.ps1 -Step Desktop -Apply`; the step without `-Apply` reports any drift.
 
 | ID | Setting | Value |
 | --- | --- | --- |
@@ -26,11 +27,13 @@ Kept in `config/desktop/settings.json` (registry values, or SystemParametersInfo
 | DSK-03 | Hover delay | 200 ms |
 | DSK-04 | Classic (Windows 10) right-click menu in Explorer | On |
 | DSK-05 | Apps and system theme | Dark |
-| DSK-06 | Widgets, Task View button, Copilot button, search box on taskbar | Off |
+| DSK-06 | Task View button, Copilot button, search box on taskbar | Off |
 | DSK-07 | Start recommendations, tips, suggested apps, lock-screen ads | Off |
 | DSK-08 | Show file extensions and hidden files in Explorer | On |
 | DSK-09 | Explorer opens to | This PC |
 | DSK-10 | Default terminal app | Windows Terminal |
+
+**Widgets: by hand.** The policy `HKLM\SOFTWARE\Policies\Microsoft\Dsh` `AllowNewsAndInterests` = 0 was DSK-06a until 2026-12-12, when the script's write was refused ("Attempted to perform an unauthorized operation") in an administrator window. The likely cause is the User Choice Protection Driver (UCPD), which lets only Windows' own tools change some taskbar and widget settings. It is set once in `gpedit.msc`: Computer Configuration > Administrative Templates > Windows Components > Widgets > Allow widgets > Disabled. UCPD is left on.
 
 ## 2. Windows 10 Start menu and taskbar: StartAllBack
 

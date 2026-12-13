@@ -5,7 +5,6 @@
   { "id": "DSK-04", "setting": "Classic (Windows 10) right-click menu", "kind": "registry", "path": "HKCU\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32", "name": "", "type": "String", "value": "" },
   { "id": "DSK-05a", "setting": "Dark mode for apps", "kind": "registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", "name": "AppsUseLightTheme", "type": "DWord", "value": 0 },
   { "id": "DSK-05b", "setting": "Dark mode for Windows", "kind": "registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", "name": "SystemUsesLightTheme", "type": "DWord", "value": 0 },
-  { "id": "DSK-06a", "setting": "No widgets (policy)", "kind": "registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh", "name": "AllowNewsAndInterests", "type": "DWord", "value": 0 },
   { "id": "DSK-06b", "setting": "No Task View button", "kind": "registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "ShowTaskViewButton", "type": "DWord", "value": 0 },
   { "id": "DSK-06c", "setting": "No Copilot button", "kind": "registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "ShowCopilotButton", "type": "DWord", "value": 0 },
   { "id": "DSK-06d", "setting": "No search box on the taskbar", "kind": "registry", "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search", "name": "SearchboxTaskbarMode", "type": "DWord", "value": 0 },
