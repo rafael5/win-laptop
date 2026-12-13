@@ -14,7 +14,7 @@ The runbook was reordered on 2026-12-13 (decision 0008), so step numbers below a
 | 5.4 Desktop | Done 2026-12-12; theme changed to light on 2026-12-13 (DSK-05a, DSK-05b) |
 | 5.7 Ssh | Done 2026-12-13; tested from minty on both ports |
 | 5.8 By hand | Widgets done 2026-12-13; the rest to do |
-| 5.9 Harden | Done 2026-12-13 (week 1 plus 33 services, decision 0009); after the restart all 104 checks `[ok]`, WSL, VS Code, Tailscale and Git work, SSH from minty works on both ports. The check before `-Apply` was overwritten and rebuilt from the session log into `harden-before.txt` on the Desktop. Next: review firewall and ASR logs after 1 to 2 weeks (hardening spec) |
+| 5.9 Harden | Done 2026-12-13 (week 1 plus 33 services, decision 0009; later the same day the RustDesk firewall rule and HRD-P12, HRD-P13 for power, decision 0010, all `[ok]`); after the restart all 104 checks `[ok]`, WSL, VS Code, Tailscale and Git work, SSH from minty works on both ports. The check before `-Apply` was overwritten and rebuilt from the session log into `harden-before.txt` on the Desktop. Next: review firewall and ASR logs after 1 to 2 weeks (hardening spec) |
 | 6 Afterwards | To do |
 
 ## What happened
