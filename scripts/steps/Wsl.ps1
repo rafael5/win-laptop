@@ -31,7 +31,8 @@
         step starts the task again afterwards.
       - 2026-12-13: starting Ubuntu at boot was left out (decision 0010): the task would have
         to store the Windows password, or use a logon type in which WSL is unreliable. After
-        a restart, sign in once (through RustDesk when remote).
+        a restart, sign in once (through RustDesk when remote). After a Windows Update
+        restart Windows signs in again by itself and locks, so the task runs (updates.md).
 
 .EXAMPLE
     .\scripts\Invoke-Rebuild.ps1 -Step Wsl

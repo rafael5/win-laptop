@@ -172,7 +172,7 @@ WSL2 Ubuntu 24.04 is a full dev machine, set up to match Mint, and runs VistA (w
 Steps:
 
 1. Install WSL2 and Ubuntu 24.04 under your own account. Restart WSL fully after writing the settings files.
-2. Add a Task Scheduler job that starts the distro with a long-running process, so VistA and sshd stay up. As built: the task `Start Ubuntu` runs at your sign-in, not at boot, which is enough while you sign in after every restart. A boot task was looked at and left out (decision 0010): it would store the Windows password or use a logon type in which WSL is unreliable.
+2. Add a Task Scheduler job that starts the distro with a long-running process, so VistA and sshd stay up. As built: the task `Start Ubuntu` runs at your sign-in, not at boot, which is enough while you sign in after every restart (after a Windows Update restart Windows signs in again by itself and locks, so the task runs: `docs/runbooks/updates.md`). A boot task was looked at and left out (decision 0010): it would store the Windows password or use a logon type in which WSL is unreliable.
 3. Hyper-V firewall rules for the WSL VM: TCP 2222 (SSH), UDP 60000–61000 (mosh), and the VistA service ports you use.
 4. OpenSSH server inside WSL on port 2222: keys only, no root, password login off, your user only (see "OpenSSH server (as built)" above).
 5. Run VistA as a systemd service so it starts whenever WSL does.

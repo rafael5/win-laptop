@@ -80,7 +80,7 @@ Each one a small change, approved on its own.
 | Tailscale ACL: only Rafael's devices reach `dell-win11` | Done 2026-12-13, checked in the admin console: grant `autogroup:member` to `*` (all ports); `autogroup:shared` gets only `tcp:8444`, and only minty is shared |
 | Ransomware ASR rule (HRD-A10) from audit to block | About 2026-12-20, if its audit events never flagged the vista-forge toolkit (unsigned). The other ASR rules block since 2026-12-13 |
 | Never sleep on AC power, lid close does nothing | HRD-P12, HRD-P13 in step Harden. BIOS power-on after a power cut left out: the battery covers a power cut |
-| Windows Update and Defender automatic, active hours set | Windows default; active hours 07:00 to 01:00 by hand (`updates.md`) |
+| Windows Update and Defender automatic, active hours set | Windows default; active hours 07:00 to 01:00 set by hand 2026-12-13 (`updates.md`) |
 
 ### Not doing (decision 0010)
 
@@ -94,7 +94,7 @@ Each one a small change, approved on its own.
 | Standard daily account | Claude Code, VS Code and WSL are per user; moving them costs more than it gains |
 | Encrypted DNS, OneDrive uninstall | Little gain; OneDrive sync is already blocked by policy |
 | Defender network protection | Can get in the way of WSL and development traffic; SmartScreen already checks downloads and sites |
-| Ubuntu starts at boot, not at sign-in | The task would have to store the Windows password or use an S4U logon, in which WSL is unreliable. After an unattended restart, RustDesk (a service) and sshd on port 22 still answer; signing in once through RustDesk starts Ubuntu and port 2222 |
+| Ubuntu starts at boot, not at sign-in | The task would have to store the Windows password or use an S4U logon, in which WSL is unreliable. After an unattended restart, RustDesk (a service) and sshd on port 22 still answer; signing in once through RustDesk starts Ubuntu and port 2222. After a Windows Update restart Windows signs in again by itself and locks, so Ubuntu starts without that (`updates.md`) |
 | Telemetry scheduled tasks, NetBIOS, WPAD, per-app privacy permissions, PowerShell transcription | Little gain over what is set (DiagTrack is off); transcripts would also record secrets typed at the prompt |
 | IPsec and VPN services, Bluetooth, fingerprint reader, Connected Devices, whesvc | Kept by choice (decision 0009) |
 | Firefox policy file | Firefox isn't installed |

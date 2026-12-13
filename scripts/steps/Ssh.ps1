@@ -34,7 +34,8 @@
       - From minty use the Tailscale name (dell-win11.<tailnet>.ts.net). The bare name can
         resolve to the home Wi-Fi address, which the firewall drops, so ssh just hangs.
       - Ubuntu's sshd only answers while Ubuntu runs: the Wsl step's 'Start Ubuntu' task
-        keeps it running from sign-in (not from boot: decision 0010; sign in after a restart).
+        keeps it running from sign-in (not from boot: decision 0010; sign in after a restart;
+        a Windows Update restart signs in by itself, docs/runbooks/updates.md).
 
 .EXAMPLE
     .\scripts\steps\Ssh.ps1            # check
