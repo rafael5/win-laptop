@@ -63,11 +63,7 @@ Write-RbCheck ($ports -contains 21118) 'RustDesk listening on port 21118 (direct
 # --- Ubuntu -----------------------------------------------------------------------------------
 $task = Get-ScheduledTask -TaskName 'Start Ubuntu' -ErrorAction SilentlyContinue
 Write-RbCheck ([bool]$task) 'Task Start Ubuntu exists (step Wsl)'
-$old = $env:WSL_UTF8
-$env:WSL_UTF8 = '1'
-try { $running = @((Invoke-RbNative 'wsl.exe' @('--list', '--running', '--quiet')).Output | ForEach-Object { $_.Trim([char]0, ' ') }) }
-finally { $env:WSL_UTF8 = $old }
-$up = $running -contains $RbDistro
+$up = Test-RbDistroRunning
 Write-RbCheck $up "$RbDistro running (after a restart: sign in once, wsl-vista.md)"
 if ($up) {
     $r = Invoke-RbNative 'wsl.exe' @('-d', $RbDistro, '--exec', 'systemctl', 'is-active', 'ssh')

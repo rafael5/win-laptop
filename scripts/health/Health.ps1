@@ -10,6 +10,8 @@
       Exposure   scripts/health/Exposure.ps1    pc-exposure
       Updates    scripts/health/Updates.ps1     pc-updates
       Events     scripts/health/Events.ps1      pc-events
+      Disk       scripts/health/Disk.ps1        pc-disk
+      Perf       scripts/health/Perf.ps1        pc-perf
       Drift      scripts/Invoke-Rebuild.ps1 -Step All   pc-drift (administrator only: its
                  Firmware and Harden checks need it; skipped in a normal window)
 
@@ -18,11 +20,14 @@
     administrator window. Exit code 1 if any line is [failed], so
     'ssh dell-win11 pc-health' can be used from another machine.
 
+    Not run here: pc-integrity (slow; monthly), and pc-update and pc-clean (they change
+    the laptop with -Apply).
+
     Run it in an administrator window for the whole picture. About a minute; longer as
     administrator (Dell's update scan).
 
     Config:  config/health/settings.json
-    Needs:   nothing; administrator for Drift and a few Security lines
+    Needs:   nothing; administrator for Drift and a few Security, Disk and Perf lines
     Spec:    docs/specs/health-checks.md
     Runbook: docs/runbooks/health.md
 
@@ -44,7 +49,7 @@ function Show-Line([string]$Line) {
     Write-Output $Line
 }
 
-foreach ($name in 'Remote', 'Security', 'Exposure', 'Updates', 'Events') {
+foreach ($name in 'Remote', 'Security', 'Exposure', 'Updates', 'Events', 'Disk', 'Perf') {
     Write-Output $name
     try { & (Join-Path $PSScriptRoot "$name.ps1") | ForEach-Object { Show-Line ([string]$_) } }
     catch { Show-Line "  [failed] could not finish this check: $($_.Exception.Message)" }

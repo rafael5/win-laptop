@@ -1,13 +1,13 @@
 # Health checks: healthy, secure, reachable
 
-Commands that look at the laptop and say what needs attention. They only check: none of them changes anything. Run them from any folder, in any window (cmd, PowerShell 5.1 or 7), or over SSH.
+Commands that look at the laptop and say what needs attention. Ten only check and change nothing. Two, `pc-update` and `pc-clean`, change the laptop, and only with `-Apply` in an administrator window. Run them from any folder, in any window (cmd, PowerShell 5.1 or 7), or over SSH.
 
 | | |
 | --- | --- |
 | Config | `config/health/settings.json` (thresholds, and the lists of what is expected to listen, start and hold admin rights) |
 | Admin | no; an administrator window adds the drift check and two Security lines |
 | Needs | the repo's `bin` folder on your Path (below) |
-| Spec, decisions | health checks spec; decision 0012 |
+| Spec, decisions | health checks spec; decisions 0012, 0013 |
 
 ## The commands
 
@@ -19,7 +19,17 @@ Commands that look at the laptop and say what needs attention. They only check: 
 | `pc-exposure` | Is anything listening, starting or holding admin rights that the repo doesn't list? | no |
 | `pc-updates` | What is waiting: Windows, apps (winget), Ubuntu packages; is a restart due? | no |
 | `pc-events` | What went wrong in the last 7 days: blue screens, disk and hardware errors, failed services, crashes | no |
+| `pc-disk` | Is the disk healthy, how full is it, and where is the space going? | partly |
+| `pc-perf` | Is the laptop under pressure right now (memory, processor), and is the battery worn? | partly |
 | `pc-drift` | Does the laptop still match the repo? Same as `.\scripts\Invoke-Rebuild.ps1 -Step All` | yes |
+| `pc-integrity` | Are Windows' own files intact (sfc, DISM)? 5 to 15 minutes; not part of `pc-health` | yes |
+
+**These two change the laptop, with `-Apply` only.** Without it they list what they would do:
+
+| Command | With `-Apply` (admin) |
+| --- | --- |
+| `pc-update` | Upgrades the apps (`winget upgrade --all`), updates Defender's signatures, opens Windows Update. Then run `pc-drift` |
+| `pc-clean` | Deletes temp files older than 7 days, the Delivery Optimization cache and superseded Windows components. For good, not to the Recycle Bin |
 
 Each line is one of:
 
@@ -28,7 +38,7 @@ Each line is one of:
 | `[ok]` | As it should be |
 | `[warn]` | Look at it; often routine (updates waiting) |
 | `[failed]` | Fix it. The command's exit code is 1 |
-| `[change]` | Drift: the laptop differs from the repo. Re-apply that step ([README](README.md#how-to-run-a-step)) |
+| `[change]` | From `pc-drift`: the laptop differs from the repo; re-apply that step ([README](README.md#how-to-run-a-step)). From `pc-update` and `pc-clean`: what `-Apply` would do |
 | `[info]` | For your eyes; not judged |
 | `[skipped]` | Needs an administrator window, or Ubuntu isn't running |
 
@@ -52,6 +62,7 @@ To undo: Settings > System > About > Advanced system settings > Environment Vari
 | --- | --- |
 | Weekly, in an admin window | `pc-health` |
 | Something feels off, or from another machine | `pc-remote`, or `ssh dell-win11 pc-health` from minty (not elevated: the drift check is skipped) |
+| Monthly, in an admin window | `pc-update`, then `pc-update -Apply`; Windows and Dell updates (`updates.md`); `pc-integrity`; `pc-clean` if `pc-disk` shows space worth having back |
 | After a Windows feature update | `pc-drift`, then re-apply steps that show `[change]` |
 | After installing or removing an app | `pc-exposure`, and bring its lists up to date (below) |
 
@@ -65,6 +76,12 @@ To undo: Settings > System > About > Advanced system settings > Environment Vari
 | `pc-security`, failed sign-ins above the limit | Only tailnet devices can reach SSH: find which one (`Get-WinEvent -LogName OpenSSH/Operational`), and check the Tailscale access rules (`remote-access.md`) |
 | `pc-exposure`, something not expected | Next section |
 | `pc-updates` | `updates.md` |
+| `pc-disk`, low on space | `pc-clean`, then `pc-clean -Apply`. The `[info]` lines show what else is large; Downloads, the Recycle Bin and `Windows.old` are yours to clear |
+| `pc-disk`, drive not healthy, errors, or wear above the limit | Make sure the backup is current (backup and restore spec) before anything else; the drive is on its way out |
+| `pc-disk`, Ubuntu's disk file much larger than its contents | "Compact Ubuntu's disk file" below |
+| `pc-perf`, memory or processor | The `[info]` lines name the programs. `vmmemWSL` is Ubuntu: its limit is `config/wsl/.wslconfig` (`wsl-vista.md`) |
+| `pc-perf`, battery below the limit | The laptop lives on AC power, so a worn battery only matters in a power cut or on the road. Replace it, or lower `batteryMinPercent` on purpose |
+| `pc-integrity`, `[failed]` | In an admin window, in this order: `DISM /Online /Cleanup-Image /RestoreHealth`, then `sfc /scannow`, restart, `pc-integrity` again |
 | `pc-events`, `[failed]` | Blue screen, disk or hardware error: read the events (command at the top of `scripts/health/Events.ps1`), run step Firmware for Dell updates, and make sure the backup is current (backup and restore spec) |
 | `pc-drift`, `[change]` | Re-apply that step |
 
@@ -77,13 +94,27 @@ To undo: Settings > System > About > Advanced system settings > Environment Vari
 
 `match` is a wildcard pattern (`*`, `?`, `[0-9]`). Keep patterns narrow: a test refuses a pattern that matches everything.
 
+## Compact Ubuntu's disk file (by hand, rarely)
+
+The file only grows. When `pc-disk` warns, in an admin window (Ubuntu and VistA stop for a few minutes):
+
+```powershell
+Get-ChildItem $env:LOCALAPPDATA\wsl -Recurse -Filter ext4.vhdx | Select-Object FullName   # the file's path
+wsl --shutdown
+diskpart
+```
+
+In diskpart: `select vdisk file="<path>"`, `compact vdisk`, `exit`. Then start Ubuntu again: run the task `Start Ubuntu`, or sign out and in.
+
 ## Change a threshold
 
-Edit the number in `config/health/settings.json`, run the command, commit. The names: `eventDays` (how far back the logs are read), `signatureMaxAgeDays`, `quickScanMaxAgeDays`, `updateMaxAgeDays`, `failedSignInsWarn`, `appCrashesWarn`, `stabilityMin`, `tailscaleKeyWarnDays`.
+Edit the number in `config/health/settings.json`, run the command, commit. The names: `eventDays` (how far back the logs are read), `signatureMaxAgeDays`, `quickScanMaxAgeDays`, `updateMaxAgeDays`, `failedSignInsWarn`, `appCrashesWarn`, `stabilityMin`, `tailscaleKeyWarnDays`, `diskFreeWarnPercent`, `diskFreeFailPercent`, `ssdWearWarnPercent`, `ssdTempWarnC`, `wslSlackWarnGB`, `uptimeWarnDays`, `memoryWarnPercent`, `cpuWarnPercent`, `batteryMinPercent`, `bootWarnSeconds`, `cleanTempDays`.
 
 ## Watch out
 
-- In a normal window `pc-health` skips the drift check, the TPM line and Windows sign-in failures. The weekly run belongs in an admin window.
+- In a normal window `pc-health` skips the drift check, the TPM line, Windows sign-in failures, the drive's wear and temperature, and the start-up time. The weekly run belongs in an admin window.
+- `pc-clean -Apply` deletes for good. Look at its check first; it never touches the Recycle Bin, Downloads, `Windows.old` or Ubuntu.
+- `pc-update -Apply` over SSH or RustDesk: when Tailscale itself is upgraded the connection drops for a moment and comes back.
 - `pc-updates` asks Microsoft and winget, so it takes about half a minute and needs the network.
 - Ubuntu is only looked into when it already runs; the checks never start it.
 - `pc-exposure` sees the ordinary ways software adds itself. It does not look inside `\Microsoft\` tasks, Windows' own services or drivers (see the top of `scripts/health/Exposure.ps1`).
@@ -92,4 +123,6 @@ Edit the number in `config/health/settings.json`, run the command, commit. The n
 
 - The lid setting is hidden from `powercfg /query`; `/qh` shows it.
 - In ASR events, `Path` is the program that was stopped and `Process Name` what it reached for.
+- The battery held 39% of its design capacity (15,914 of 41,165 mWh) on the first `pc-perf` run: it warns until the battery is replaced or the limit changed.
+- `sfc` writes UTF-16; `pc-integrity` strips the NUL characters before reading its verdict.
 - The first week's logs still hold the install's noise (services failing to start on 2026-12-12 and 13, a shadow copy limit, Store installs retried): the service-failure warning clears once those are older than `eventDays`.

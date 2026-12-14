@@ -36,4 +36,4 @@ The check scans and lists the updates (needs admin, also for the scan); `-Apply`
 
 ## Apps
 
-`winget upgrade --all` updates installed apps (in an admin window). If RustDesk was updated, run the Harden check (`hardening.md`): its installer may re-open its firewall rule.
+`pc-update` lists what winget would upgrade; `pc-update -Apply` (in an admin window) runs `winget upgrade --all`, updates Defender's signatures and opens Windows Update (`health.md`). Then run `pc-drift`: an update can put a setting back. RustDesk is not in winget; after reinstalling it with step Apps, run the Harden check (`hardening.md`): its installer may re-open its firewall rule.

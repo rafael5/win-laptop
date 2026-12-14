@@ -19,8 +19,8 @@ Rules for Claude Code working in this repo are in `CLAUDE.md`.
 | `docs/decisions/` | One short record per decision: what was chosen, why, date |
 | `docs/runbooks/` | Index and change process (`README.md`), new machine (clean install and migration), one runbook per component, the log of the first install |
 | `config/` | Answer file, app lists, desktop and hardening settings, health-check thresholds and expected lists, WSL settings, SSH configs and allowed public keys |
-| `scripts/` | `Invoke-Rebuild.ps1` runs one step (checks by default, `-Apply` to change, `-Step All` checks everything); each step is a documented script in `scripts/steps/`; read-only health checks in `scripts/health/`; shared helpers in `scripts/modules/` |
-| `bin/` | The `pc-*` health commands, on the user Path (`pc-health` runs them all; `docs/runbooks/health.md`) |
+| `scripts/` | `Invoke-Rebuild.ps1` runs one step (checks by default, `-Apply` to change, `-Step All` checks everything); each step is a documented script in `scripts/steps/`; health checks and the two maintenance commands in `scripts/health/`; shared helpers in `scripts/modules/` |
+| `bin/` | The `pc-*` commands, on the user Path: health checks (`pc-health` runs most of them) and the maintenance commands `pc-update` and `pc-clean` (`docs/runbooks/health.md`) |
 | `tests/` | Pester tests, run by GitHub Actions on PowerShell 7 and Windows PowerShell 5.1 |
 
 ## Rules

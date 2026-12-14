@@ -52,26 +52,13 @@ try {
 catch { Write-RbItem 'warn' "Could not ask Windows Update: $($_.Exception.Message.Trim())" }
 
 # --- Apps (winget) ----------------------------------------------------------------------------
-$w = Invoke-RbNative 'winget' @('upgrade', '--source', 'winget', '--accept-source-agreements', '--disable-interactivity')
-$end = -1
-$start = -1
-for ($i = 0; $i -lt $w.Output.Count; $i++) {
-    if ($start -lt 0 -and $w.Output[$i] -match '^-{10,}') { $start = $i + 1 }
-    if ($w.Output[$i] -match '^\d+ upgrades? available') { $end = $i; break }
-}
+$w = Get-RbWingetUpgrades
 if ($w.ExitCode -ne 0) { Write-RbItem 'warn' "Could not ask winget (exit code $($w.ExitCode))" }
-elseif ($start -lt 0 -or $end -lt 0) { Write-RbItem 'ok' 'winget has no app updates' }
-else {
-    Write-RbCheck $false 'winget has no app updates' -Else 'warn' -Now "$($end - $start) waiting; winget upgrade --all in an admin window"
-    foreach ($row in $w.Output[$start..($end - 1)]) { Write-RbItem 'info' "winget: $(($row -replace '\s{2,}', '  ').Trim())" }
-}
+else { Write-RbCheck ($w.Rows.Count -eq 0) 'winget has no app updates' -Else 'warn' -Now "$($w.Rows.Count) waiting; pc-update shows and installs them" }
+foreach ($row in $w.Rows) { Write-RbItem 'info' "winget: $row" }
 
 # --- Ubuntu (apt) -----------------------------------------------------------------------------
-$old = $env:WSL_UTF8
-$env:WSL_UTF8 = '1'
-try { $running = @((Invoke-RbNative 'wsl.exe' @('--list', '--running', '--quiet')).Output | ForEach-Object { $_.Trim([char]0, ' ') }) }
-finally { $env:WSL_UTF8 = $old }
-if ($running -contains $RbDistro) {
+if (Test-RbDistroRunning) {
     $apt = @((Invoke-RbNative 'wsl.exe' @('-d', $RbDistro, '--exec', 'apt', 'list', '--upgradable')).Output | Where-Object { $_ -match '/' })
     $sec = @($apt | Where-Object { $_ -match '-security' }).Count
     Write-RbCheck ($apt.Count -eq 0) 'Ubuntu has no package updates' -Else 'warn' -Now "$($apt.Count) waiting, $sec of them security; in Ubuntu: sudo apt update && sudo apt full-upgrade"

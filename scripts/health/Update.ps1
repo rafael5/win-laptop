@@ -1,0 +1,62 @@
+<#
+.SYNOPSIS
+    Action Update (pc-update): updates the apps and Defender's signatures; opens Windows Update.
+
+.DESCRIPTION
+    Unlike the health checks, this one changes the laptop, and only with -Apply (decision 0013).
+
+    Without -Apply nothing changes: each line is [ok], or [change] with what -Apply would
+    do. With -Apply:
+
+      - apps:      winget upgrade --all (source winget), agreements accepted
+      - Defender:  Update-MpSignature
+      - Windows:   opens Settings > Windows Update. Installing is by hand there: Microsoft
+                   supports no command-line installer on an unmanaged PC (docs/runbooks/updates.md)
+
+    Not touched: Dell BIOS and drivers (step Firmware), Ubuntu's packages (in Ubuntu:
+    sudo apt update && sudo apt full-upgrade), RustDesk (step Apps installs it from GitHub).
+
+    Afterwards run pc-drift: an update can put a setting back, as RustDesk's installer does
+    with its firewall rule.
+
+    Watch out: over SSH or RustDesk, an update of Tailscale drops the connection for a
+    moment; the upgrade carries on and the laptop comes back by itself.
+
+    Config:  none
+    Needs:   nothing to look; administrator for -Apply
+    Spec:    docs/specs/health-checks.md
+    Runbook: docs/runbooks/updates.md
+
+.EXAMPLE
+    pc-update            # see what would be updated
+    pc-update -Apply     # update (admin)
+#>
+#Requires -Version 5.1
+[CmdletBinding()]
+param([switch]$Apply)
+
+$ErrorActionPreference = 'Stop'
+Import-Module (Join-Path (Split-Path -Parent $PSScriptRoot) 'modules\Rebuild.psm1') -Force
+if ($Apply) { Assert-RbAdmin }
+
+# --- Check ------------------------------------------------------------------------------------
+$w = Get-RbWingetUpgrades
+if ($w.ExitCode -ne 0) { Write-RbItem 'failed' "Could not ask winget (exit code $($w.ExitCode))" }
+elseif ($w.Rows.Count -eq 0) { Write-RbItem 'ok' 'Apps: winget has nothing to upgrade' }
+foreach ($row in $w.Rows) { Write-RbItem 'change' "Apps: upgrade $row" }
+
+$age = (Get-MpComputerStatus).AntivirusSignatureAge
+if ($age -eq 0) { Write-RbItem 'ok' 'Defender signatures are from today' }
+else { Write-RbItem 'change' "Defender signatures are $age days old: update them" }
+Write-RbItem 'by hand' 'Windows Update: install in Settings (-Apply opens it); pc-updates lists what is offered'
+
+if (-not $Apply) { return }
+
+# --- Apply ------------------------------------------------------------------------------------
+if ($w.Rows.Count) {
+    $r = Invoke-RbNative 'winget' @('upgrade', '--all', '--source', 'winget', '--accept-package-agreements', '--accept-source-agreements', '--disable-interactivity') -Interactive
+    if ($r.ExitCode -ne 0) { Write-Output "winget ended with exit code $($r.ExitCode): some apps may not have been upgraded; run pc-update again to see which." }
+}
+if ($age -ne 0) { Update-MpSignature }
+try { Start-Process 'ms-settings:windowsupdate' } catch { Write-Output 'Could not open Settings from this session: open Settings > Windows Update at the laptop.' }
+Write-Output 'Done. Now run pc-drift: an update can put a setting back.'

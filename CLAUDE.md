@@ -10,7 +10,7 @@ This repo is the single source of truth for Rafael's Windows laptop: specs, deci
 | `docs/decisions/` | Numbered decision records; add a new file for a new decision, never rewrite history in an old one beyond marking it revised |
 | `docs/runbooks/` | `README.md` (index, how to run a step, the change process), `new-machine.md` (clean install and migration, in order), one runbook per component (`apps`, `remote-access`, `updates`, `desktop`, `wsl-vista`, `ssh`, `hardening`, `health`), `install-log-2026-12.md` (the first install and its Status table) |
 | `config/` | Answer file, app lists, desktop and hardening settings, health-check thresholds and expected lists, WSL settings, SSH configs and allowed public keys |
-| `scripts/` | `Invoke-Rebuild.ps1` (runner: checks by default, `-Apply` to change, `-Step All` checks everything), `steps/` (one documented script per step, plus `ssh-ubuntu.sh`), `health/` (read-only health checks, decision 0012), `modules/Rebuild.psm1` (shared helpers) |
+| `scripts/` | `Invoke-Rebuild.ps1` (runner: checks by default, `-Apply` to change, `-Step All` checks everything), `steps/` (one documented script per step, plus `ssh-ubuntu.sh`), `health/` (read-only health checks, and the two maintenance commands `Update.ps1` and `Clean.ps1` that change the laptop with `-Apply`; decisions 0012, 0013), `modules/Rebuild.psm1` (shared helpers) |
 | `bin/` | The `pc-*` commands on the user Path: one-line `.cmd` files that run the scripts in `scripts/health/` (and `pc-drift`: the runner with `-Step All`) |
 | `tests/` | Pester 5 tests; run in GitHub Actions on PowerShell 7 and Windows PowerShell 5.1 |
 
@@ -40,7 +40,7 @@ This repo is the single source of truth for Rafael's Windows laptop: specs, deci
 - Files are ASCII; outputs are UTF-8 without BOM, sorted for stable diffs.
 - Lint with `PSScriptAnalyzerSettings.psd1`; add Pester tests in `tests/` for new pure logic. The laptop has only Windows' Pester 3.4 and no PSScriptAnalyzer: the full tests and lint run in GitHub Actions (`gh run list`, once `gh auth login` is done).
 - A new rebuild step is a new `scripts/steps/<Name>.ps1` with the same header as the others (what it checks and changes, config, admin, lessons), added to the runner's list, the rebuild module spec, a component runbook, the runbooks README and `new-machine.md`.
-- A new health check is a new `scripts/health/<Name>.ps1` (checks only, never `-Apply`) with the same header as the others, a `bin/pc-<name>.cmd`, a line in `Health.ps1`, the health checks spec and `health.md`.
+- A new health check is a new `scripts/health/<Name>.ps1` (checks only, never `-Apply`: a test allows it for `Update` and `Clean` alone) with the same header as the others, a `bin/pc-<name>.cmd`, a line in `Health.ps1`, the health checks spec and `health.md`.
 - Run steps through `.\scripts\Invoke-Rebuild.ps1`; it runs them in Windows PowerShell 5.1 even from PowerShell 7. Bash for Ubuntu goes in `scripts/steps/*.sh` (LF, via `.gitattributes`) and is run with `Invoke-RbWslRoot`.
 
 ## Git

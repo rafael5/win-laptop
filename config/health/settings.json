@@ -7,6 +7,17 @@
   "appCrashesWarn": 5,
   "stabilityMin": 5,
   "tailscaleKeyWarnDays": 30,
+  "diskFreeWarnPercent": 15,
+  "diskFreeFailPercent": 5,
+  "ssdWearWarnPercent": 80,
+  "ssdTempWarnC": 70,
+  "wslSlackWarnGB": 20,
+  "uptimeWarnDays": 35,
+  "memoryWarnPercent": 85,
+  "cpuWarnPercent": 80,
+  "batteryMinPercent": 50,
+  "bootWarnSeconds": 120,
+  "cleanTempDays": 7,
 
   "administrators": [
     { "match": "Administrator", "what": "Built-in account, disabled" },

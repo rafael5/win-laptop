@@ -14,7 +14,7 @@ How the laptop is built, changed and kept in its documented state. Every change 
 | [`wsl-vista.md`](wsl-vista.md) | WSL, Ubuntu, VistA, the vista-forge toolkit, VS Code | Wsl, VistaForge | New toolkit release; WSL settings change |
 | [`ssh.md`](ssh.md) | SSH into the laptop from the tailnet (Windows 22, Ubuntu 2222) | Ssh | A new machine needs SSH access; keys change |
 | [`hardening.md`](hardening.md) | Security and privacy settings, power, Defender, firewall | Harden | After every Windows feature update; to re-harden at any time |
-| [`health.md`](health.md) | Health checks: the `pc-*` commands (remote access, security, exposure, updates, event logs, drift) | (checks only) | Weekly; when something feels off |
+| [`health.md`](health.md) | The `pc-*` commands: health checks (remote access, security, exposure, updates, event logs, disk, performance, integrity, drift), and `pc-update` and `pc-clean` | (none) | Weekly; when something feels off |
 
 [`install-log-2026-12.md`](install-log-2026-12.md) is the record of the first install (2026-12-12) and why each runbook says what it says. After the install, git history is the record.
 
@@ -52,5 +52,5 @@ Never change a setting on the laptop by hand and leave it out of the repo: the n
 | --- | --- |
 | Weekly, in an admin window | `pc-health` (`health.md`): state of the laptop, then the drift check below |
 | After a Windows feature update | `pc-drift`, or `.\scripts\Invoke-Rebuild.ps1 -Step All` (checks only). Re-apply any step that shows `[change]` |
-| Monthly | Windows and Dell updates (`updates.md`) |
+| Monthly, in an admin window | `pc-update -Apply` for the apps, Windows and Dell updates (`updates.md`), `pc-integrity`; `pc-clean` when space is short (`health.md`) |
 | About 2026-12-20 | Move the ransomware ASR rule to block, if its audit log allows (`hardening.md`) |

@@ -80,7 +80,60 @@ Describe 'Get-RbUnexpected' {
     }
 }
 
+Describe 'ConvertFrom-RbWingetUpgrade' {
+    It 'returns the package rows between the dashes and the count line' {
+        $out = @('   - ', 'Name            Id          Version  Available', '------------------------------------------------',
+            'Git             Git.Git     2.47.0   2.48.1', 'Some   App      Some.App    1.0      1.1', '2 upgrades available.', '', '1 package(s) have version numbers that cannot be determined.')
+        $rows = ConvertFrom-RbWingetUpgrade $out
+        $rows.Count | Should -Be 2
+        $rows[0] | Should -Be 'Git  Git.Git  2.47.0  2.48.1'
+    }
+    It 'returns an empty list when nothing is waiting' {
+        (ConvertFrom-RbWingetUpgrade @('No installed package found matching input criteria.')).Count | Should -Be 0
+        (ConvertFrom-RbWingetUpgrade @()).Count | Should -Be 0
+    }
+}
+
+Describe 'Get-RbOldFiles and Remove-RbOldFiles (pc-clean)' {
+    BeforeEach {
+        $script:Temp = Join-Path $TestDrive ('temp-' + [guid]::NewGuid().ToString('N'))
+        $script:Outside = Join-Path $TestDrive ('outside-' + [guid]::NewGuid().ToString('N'))
+        New-Item -ItemType Directory -Path (Join-Path $script:Temp 'sub'), $script:Outside | Out-Null
+        $old = (Get-Date).AddDays(-30)
+        foreach ($f in (Join-Path $script:Temp 'old.tmp'), (Join-Path $script:Temp 'sub\old2.tmp'), (Join-Path $script:Outside 'precious.txt')) {
+            Set-Content -Path $f -Value ('x' * 2000)
+            (Get-Item $f).LastWriteTime = $old
+        }
+        Set-Content -Path (Join-Path $script:Temp 'new.tmp') -Value 'x'
+        # A junction inside the temp folder that points outside it.
+        $null = & cmd.exe /c mklink /J (Join-Path $script:Temp 'link') $script:Outside
+    }
+    It 'lists only files at least that old, and none behind a link' {
+        $names = @(Get-RbOldFiles -Path $script:Temp -Days 7 | ForEach-Object { $_.Name } | Sort-Object)
+        $names -join ',' | Should -Be 'old.tmp,old2.tmp'
+        $all = Get-RbOldFiles -Path $script:Temp
+        $all.Count | Should -Be 3
+        $none = Get-RbOldFiles -Path (Join-Path $script:Temp 'missing') -Days 7
+        $none.Count | Should -Be 0
+    }
+    It 'deletes the old files, keeps new ones, and never touches what a link points to' {
+        $null = Remove-RbOldFiles -Path $script:Temp -Days 7
+        Test-Path (Join-Path $script:Temp 'old.tmp') | Should -BeFalse
+        Test-Path (Join-Path $script:Temp 'sub\old2.tmp') | Should -BeFalse
+        Test-Path (Join-Path $script:Temp 'new.tmp') | Should -BeTrue
+        Test-Path (Join-Path $script:Outside 'precious.txt') | Should -BeTrue
+    }
+    It 'deletes nothing with -WhatIf' {
+        $null = Remove-RbOldFiles -Path $script:Temp -Days 7 -WhatIf
+        Test-Path (Join-Path $script:Temp 'old.tmp') | Should -BeTrue
+    }
+}
+
 Describe 'Health checks' {
+    It 'only Update and Clean can change the laptop: no other health script has -Apply' {
+        $withApply = @(Get-ChildItem (Join-Path (Join-Path $script:Scripts 'health') '*.ps1') | Where-Object { (Get-Command $_.FullName).Parameters.ContainsKey('Apply') } | ForEach-Object { $_.BaseName } | Sort-Object)
+        $withApply -join ',' | Should -Be 'Clean,Update'
+    }
     It 'every command in bin/ runs a script that exists and has a synopsis' {
         $shims = @(Get-ChildItem (Join-Path $script:Root 'bin') -Filter 'pc-*.cmd')
         $shims.Count | Should -BeGreaterThan 0
@@ -94,7 +147,9 @@ Describe 'Health checks' {
     }
     It 'settings.json: thresholds are numbers; every expected entry has a match and a what' {
         $s = Get-RbHealthSettings
-        foreach ($n in 'eventDays', 'signatureMaxAgeDays', 'quickScanMaxAgeDays', 'updateMaxAgeDays', 'failedSignInsWarn', 'appCrashesWarn', 'stabilityMin', 'tailscaleKeyWarnDays') {
+        foreach ($n in 'eventDays', 'signatureMaxAgeDays', 'quickScanMaxAgeDays', 'updateMaxAgeDays', 'failedSignInsWarn', 'appCrashesWarn', 'stabilityMin', 'tailscaleKeyWarnDays',
+            'diskFreeWarnPercent', 'diskFreeFailPercent', 'ssdWearWarnPercent', 'ssdTempWarnC', 'wslSlackWarnGB', 'uptimeWarnDays', 'memoryWarnPercent',
+            'cpuWarnPercent', 'batteryMinPercent', 'bootWarnSeconds', 'cleanTempDays') {
             [int]$s.$n | Should -BeGreaterThan 0
         }
         foreach ($list in 'administrators', 'enabledUsers', 'listeners', 'startup', 'tasks', 'services') {

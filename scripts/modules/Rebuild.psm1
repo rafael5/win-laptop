@@ -369,6 +369,95 @@ function Get-RbEvents {
     }
 }
 
+function Test-RbDistroRunning {
+    <# True when the Ubuntu distro runs now. The health checks never start it: they ask this first. #>
+    [CmdletBinding()]
+    param()
+    $old = $env:WSL_UTF8
+    $env:WSL_UTF8 = '1'
+    try {
+        $r = Invoke-RbNative -FilePath 'wsl.exe' -Arguments @('--list', '--running', '--quiet')
+        return (@($r.Output | ForEach-Object { $_.Trim([char]0, ' ') }) -contains $RbDistro)
+    }
+    finally { $env:WSL_UTF8 = $old }
+}
+
+function ConvertFrom-RbWingetUpgrade {
+    <#
+        The package rows of 'winget upgrade' output: the lines between the dashes under the
+        header and 'N upgrades available'. An empty list when nothing is waiting.
+    #>
+    [CmdletBinding()]
+    param([string[]]$Lines)
+    $all = @($Lines)
+    $rows = @()
+    $inTable = $false
+    for ($i = 0; $i -lt $all.Count; $i++) {
+        if (-not $inTable) { $inTable = ($all[$i] -match '^-{10,}'); continue }
+        if ($all[$i] -match '^\d+ upgrades? available') { return , @($rows) }
+        if ($all[$i].Trim()) { $rows += (($all[$i] -replace '\s{2,}', '  ').Trim()) }
+    }
+    return , @()
+}
+
+function Get-RbWingetUpgrades {
+    <# Asks winget what it would upgrade: its exit code and the package rows. #>
+    [CmdletBinding()]
+    param()
+    $w = Invoke-RbNative -FilePath 'winget' -Arguments @('upgrade', '--source', 'winget', '--accept-source-agreements', '--disable-interactivity')
+    return [pscustomobject]@{ ExitCode = $w.ExitCode; Rows = (ConvertFrom-RbWingetUpgrade $w.Output) }
+}
+
+function Get-RbOldFiles {
+    <#
+        The files under a folder last written at least -Days days ago (0: all files).
+        Never follows links: a junction or symbolic link inside the folder is skipped, so
+        nothing outside the folder is ever listed (or deleted by Remove-RbOldFiles).
+    #>
+    [CmdletBinding()]
+    param([string]$Path, [int]$Days = 0)
+    $list = New-Object System.Collections.Generic.List[object]
+    if (-not $Path) { return , $list.ToArray() }
+    $before = (Get-Date).AddDays(-$Days)
+    $todo = New-Object System.Collections.Generic.Stack[string]
+    $todo.Push($Path)
+    while ($todo.Count) {
+        $dir = $todo.Pop()
+        foreach ($i in @(Get-ChildItem -LiteralPath $dir -Force -ErrorAction SilentlyContinue)) {
+            if ($i.Attributes -band [System.IO.FileAttributes]::ReparsePoint) { continue }
+            if ($i.PSIsContainer) { $todo.Push($i.FullName) }
+            elseif ($i.LastWriteTime -le $before) { $list.Add($i) }
+        }
+    }
+    return , $list.ToArray()
+}
+
+function Get-RbFolderMB {
+    <# Size in MB of the files under a folder (of those at least -Days days old); 0 if it can't be read. #>
+    [CmdletBinding()]
+    param([string]$Path, [int]$Days = 0)
+    $files = Get-RbOldFiles -Path $Path -Days $Days
+    $sum = ($files | Measure-Object -Property Length -Sum).Sum
+    return [int][Math]::Round([double]$sum / 1MB)
+}
+
+function Remove-RbOldFiles {
+    <#
+        Deletes the files Get-RbOldFiles lists and returns the MB freed. Files in use are
+        left; folders are left (empty ones cost nothing).
+    #>
+    [CmdletBinding(SupportsShouldProcess)]
+    param([Parameter(Mandatory)][string]$Path, [Parameter(Mandatory)][int]$Days)
+    $freed = 0
+    if (-not $PSCmdlet.ShouldProcess($Path, "Delete files older than $Days days")) { return 0 }
+    foreach ($f in (Get-RbOldFiles -Path $Path -Days $Days)) {
+        $size = $f.Length
+        Remove-Item -LiteralPath $f.FullName -Force -ErrorAction SilentlyContinue
+        if (-not (Test-Path -LiteralPath $f.FullName)) { $freed += $size }
+    }
+    return [int][Math]::Round([double]$freed / 1MB)
+}
+
 function Get-RbHealthSettings {
     <# config/health/settings.json: thresholds and expected lists for the health checks. #>
     [CmdletBinding()]

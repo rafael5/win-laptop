@@ -1,7 +1,7 @@
 # 0012: Read-only health checks, as commands on the Path
 
 Date: 2026-12-14
-Status: accepted
+Status: accepted (revised by decision 0013: a second set was added, and two of its commands change the laptop with `-Apply`)
 
 ## Context
 
