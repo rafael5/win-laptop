@@ -11,8 +11,8 @@ The rebuild turns a clean Windows 11 Pro install into the laptop this repo descr
 | `scripts/Invoke-Rebuild.ps1` | The runner: `-Step <name>` checks one step, `-Apply` changes what differs, `-Step All` checks every step in order. Runs steps in Windows PowerShell 5.1 even when started from PowerShell 7 |
 | `scripts/steps/<Step>.ps1` | One step each. Its header says what it checks and changes, its config, whether it needs admin, and lessons from the first install. Can be run on its own: `.\scripts\steps\Ssh.ps1 [-Apply]` |
 | `scripts/steps/ssh-ubuntu.sh` | Bash run as root inside Ubuntu by step Ssh (`check` or `apply`) |
-| `scripts/modules/Rebuild.psm1` | Shared helpers (config paths, `[ok]`/`[change]` output, admin check, native commands, the settings loop, running a script in Ubuntu) |
-| `tests/Rebuild.Tests.ps1` | Pester tests: pure helpers, config file shapes, every step has a documented script |
+| `scripts/modules/Rebuild.psm1` | Shared helpers (config paths, `[ok]`/`[change]` output, admin check, native commands, the settings loop, running a script in Ubuntu), and the helpers of the health checks (health checks spec) |
+| `tests/Rebuild.Tests.ps1` | Pester tests: pure helpers, config file shapes, every step has a documented script, every `bin/` command runs a documented script |
 
 ## How every step behaves
 

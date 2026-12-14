@@ -88,7 +88,8 @@ From here on, each part is its own runbook, run in this order (each needs the on
    .\scripts\Invoke-Rebuild.ps1 -Step All
    ```
 
-3. From minty: `ssh dell-win11 whoami` and `ssh -p 2222 dell-win11 whoami`; from the phone or Mac, RustDesk to the laptop's Tailscale address.
+3. Put the health commands on your Path (`health.md`, "Set up"), open a new admin window and run `pc-health`. On different hardware `pc-exposure` reports that machine's own services and startup entries: bring `config/health/settings.json` up to date.
+4. From minty: `ssh dell-win11 whoami` and `ssh -p 2222 dell-win11 whoami`; from the phone or Mac, RustDesk to the laptop's Tailscale address.
 
 ## If something goes wrong
 

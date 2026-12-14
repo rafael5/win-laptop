@@ -65,6 +65,54 @@ Describe 'ConvertTo-RbBase64' {
     }
 }
 
+Describe 'Get-RbUnexpected' {
+    It 'returns what matches no expected pattern, sorted, any case' {
+        $expected = @([pscustomobject]@{ match = '22 sshd' }, [pscustomobject]@{ match = '* tailscaled' }, [pscustomobject]@{ match = '[4-6][0-9][0-9][0-9][0-9] svchost' })
+        $extra = Get-RbUnexpected -Found @('22 SSHD', '59002 tailscaled', '49666 svchost', '8080 python', '445 System') -Expected $expected
+        $extra.Count | Should -Be 2
+        $extra[0] | Should -Be '445 System'
+        $extra[1] | Should -Be '8080 python'
+    }
+    It 'returns an empty list when everything is expected or nothing was found' {
+        $expected = @([pscustomobject]@{ match = 'rafael' })
+        (Get-RbUnexpected -Found @('rafael') -Expected $expected).Count | Should -Be 0
+        (Get-RbUnexpected -Found @() -Expected $expected).Count | Should -Be 0
+    }
+}
+
+Describe 'Health checks' {
+    It 'every command in bin/ runs a script that exists and has a synopsis' {
+        $shims = @(Get-ChildItem (Join-Path $script:Root 'bin') -Filter 'pc-*.cmd')
+        $shims.Count | Should -BeGreaterThan 0
+        foreach ($s in $shims) {
+            $line = @(Get-Content $s.FullName | Where-Object { $_ })[0]
+            $line | Should -Match '^@powershell\.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0\.\.\\scripts\\[^"]+\.ps1"'
+            $file = Join-Path $script:Scripts ($line -replace '^.*\\scripts\\([^"]+)".*$', '$1')
+            Test-Path -LiteralPath $file | Should -BeTrue
+            (Get-Help $file).Synopsis | Should -Not -BeNullOrEmpty
+        }
+    }
+    It 'settings.json: thresholds are numbers; every expected entry has a match and a what' {
+        $s = Get-RbHealthSettings
+        foreach ($n in 'eventDays', 'signatureMaxAgeDays', 'quickScanMaxAgeDays', 'updateMaxAgeDays', 'failedSignInsWarn', 'appCrashesWarn', 'stabilityMin', 'tailscaleKeyWarnDays') {
+            [int]$s.$n | Should -BeGreaterThan 0
+        }
+        foreach ($list in 'administrators', 'enabledUsers', 'listeners', 'startup', 'tasks', 'services') {
+            @($s.$list).Count | Should -BeGreaterThan 0
+            foreach ($e in $s.$list) {
+                $e.match | Should -Not -BeNullOrEmpty
+                $e.what | Should -Not -BeNullOrEmpty
+            }
+        }
+    }
+    It 'settings.json: no expected list accepts everything' {
+        $s = Get-RbHealthSettings
+        foreach ($list in 'administrators', 'enabledUsers', 'listeners', 'startup', 'tasks', 'services') {
+            foreach ($e in $s.$list) { 'anything at all' -like $e.match | Should -BeFalse }
+        }
+    }
+}
+
 Describe 'Step scripts' {
     BeforeDiscovery {
         # The step names Invoke-Rebuild.ps1 accepts, minus 'All'.

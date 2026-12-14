@@ -316,4 +316,64 @@ function Invoke-RbWslRoot {
     return (Invoke-RbNative -FilePath 'wsl.exe' -Arguments @('-d', $RbDistro, '-u', 'root', '--exec', 'bash', '-c', $cmd))
 }
 
+# --- Health checks (scripts/health/) ---------------------------------------------------------
+
+$script:RbFailedCount = 0
+
+function Write-RbCheck {
+    <#
+        One health-check line: [ok] when $Ok, otherwise [failed] (or the -Else state, such as
+        warn). $Text says what healthy looks like; -Now adds the current value to a line that
+        is not ok. [failed] lines are counted for Get-RbFailedCount.
+    #>
+    [CmdletBinding()]
+    param([bool]$Ok, [string]$Text, [string]$Else = 'failed', [string]$Now)
+    if ($Ok) { Write-RbItem 'ok' $Text; return }
+    if ($Else -eq 'failed') { $script:RbFailedCount++ }
+    if ($Now) { $Text = "$Text (now: $Now)" }
+    Write-RbItem $Else $Text
+}
+
+function Get-RbFailedCount {
+    <# How many [failed] lines Write-RbCheck has written since the module was imported. #>
+    [CmdletBinding()]
+    param()
+    return $script:RbFailedCount
+}
+
+function Get-RbUnexpected {
+    <#
+        The found items that match none of the expected entries, sorted. Each expected entry
+        has a 'match' wildcard pattern (-like, any case), as in config/health/settings.json.
+    #>
+    [CmdletBinding()]
+    param([string[]]$Found, [object[]]$Expected)
+    $patterns = @($Expected | ForEach-Object { [string]$_.match })
+    $extra = foreach ($f in @($Found)) {
+        if (-not $f) { continue }
+        $hit = $false
+        foreach ($p in $patterns) { if ($f -like $p) { $hit = $true; break } }
+        if (-not $hit) { $f }
+    }
+    return , @($extra | Sort-Object -Unique)
+}
+
+function Get-RbEvents {
+    <# Events matching a Get-WinEvent filter; an empty list when there are none. #>
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][hashtable]$Filter)
+    try { return , @(Get-WinEvent -FilterHashtable $Filter -ErrorAction Stop) }
+    catch {
+        if ($_.FullyQualifiedErrorId -like 'NoMatchingEventsFound*') { return , @() }
+        throw
+    }
+}
+
+function Get-RbHealthSettings {
+    <# config/health/settings.json: thresholds and expected lists for the health checks. #>
+    [CmdletBinding()]
+    param()
+    return (ConvertFrom-Json -InputObject ([System.IO.File]::ReadAllText((Get-RbConfigPath 'health\settings.json'))))
+}
+
 Export-ModuleMember -Function *-Rb* -Variable RbDistro, RbLinuxUser, RbTailnet

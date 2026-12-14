@@ -1,2 +1,4 @@
 # Shell scripts run inside Ubuntu: always LF.
 *.sh text eol=lf
+# Command shims in bin/ run in cmd.exe: always CRLF.
+*.cmd text eol=crlf

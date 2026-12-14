@@ -7,6 +7,7 @@ Rules for Claude Code working in this repo are in `CLAUDE.md`.
 ## Start here
 
 - **Do something on the laptop** (re-harden, add an app or SSH key, update, change a setting): find its runbook in [`docs/runbooks/README.md`](docs/runbooks/README.md). Every change goes through a runbook (decision 0011).
+- **Check the laptop** (healthy, secure, reachable, up to date): `pc-health`, from any folder ([`docs/runbooks/health.md`](docs/runbooks/health.md)).
 - **Build a new or wiped laptop** (migration): [`docs/runbooks/new-machine.md`](docs/runbooks/new-machine.md).
 - **Where the current install stands:** [`docs/runbooks/install-log-2026-12.md`](docs/runbooks/install-log-2026-12.md).
 
@@ -14,11 +15,12 @@ Rules for Claude Code working in this repo are in `CLAUDE.md`.
 
 | Folder | Holds |
 | --- | --- |
-| `docs/specs/` | Specs: rebuild module, desktop module, dev environment, hardening, backup and restore |
+| `docs/specs/` | Specs: rebuild module, desktop module, dev environment, hardening, health checks, backup and restore |
 | `docs/decisions/` | One short record per decision: what was chosen, why, date |
 | `docs/runbooks/` | Index and change process (`README.md`), new machine (clean install and migration), one runbook per component, the log of the first install |
-| `config/` | Answer file, app lists, desktop and hardening settings, WSL settings, SSH configs and allowed public keys |
-| `scripts/` | `Invoke-Rebuild.ps1` runs one step (checks by default, `-Apply` to change, `-Step All` checks everything); each step is a documented script in `scripts/steps/`; shared helpers in `scripts/modules/` |
+| `config/` | Answer file, app lists, desktop and hardening settings, health-check thresholds and expected lists, WSL settings, SSH configs and allowed public keys |
+| `scripts/` | `Invoke-Rebuild.ps1` runs one step (checks by default, `-Apply` to change, `-Step All` checks everything); each step is a documented script in `scripts/steps/`; read-only health checks in `scripts/health/`; shared helpers in `scripts/modules/` |
+| `bin/` | The `pc-*` health commands, on the user Path (`pc-health` runs them all; `docs/runbooks/health.md`) |
 | `tests/` | Pester tests, run by GitHub Actions on PowerShell 7 and Windows PowerShell 5.1 |
 
 ## Rules

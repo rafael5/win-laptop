@@ -1,0 +1,61 @@
+{
+  "eventDays": 7,
+  "signatureMaxAgeDays": 2,
+  "quickScanMaxAgeDays": 8,
+  "updateMaxAgeDays": 35,
+  "failedSignInsWarn": 10,
+  "appCrashesWarn": 5,
+  "stabilityMin": 5,
+  "tailscaleKeyWarnDays": 30,
+
+  "administrators": [
+    { "match": "Administrator", "what": "Built-in account, disabled" },
+    { "match": "rafael", "what": "The one user" }
+  ],
+  "enabledUsers": [
+    { "match": "rafael", "what": "The one user" }
+  ],
+  "listeners": [
+    { "match": "22 sshd", "what": "Windows OpenSSH server; firewall: tailnet only (ssh.md)" },
+    { "match": "21118 RustDesk", "what": "RustDesk direct IP access; firewall: tailnet only (remote-access.md)" },
+    { "match": "* tailscaled", "what": "Tailscale, on its own addresses; ports change" },
+    { "match": "135 svchost", "what": "Windows RPC endpoint mapper; blocked by the firewall on Public networks" },
+    { "match": "139 System", "what": "NetBIOS session service; file sharing server is disabled (HRD-N02)" },
+    { "match": "5040 svchost", "what": "Windows Connected Devices Platform" },
+    { "match": "[4-6][0-9][0-9][0-9][0-9] svchost", "what": "Windows RPC dynamic ports (event log, Task Scheduler)" },
+    { "match": "[4-6][0-9][0-9][0-9][0-9] lsass", "what": "Windows RPC dynamic port" },
+    { "match": "[4-6][0-9][0-9][0-9][0-9] wininit", "what": "Windows RPC dynamic port" },
+    { "match": "[4-6][0-9][0-9][0-9][0-9] services", "what": "Windows RPC dynamic port" }
+  ],
+  "startup": [
+    { "match": "Run: SecurityHealth", "what": "Windows Security tray icon" },
+    { "match": "Run: WavesSvc", "what": "Dell audio (Waves MaxxAudio)" },
+    { "match": "Run: RtkAudUService", "what": "Realtek audio" },
+    { "match": "Run: OneDrive", "what": "Windows default; OneDrive can't sync (hardening)" },
+    { "match": "Startup: RustDesk Tray.lnk", "what": "RustDesk tray icon" },
+    { "match": "Startup: Tailscale.lnk", "what": "Tailscale tray icon" }
+  ],
+  "tasks": [
+    { "match": "\\Start Ubuntu", "what": "Keeps Ubuntu running from sign-in (step Wsl)" },
+    { "match": "\\CreateExplorerShellUnelevatedTask", "what": "Windows Explorer" },
+    { "match": "\\OneDrive *", "what": "OneDrive's own tasks" },
+    { "match": "\\SoftLanding\\*", "what": "Windows tips and suggestions" }
+  ],
+  "services": [
+    { "match": "Tailscale", "what": "Tailscale" },
+    { "match": "RustDesk", "what": "RustDesk" },
+    { "match": "WSLService", "what": "WSL" },
+    { "match": "CoworkVMServiceStore", "what": "Claude desktop app" },
+    { "match": "DellClientManagementService", "what": "Dell Command | Update" },
+    { "match": "DellTechHub", "what": "Dell" },
+    { "match": "IntelGraphicsSoftwareService", "what": "Intel graphics" },
+    { "match": "TbtP2pShortcutService", "what": "Thunderbolt" },
+    { "match": "edgeupdate", "what": "Microsoft Edge updates" },
+    { "match": "edgeupdatem", "what": "Microsoft Edge updates" },
+    { "match": "MicrosoftEdgeElevationService", "what": "Microsoft Edge" },
+    { "match": "WinDefend", "what": "Defender antivirus" },
+    { "match": "WdNisSvc", "what": "Defender network inspection" },
+    { "match": "MDCoreSvc", "what": "Defender core service" },
+    { "match": "Sense", "what": "Defender Advanced Threat Protection (part of Windows; idle)" }
+  ]
+}
