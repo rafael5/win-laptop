@@ -149,3 +149,8 @@ wsl -d Ubuntu-24.04 -- ssh -T git@github.com        # Hi rafael5! You've success
 3. On minty the bare name `dell-win11` resolved to the laptop's home Wi-Fi address, which the firewall drops, so ssh hung; the Tailscale name works.
 4. Ubuntu's sshd answers only while Ubuntu runs: the task `Start Ubuntu` (`wsl-vista.md`).
 5. Outgoing keys: key comments were misleading (an email address, GitHub's example address); fingerprints told which machine each key belonged to. Commands sent into `wsl.exe` from Git Bash need `MSYS_NO_PATHCONV=1` (it rewrites `/home/...` paths), and quoting is safest with the script on standard input.
+
+## Lessons (2026-12-15)
+
+1. Tried PowerShell 7 as the SSH shell: `DefaultShell` set by hand to the Store package's `C:\Users\rafael\AppData\Local\Microsoft\WindowsApps\pwsh.exe`. sshd then refused every login ("User rafael not allowed because shell ... does not exist", shown on minty as `Permission denied (publickey)`); only a session opened before the change still worked, and the value was set back to Windows PowerShell 5.1 from it. The stored value had stray single quotes, so a clean value was not tried; most likely sshd can't see the Store app's execution alias, which is not a real file. PowerShell 7.7 ships only as MSIX and zip (no `.msi`), so there is no Program Files install to point at. For PowerShell 7 over SSH, run `pwsh` in the session, or from minty `ssh -t dell-win11 pwsh -NoLogo`.
+2. Before changing anything that sshd reads, keep an SSH session open and test from a second one: a broken change refuses new logins only.
