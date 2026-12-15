@@ -89,7 +89,8 @@ foreach ($g in @($lines | Group-Object | Sort-Object Name)) { Write-RbItem 'info
 
 # --- Failed sign-ins --------------------------------------------------------------------------
 $max = [int]$cfg.failedSignInsWarn
-$ssh = @(Get-RbEvents @{ LogName = 'OpenSSH/Operational'; StartTime = $since } | Where-Object { $_.Message -match 'Failed|Invalid user' })
+$sshAll = Get-RbEvents @{ LogName = 'OpenSSH/Operational'; StartTime = $since }
+$ssh = @($sshAll | Where-Object { $_.Message -match 'Failed|Invalid user' })
 Write-RbCheck ($ssh.Count -le $max) "Failed SSH sign-ins in $days days: $($ssh.Count) (warns above $max)" -Else 'warn'
 if ($admin) {
     $win = Get-RbEvents @{ LogName = 'Security'; Id = 4625; StartTime = $since }

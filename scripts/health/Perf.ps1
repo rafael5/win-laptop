@@ -75,7 +75,7 @@ finally { Remove-Item -LiteralPath $report -Force -ErrorAction SilentlyContinue 
 
 # --- Last start-up (Diagnostics-Performance event 100; only administrators can read that log) --
 if (Test-RbAdmin) {
-    $boot = @(Get-RbEvents @{ LogName = 'Microsoft-Windows-Diagnostics-Performance/Operational'; Id = 100 })
+    $boot = Get-RbEvents @{ LogName = 'Microsoft-Windows-Diagnostics-Performance/Operational'; Id = 100 }
     if ($boot.Count) {
         $ms = (([xml]$boot[0].ToXml()).Event.EventData.Data | Where-Object { $_.Name -eq 'BootTime' }).'#text'
         $sec = [int]([double]$ms / 1000)

@@ -60,8 +60,8 @@ $svcNames = @($svc | ForEach-Object { [string]$_.Properties[[int]($_.Id -in @(70
 Write-RbCheck ($svc.Count -eq 0) "No service failures in $days days" -Else 'warn' -Now ($svcNames -join ', ')
 
 # Program crashes (1000) and hangs (1002) from the Application log.
-$app = @(Get-RbEvents @{ LogName = 'Application'; Id = 1000, 1002; Level = 2; StartTime = $since } |
-        Where-Object { $_.ProviderName -in @('Application Error', 'Application Hang') })
+$appAll = Get-RbEvents @{ LogName = 'Application'; Id = 1000, 1002; Level = 2; StartTime = $since }
+$app = @($appAll | Where-Object { $_.ProviderName -in @('Application Error', 'Application Hang') })
 $appNames = @($app | ForEach-Object { [string]$_.Properties[0].Value } | Group-Object | Sort-Object Count -Descending | Select-Object -First 5 | ForEach-Object { "$($_.Name) ($($_.Count))" })
 $appText = "Program crashes and hangs in $days days: $($app.Count) (warns above $($cfg.appCrashesWarn))"
 if ($app.Count) { $appText += ": $($appNames -join ', ')" }

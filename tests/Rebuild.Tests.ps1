@@ -134,6 +134,12 @@ Describe 'Health checks' {
         $withApply = @(Get-ChildItem (Join-Path (Join-Path $script:Scripts 'health') '*.ps1') | Where-Object { (Get-Command $_.FullName).Parameters.ContainsKey('Apply') } | ForEach-Object { $_.BaseName } | Sort-Object)
         $withApply -join ',' | Should -Be 'Clean,Update'
     }
+    It 'no health script wraps or pipes a list-returning helper directly (the list would arrive as one item)' {
+        $bad = @(Get-ChildItem (Join-Path (Join-Path $script:Scripts 'health') '*.ps1') |
+                Select-String -Pattern '@\(\s*Get-Rb(Events|OldFiles|Unexpected)\b', '^[^#]*\bGet-Rb(Events|OldFiles|Unexpected)\b[^|#]*\|' |
+                ForEach-Object { "$($_.Filename):$($_.LineNumber)" })
+        $bad -join ', ' | Should -BeNullOrEmpty
+    }
     It 'every command in bin/ runs a script that exists and has a synopsis' {
         $shims = @(Get-ChildItem (Join-Path $script:Root 'bin') -Filter 'pc-*.cmd')
         $shims.Count | Should -BeGreaterThan 0
