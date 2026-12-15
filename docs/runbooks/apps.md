@@ -9,7 +9,7 @@ The apps on the laptop, and the bundled Store apps taken off it. Rebuild step **
 | Needs | the repo cloned (`new-machine.md`, section 4) |
 | Spec | rebuild module spec |
 
-Installs Windows Terminal, PowerShell 7, Claude Code, Git, GitHub CLI, VS Code, WSL, Tailscale, RustDesk, 7-Zip, Proton Pass, Dell Command | Update, StartAllBack and XMeters, and removes the bundled extras for all users and from the Windows image. RustDesk isn't in winget: the step installs the latest `.msi` from its GitHub releases.
+Installs Windows Terminal, PowerShell 7, Claude Code, Git, GitHub CLI, VS Code, WSL, Tailscale, RustDesk, 7-Zip, Proton Pass, Dell Command | Update, StartAllBack, XMeters and Yazi, and removes the bundled extras for all users and from the Windows image. RustDesk isn't in winget: the step installs the latest `.msi` from its GitHub releases.
 
 ## Run
 
@@ -24,6 +24,7 @@ The check lists Ubuntu as `[other]`: `wsl-vista.md` installs it.
 ## By hand, once
 
 - **GitHub CLI:** `gh auth login` (lets Claude Code read CI results and pull requests).
+- **PowerShell profile:** in PowerShell 7, `New-Item -ItemType Directory -Force (Split-Path $PROFILE); Copy-Item config\powershell\profile.ps1 $PROFILE`. It adds `y`, which opens Yazi and leaves the shell in the folder it was in on quit. Windows PowerShell 5.1 is left without it: its execution policy blocks profiles.
 - Sign-ins for Tailscale, RustDesk, StartAllBack and VS Code belong to their runbooks (`remote-access.md`, `desktop.md`, `wsl-vista.md`).
 
 ## Change it

@@ -88,5 +88,11 @@
     "source": "winget",
     "id": "Microsoft.WindowsTerminal",
     "purpose": "the shell for managing the laptop"
+  },
+  {
+    "name": "Yazi",
+    "source": "winget",
+    "id": "sxyazi.yazi",
+    "purpose": "terminal file manager; the y function in config/powershell/profile.ps1 opens it"
   }
 ]
