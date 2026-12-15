@@ -10,3 +10,73 @@ function y {
     }
     Remove-Item -Path $tmp
 }
+
+# zoxide: "z <part of folder name>" jumps to a folder you use often, "zi" picks from a list
+if (Get-Command zoxide -ErrorAction SilentlyContinue) {
+    Invoke-Expression (& { (zoxide init powershell | Out-String) })
+}
+
+# fzf: Ctrl+T inserts a file picked by fuzzy search, Ctrl+R searches command history
+if (Get-Module -ListAvailable PSFzf) {
+    Import-Module PSFzf
+    Set-PsFzfOption -PSReadlineChordProvider 'Ctrl+t' -PSReadlineChordReverseHistory 'Ctrl+r'
+}
+
+# --- x commands: one guessable prefix for every command-line tool ---------------
+# To add a tool, add one line to this table. It then works as "x <name>" and
+# "x<name>", and shows up in Tab completion and in the picker ("x" + Enter).
+$global:XCommands = [ordered]@{
+    top   = @{ Run = 'btop';      About = 'Processes and workload: CPU, memory, disk, network' }
+    info  = @{ Run = 'fastfetch'; About = 'System summary: hardware, Windows version, uptime' }
+    disk  = @{ Run = 'dust';      About = 'What is using disk space in this folder' }
+    files = @{ Run = 'y';         About = 'File browser (yazi)' }
+    edit  = @{ Run = 'micro';     About = 'Text editor (micro)' }
+    find  = @{ Run = 'fd';        About = 'Find files by name' }
+    grep  = @{ Run = 'rg';        About = 'Search inside files' }
+    view  = @{ Run = 'bat';       About = 'View a file with syntax highlighting' }
+    go    = @{ Run = 'z';         About = 'Jump to a folder you use often (zoxide)' }
+    pick  = @{ Run = 'fzf';       About = 'Fuzzy-pick from a list piped in' }
+    json  = @{ Run = 'jq';        About = 'Query and format JSON' }
+}
+
+function x {
+    param($_Command)
+    if (-not $_Command) {
+        $lines = foreach ($k in $global:XCommands.Keys) { '{0,-6} {1}' -f $k, $global:XCommands[$k].About }
+        if (Get-Command fzf -ErrorAction SilentlyContinue) {
+            $choice = $lines | fzf --height=40% --reverse --prompt='x > '
+            if ($choice) { x (($choice -split ' ')[0]) }
+        } else {
+            $lines
+        }
+        return
+    }
+    $entry = $global:XCommands[[string]$_Command]
+    if (-not $entry) {
+        Write-Host "x: no command named '$_Command'. Available:" -ForegroundColor Yellow
+        foreach ($k in $global:XCommands.Keys) { '  {0,-6} {1}' -f $k, $global:XCommands[$k].About }
+        return
+    }
+    if ($MyInvocation.ExpectingInput) { $input | & $entry.Run @args } else { & $entry.Run @args }
+}
+
+# The joined forms: xtop, xdisk, xgrep, ...
+foreach ($k in $global:XCommands.Keys) {
+    $body = 'if ($MyInvocation.ExpectingInput) { $input | x {0} @args } else { x {0} @args }'.Replace('{0}', $k)
+    Set-Item -Path "function:global:x$k" -Value ([scriptblock]::Create($body))
+}
+
+# "x" + Space + Tab lists only these commands, each with its description
+Register-ArgumentCompleter -CommandName x -ParameterName _Command -ScriptBlock {
+    param($commandName, $parameterName, $wordToComplete)
+    foreach ($k in $global:XCommands.Keys) {
+        if ($k -like "$wordToComplete*") {
+            [System.Management.Automation.CompletionResult]::new($k, $k, 'ParameterValue', $global:XCommands[$k].About)
+        }
+    }
+}
+
+# Tab shows every match as a menu (arrow keys to move) instead of cycling one at a time
+if (Get-Module PSReadLine) {
+    Set-PSReadLineKeyHandler -Key Tab -Function MenuComplete
+}

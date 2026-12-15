@@ -6,6 +6,18 @@
     "purpose": "archives"
   },
   {
+    "name": "bat",
+    "source": "winget",
+    "id": "sharkdp.bat",
+    "purpose": "shows a file with syntax highlighting (xview)"
+  },
+  {
+    "name": "btop",
+    "source": "winget",
+    "id": "aristocratos.btop4win",
+    "purpose": "processes and workload in the terminal: CPU, memory, disk, network (xtop)"
+  },
+  {
     "name": "Claude Code",
     "source": "winget",
     "id": "Anthropic.ClaudeCode",
@@ -16,6 +28,30 @@
     "source": "winget",
     "id": "Dell.CommandUpdate",
     "purpose": "BIOS, firmware and driver updates"
+  },
+  {
+    "name": "dust",
+    "source": "winget",
+    "id": "bootandy.dust",
+    "purpose": "what is using disk space in a folder (xdisk)"
+  },
+  {
+    "name": "fastfetch",
+    "source": "winget",
+    "id": "Fastfetch-cli.Fastfetch",
+    "purpose": "system summary in the terminal (xinfo)"
+  },
+  {
+    "name": "fd",
+    "source": "winget",
+    "id": "sharkdp.fd",
+    "purpose": "finds files by name (xfind); Yazi searches with it"
+  },
+  {
+    "name": "fzf",
+    "source": "winget",
+    "id": "junegunn.fzf",
+    "purpose": "fuzzy picker (xpick, the x menu, Ctrl+T and Ctrl+R through the PSFzf module); Yazi uses it"
   },
   {
     "name": "Git",
@@ -30,6 +66,24 @@
     "purpose": "GitHub from the terminal: sign-in for git push, releases, pull requests"
   },
   {
+    "name": "JetBrainsMono Nerd Font",
+    "source": "winget",
+    "id": "DEVCOM.JetBrainsMonoNerdFont",
+    "purpose": "Windows Terminal font with the icons Yazi and btop draw"
+  },
+  {
+    "name": "jq",
+    "source": "winget",
+    "id": "jqlang.jq",
+    "purpose": "queries and formats JSON (xjson)"
+  },
+  {
+    "name": "micro",
+    "source": "winget",
+    "id": "zyedidia.micro",
+    "purpose": "terminal text editor (xedit)"
+  },
+  {
     "name": "PowerShell 7",
     "source": "winget",
     "id": "Microsoft.PowerShell",
@@ -40,6 +94,12 @@
     "source": "winget",
     "id": "Proton.ProtonPass",
     "purpose": "password manager; holds licence keys and secrets kept out of the repo"
+  },
+  {
+    "name": "ripgrep",
+    "source": "winget",
+    "id": "BurntSushi.ripgrep.MSVC",
+    "purpose": "searches inside files (xgrep); Yazi searches with it"
   },
   {
     "name": "XMeters",
@@ -94,5 +154,11 @@
     "source": "winget",
     "id": "sxyazi.yazi",
     "purpose": "terminal file manager; the y function in config/powershell/profile.ps1 opens it"
+  },
+  {
+    "name": "zoxide",
+    "source": "winget",
+    "id": "ajeetdsouza.zoxide",
+    "purpose": "jumps to a folder used often (z, xgo); Yazi uses it"
   }
 ]

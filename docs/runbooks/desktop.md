@@ -32,7 +32,7 @@ Sign out and back in afterwards to see every change.
    C:\Users\rafael\Desktop
    \\wsl.localhost\Ubuntu-24.04\home\rafael
    ```
-5. **Windows Terminal:** Settings > Startup > Default profile > **PowerShell** (PowerShell 7, not "Windows PowerShell") > Save. The rebuild steps still run in Windows PowerShell 5.1 (the runner sees to it).
+5. **Windows Terminal:** Settings > Startup > Default profile > **PowerShell** (PowerShell 7, not "Windows PowerShell") > Save. Then Settings > Defaults > Appearance > Font face > **JetBrainsMono NF** > Save (the Nerd Font from `apps.md`; Yazi and btop draw their icons with it). The rebuild steps still run in Windows PowerShell 5.1 (the runner sees to it).
 
 ## Change it
 
