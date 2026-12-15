@@ -11,6 +11,17 @@ function y {
     Remove-Item -Path $tmp
 }
 
+# Oh My Posh: the prompt shows the folder, git branch and status, and how long the last
+# command took (decision 0017). Before zoxide, which must hook the prompt last.
+if (Get-Command oh-my-posh -ErrorAction SilentlyContinue) {
+    oh-my-posh init pwsh | Invoke-Expression
+}
+
+# Terminal-Icons: icons and colours by file type in ls (Get-ChildItem)
+if (Get-Module -ListAvailable Terminal-Icons) {
+    Import-Module Terminal-Icons
+}
+
 # zoxide: "z <part of folder name>" jumps to a folder you use often, "zi" picks from a list
 if (Get-Command zoxide -ErrorAction SilentlyContinue) {
     Invoke-Expression (& { (zoxide init powershell | Out-String) })

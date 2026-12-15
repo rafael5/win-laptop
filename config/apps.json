@@ -84,6 +84,12 @@
     "purpose": "terminal text editor (xedit)"
   },
   {
+    "name": "Oh My Posh",
+    "source": "winget",
+    "id": "JanDeDobbeleer.OhMyPosh",
+    "purpose": "PowerShell 7 prompt: folder, git branch and status, time of the last command (decision 0017)"
+  },
+  {
     "name": "Poppler",
     "source": "winget",
     "id": "oschwartz10612.Poppler",
