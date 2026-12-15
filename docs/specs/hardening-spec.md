@@ -123,7 +123,7 @@ Everything that defines or manages the laptop lives in one private GitHub repo, 
 - Branch protection on `main`; signed commits.
 - Every Apply run records the commit hash it applied, so the laptop's state always traces to a commit.
 - Config releases are tagged (for example `2026.12.1`), so you can roll back to a known state.
-- A GitHub Actions check lints the scripts and runs the tests on each push.
+- The lint and tests are run by hand when wanted; there is no CI (decision 0014).
 - Tailscale access rules and RustDesk settings live outside the laptop, but a copy of each is kept here so the repo describes the whole setup.
 
 **Bootstrap on a clean install:** install Git with winget, clone the repo, run Audit, then Apply. App control and firewall rules for Git and GitHub are part of the first Apply, so the laptop can always pull its own config.

@@ -27,7 +27,7 @@
     "name": "GitHub CLI",
     "source": "winget",
     "id": "GitHub.cli",
-    "purpose": "GitHub from the terminal: CI results, releases, pull requests"
+    "purpose": "GitHub from the terminal: sign-in for git push, releases, pull requests"
   },
   {
     "name": "PowerShell 7",

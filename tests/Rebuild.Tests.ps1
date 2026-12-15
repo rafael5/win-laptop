@@ -2,7 +2,7 @@
 <#
     Tests for the rebuild scripts. They touch nothing on the machine: they test the module's
     pure functions, the shape of the config files, and that every step has a documented script.
-    CI runs them on PowerShell 7 and Windows PowerShell 5.1 (.github/workflows/ci.yml).
+    Run by hand when wanted (decision 0014): Invoke-Pester tests, on PowerShell 7 and 5.1.
 #>
 
 BeforeAll {

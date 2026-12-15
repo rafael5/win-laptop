@@ -12,7 +12,7 @@ This repo is the single source of truth for Rafael's Windows laptop: specs, deci
 | `config/` | Answer file, app lists, desktop and hardening settings, health-check thresholds and expected lists, WSL settings, SSH configs and allowed public keys |
 | `scripts/` | `Invoke-Rebuild.ps1` (runner: checks by default, `-Apply` to change, `-Step All` checks everything), `steps/` (one documented script per step, plus `ssh-ubuntu.sh`), `health/` (read-only health checks, and the two maintenance commands `Update.ps1` and `Clean.ps1` that change the laptop with `-Apply`; decisions 0012, 0013), `modules/Rebuild.psm1` (shared helpers) |
 | `bin/` | The `pc-*` commands on the user Path: one-line `.cmd` files that run the scripts in `scripts/health/` (and `pc-drift`: the runner with `-Step All`) |
-| `tests/` | Pester 5 tests; run in GitHub Actions on PowerShell 7 and Windows PowerShell 5.1 |
+| `tests/` | Pester 5 tests; run by hand when wanted, no CI (decision 0014) |
 
 ## The machine
 
@@ -38,7 +38,7 @@ This repo is the single source of truth for Rafael's Windows laptop: specs, deci
 - Module functions return arrays with a leading comma (`return , $list`); assign results to a variable before counting or piping.
 - Native commands: set `$ErrorActionPreference = 'Continue'` locally around them (5.1 turns redirected stderr into errors under Stop). Don't pass arguments containing double quotes to native commands; base64-encode scripts sent to `wsl.exe`.
 - Files are ASCII; outputs are UTF-8 without BOM, sorted for stable diffs.
-- Lint with `PSScriptAnalyzerSettings.psd1`; add Pester tests in `tests/` for new pure logic. The laptop has only Windows' Pester 3.4 and no PSScriptAnalyzer: the full tests and lint run in GitHub Actions (`gh run list`, once `gh auth login` is done).
+- Lint with `PSScriptAnalyzerSettings.psd1`; add Pester tests in `tests/` for new pure logic. There is no CI (decision 0014). The laptop has only Windows' Pester 3.4 and no PSScriptAnalyzer; to run the tests and lint, ask Rafael before installing them: `Install-Module Pester -MinimumVersion 5.5.0 -Scope CurrentUser -Force -SkipPublisherCheck; Install-Module PSScriptAnalyzer -Scope CurrentUser`, then `Invoke-Pester tests` and `Invoke-ScriptAnalyzer -Path scripts -Recurse -Settings .\PSScriptAnalyzerSettings.psd1`.
 - A new rebuild step is a new `scripts/steps/<Name>.ps1` with the same header as the others (what it checks and changes, config, admin, lessons), added to the runner's list, the rebuild module spec, a component runbook, the runbooks README and `new-machine.md`.
 - A new health check is a new `scripts/health/<Name>.ps1` (checks only, never `-Apply`: a test allows it for `Update` and `Clean` alone) with the same header as the others, a `bin/pc-<name>.cmd`, a line in `Health.ps1`, the health checks spec and `health.md`.
 - Run steps through `.\scripts\Invoke-Rebuild.ps1`; it runs them in Windows PowerShell 5.1 even from PowerShell 7. Bash for Ubuntu goes in `scripts/steps/*.sh` (LF, via `.gitattributes`) and is run with `Invoke-RbWslRoot`.

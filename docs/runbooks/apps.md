@@ -23,7 +23,7 @@ The check lists Ubuntu as `[other]`: `wsl-vista.md` installs it.
 
 ## By hand, once
 
-- **GitHub CLI:** `gh auth login` (lets Claude Code read CI results and pull requests).
+- **GitHub CLI:** `gh auth login`, then `gh auth setup-git` (lets git push to GitHub).
 - **PowerShell profile:** in PowerShell 7, `New-Item -ItemType Directory -Force (Split-Path $PROFILE); Copy-Item config\powershell\profile.ps1 $PROFILE`. It adds `y`, which opens Yazi and leaves the shell in the folder it was in on quit. Windows PowerShell 5.1 is left without it: its execution policy blocks profiles.
 - Sign-ins for Tailscale, RustDesk, StartAllBack and VS Code belong to their runbooks (`remote-access.md`, `desktop.md`, `wsl-vista.md`).
 
