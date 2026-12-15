@@ -64,8 +64,6 @@ Every terminal tool has a name that says what it does, behind one prefix (decisi
 - The step refuses to run in PowerShell 7 as administrator (the Store-app commands fail there with "Class not registered"); the runner uses 5.1 for you.
 - A RustDesk update may re-add its open firewall rule: run the Harden check afterwards (`hardening.md`).
 - A profile file in `Documents\WindowsPowerShell` makes every Windows PowerShell 5.1 window start with a "running scripts is disabled" error. One was found there on 2026-12-15 and deleted.
-- Left over from 2026-12-15 and doing nothing: a copy of PSFzf for Windows PowerShell 5.1 (`Documents\WindowsPowerShell\Modules\PSFzf`; 5.1 loads no profile, so nothing imports it) and the NuGet package provider that 5.1 needed to fetch it (`%LOCALAPPDATA%\PackageManagement\ProviderAssemblies\nuget`). A rebuild does not need either.
-
 ## Lessons
 
 - 2026-12-15: the terminal tools, the font, PSFzf, the profile and the Terminal font were first set up by hand from the home folder, outside the repo, and recorded here afterwards. The profile was also copied to Windows PowerShell 5.1 and reported as working there; it was not, because the test window had inherited an execution-policy bypass. Start from the repo, and test a profile in a window opened the normal way.
