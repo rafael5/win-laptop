@@ -52,3 +52,5 @@ The runbooks were split by component on 2026-12-13 (decision 0011); the table us
 **Tailscale access rules (2026-12-13).** Checked, no change: own devices (`autogroup:member`) reach every device on every port; users a machine is shared with (`autogroup:shared`, the Certo demo testers) reach only `tcp:8444`, and only minty is shared, so they cannot reach the laptop.
 
 **Defender (2026-12-13).** One ASR audit event since the morning (`svchost.exe` reading `lsass.exe` at boot, harmless); PUA protection found in audit mode. Real-time protection, Tamper Protection and all firewall profiles on; home Wi-Fi is a Public network.
+
+**PowerShell 7 blocked (2026-12-15).** From about 16:00 `pwsh` failed on the desktop with "Access is denied", so the Oh My Posh prompt never showed. An SSH session from minty with `pwsh` still running in it held the Store package's container; stopped with `sudo taskkill /F /T` on its shell, after which `pwsh` and the prompt worked (`ssh.md`, lessons of 2026-12-15).
