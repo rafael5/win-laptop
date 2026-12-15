@@ -59,7 +59,7 @@ Each entry in the settings file has an ID (`HRD-P` platform, `HRD-T` telemetry a
 
 | Module | Settings |
 | --- | --- |
-| 1 Platform | UAC asks for a password on the secure desktop; no Microsoft account sign-in; lock after 5 minutes; Remote Desktop and Remote Assistance off; memory integrity and LSA protection checked (already on); feature updates deferred 60 days; lid close on battery hibernates; on AC power, lid close does nothing and the laptop never sleeps (decision 0010: stays reachable); Defender blocks potentially unwanted apps |
+| 1 Platform | UAC asks for a password on the secure desktop; no Microsoft account sign-in; lock after 5 minutes; Remote Desktop and Remote Assistance off; memory integrity and LSA protection checked (already on); feature updates deferred 60 days; lid close on battery hibernates; on AC power, lid close does nothing and the laptop never sleeps (decision 0010: stays reachable); Defender blocks potentially unwanted apps; `sudo` on, inline (HRD-P15, decision 0016) |
 | 2 Telemetry and AI | Diagnostic data Required; DiagTrack and dmwappushservice disabled; no feedback prompts, tailored experiences, advertising ID, activity history, clipboard sync, inking and typing data, app launch tracking; Recall, Click to Do and Copilot off; no web or Bing results in search, no search highlights; location off; settings sync off; OneDrive can't sync; Edge: no background mode, startup boost, diagnostic data, ad personalization or sidebar; Error Reporting off; Defender never sends samples; MRT doesn't report; Delivery Optimization from Microsoft only |
 | 3 Network (learning phase) | LLMNR off; file sharing server and Remote Registry disabled; firewall logs dropped and allowed connections on private and public networks; RustDesk's inbound firewall rules allow only Tailscale addresses (decision 0010; its installer opens them to every address, and an update may again) |
 | 4 App control | The attack surface reduction rules below: the ransomware rule (HRD-A10) in audit mode until about 2026-12-20, the rest blocking (decision 0010); Defender blocks potentially unwanted apps (HRD-P14) |
@@ -136,6 +136,7 @@ Goal: the hardware and core OS protections are on before anything else.
 | --- | --- |
 | Accounts | Local accounts only, no Microsoft account sign-in. Daily work in a standard account; a separate admin account used only to install or change things. Built-in Administrator and Guest disabled. |
 | UAC | Always prompt for credentials (not just a yes/no click), including on the secure desktop |
+| sudo | Windows `sudo` on, inline mode: `sudo <command>` runs one command as administrator in the same window, after the UAC password prompt (decision 0016) |
 | Disk | BitLocker on the system drive with TPM plus a startup PIN; recovery key stored offline, not in a Microsoft account |
 | Boot | Secure Boot on; firmware (BIOS/UEFI) password set; boot from USB disabled in firmware |
 | Virtualization-based security | Memory integrity (HVCI) and LSA protection on. Credential Guard needs Enterprise or Education, so it is not available on Pro. Check WSL2 and VS Code still work after enabling. |

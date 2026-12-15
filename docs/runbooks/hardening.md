@@ -7,13 +7,13 @@ Security, privacy and power settings, kept to what is practical for an always-on
 | Config | `config/hardening/settings.json` (every setting, with an ID and a plain description) |
 | Admin | yes |
 | Needs | everything else set up and tested first: it changes UAC, locking and remote access |
-| Spec, decisions | hardening spec ("What -Step Harden sets now"); decisions 0007, 0009, 0010 |
+| Spec, decisions | hardening spec ("What -Step Harden sets now"); decisions 0007, 0009, 0010, 0016 |
 
 ## What it sets
 
 | IDs | Group | Settings |
 | --- | --- | --- |
-| HRD-P | Platform and power | UAC asks for a password; no Microsoft account sign-in; lock after 5 minutes; Remote Desktop and Remote Assistance off; feature updates deferred 60 days; lid on battery hibernates; **on AC power the lid does nothing and the laptop never sleeps** (stays reachable); **Defender blocks potentially unwanted apps** |
+| HRD-P | Platform and power | UAC asks for a password; no Microsoft account sign-in; lock after 5 minutes; Remote Desktop and Remote Assistance off; feature updates deferred 60 days; lid on battery hibernates; **on AC power the lid does nothing and the laptop never sleeps** (stays reachable); **Defender blocks potentially unwanted apps**; **`sudo` on, inline** (HRD-P15) |
 | HRD-T | Telemetry and AI | Diagnostic data required only; Recall, Copilot and Click to Do off; no ads, tips, web search results, activity history; OneDrive can't sync; Defender never sends samples |
 | HRD-N | Network | LLMNR off; file sharing server and Remote Registry off; firewall logs dropped and allowed connections |
 | HRD-A | Attack surface reduction (Defender) | 8 rules **block**: credential stealing from LSASS, vulnerable signed drivers, email attachments, unsigned programs from USB, WMI persistence, Office and Adobe child processes, script downloads. The ransomware rule (HRD-A10) **audits** until about 2026-12-20 |
@@ -64,6 +64,19 @@ Rule IDs are the GUIDs in the settings file. One 1121 event at boot is normal (s
 
 If Defender shows a "blocked" notification for something you need, find the rule in the log above and set that rule back to audit (`"2"`) the same way.
 
+## sudo (HRD-P15)
+
+In a normal (not admin) window, `sudo <command>` runs that one command as administrator in the same window, after the UAC password prompt (decision 0016):
+
+```powershell
+sudo .\scripts\Invoke-Rebuild.ps1 -Step Harden -Apply
+sudo pwsh          # a whole admin PowerShell 7 session in this window; exit to drop back
+```
+
+- Over SSH it isn't needed: an SSH session of `rafael` (an administrator) is already elevated.
+- Without sudo, `Start-Process pwsh -Verb RunAs` opens a new admin window.
+- Check the mode with `sudo config`: "Inline mode" is what HRD-P15 sets.
+
 ## Undo a setting
 
 1. Take its entry out of `config/hardening/settings.json` (or change its value).
@@ -89,3 +102,4 @@ If Defender shows a "blocked" notification for something you need, find the rule
 - After the Windows Update restart the same day, all checks were `[ok]` again and RustDesk and SSH from minty (both ports) worked; the `svchost.exe` event came back as a block (1121).
 - PUA protection was in audit mode by default and wasn't in the repo; HRD-P14 now blocks.
 - The lid on AC power defaulted to sleep, which would take the laptop off the tailnet; HRD-P12 and HRD-P13 fix it.
+- 2026-12-15: `sudo` was found already on in "Force New Window" mode (`Enabled` = 1), set outside the repo; HRD-P15 now records it, in inline mode (decision 0016).
