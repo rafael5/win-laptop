@@ -84,6 +84,12 @@
     "purpose": "terminal text editor (xedit)"
   },
   {
+    "name": "Poppler",
+    "source": "winget",
+    "id": "oschwartz10612.Poppler",
+    "purpose": "PDF command-line tools (pdftoppm, pdftotext) on the Path; Yazi previews PDFs with them"
+  },
+  {
     "name": "PowerShell 7",
     "source": "winget",
     "id": "Microsoft.PowerShell",
