@@ -42,3 +42,4 @@ Edit the value in `config/desktop/settings.json` (and the table in the desktop m
 
 - 2026-12-12: the widgets policy failed from the script and became the gpedit step above.
 - 2026-12-13: the repo asked for dark mode, but light was wanted; DSK-05a and DSK-05b now ask for light. A change made in Settings instead of the repo shows up as `[change]` at the next check: put it in the repo, or the step sets it back.
+- 2026-12-15: the Task View button was found back on the taskbar (DSK-06b `[change]`); it is kept, so DSK-06b now asks for it on.

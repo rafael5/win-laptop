@@ -27,7 +27,7 @@ Kept in `config/desktop/settings.json` (registry values, or SystemParametersInfo
 | DSK-03 | Hover delay | 200 ms |
 | DSK-04 | Classic (Windows 10) right-click menu in Explorer | On |
 | DSK-05 | Apps and system theme | Light |
-| DSK-06 | Task View button, Copilot button, search box on taskbar | Off |
+| DSK-06 | Taskbar: Task View button (06b); Copilot button, search box (06c, 06d) | Task View on; Copilot and search box off |
 | DSK-07 | Start recommendations, tips, suggested apps, lock-screen ads | Off |
 | DSK-08 | Show file extensions and hidden files in Explorer | On |
 | DSK-09 | Explorer opens to | This PC |
