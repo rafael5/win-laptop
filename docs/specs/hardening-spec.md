@@ -97,7 +97,7 @@ Each one a small change, approved on its own.
 | Ubuntu starts at boot, not at sign-in | The task would have to store the Windows password or use an S4U logon, in which WSL is unreliable. After an unattended restart, RustDesk (a service) and sshd on port 22 still answer; signing in once through RustDesk starts Ubuntu and port 2222. After a Windows Update restart Windows signs in again by itself and locks, so Ubuntu starts without that (`updates.md`) |
 | Telemetry scheduled tasks, NetBIOS, WPAD, per-app privacy permissions, PowerShell transcription | Little gain over what is set (DiagTrack is off); transcripts would also record secrets typed at the prompt |
 | IPsec and VPN services, Bluetooth, fingerprint reader, Connected Devices, whesvc | Kept by choice (decision 0009) |
-| Firefox policy file | Firefox isn't installed |
+| Firefox policy file | Firefox is installed (winget, decision 0020) and is the default browser, but runs with its own defaults; the policy file is not written yet |
 
 **Starting point.** Microsoft's Windows 11 security baseline (Security Compliance Toolkit) remains the reference to compare against quarterly.
 
