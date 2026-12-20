@@ -10,7 +10,7 @@
     Steps, in the order of docs/runbooks/new-machine.md; each has a component runbook in
     docs/runbooks/ (index: docs/runbooks/README.md) and can be re-run on its own at any time:
 
-      Apps        apps from config/apps.json; removes config/appx-remove.json      admin   apps.md
+      Apps        apps from config/apps.json; removes config/appx-remove.json      admin+you apps.md
       Firmware    Dell BIOS and driver updates (Dell Command | Update)             admin   updates.md
       Desktop     config/desktop/settings.json                                     you     desktop.md
       Wsl         .wslconfig, Ubuntu-24.04, /etc/wsl.conf, task Start Ubuntu, VistA admin   wsl-vista.md

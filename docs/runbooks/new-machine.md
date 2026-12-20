@@ -71,7 +71,7 @@ From here on, each part is its own runbook, run in this order (each needs the on
 
 | Order | Runbook | Notes for a new machine |
 | --- | --- | --- |
-| 1 | [`apps.md`](apps.md) | Everything else needs these apps |
+| 1 | [`apps.md`](apps.md) | Everything else needs these apps. `-Apply` twice: admin window, then a normal one |
 | 2 | [`remote-access.md`](remote-access.md) | Tailscale and RustDesk early, so remote help works for the rest |
 | 3 | [`updates.md`](updates.md) | Dell BIOS and drivers; restart |
 | 4 | [`desktop.md`](desktop.md) | Script, then the by-hand desktop parts |

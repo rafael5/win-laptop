@@ -5,11 +5,11 @@ The apps on the laptop, and the bundled Store apps taken off it. Rebuild step **
 | | |
 | --- | --- |
 | Config | `config/apps.json` (to install), `config/appx-remove.json` (to remove) |
-| Admin | yes |
+| Admin | yes, then once more in a normal window for the per-user terminal tools (decision 0020) |
 | Needs | the repo cloned (`new-machine.md`, section 4) |
 | Spec | rebuild module spec |
 
-Installs Windows Terminal, PowerShell 7, Claude Code, Git, GitHub CLI, VS Code, WSL, Tailscale, RustDesk, 7-Zip, Proton Pass, Dell Command | Update, StartAllBack, XMeters and Yazi, the terminal tools (bat, btop, dust, eza, fastfetch, fd, fzf, jq, micro, Oh My Posh, Poppler, ripgrep, zoxide) and the JetBrainsMono Nerd Font, and removes the bundled extras for all users and from the Windows image. RustDesk isn't in winget: the step installs the latest `.msi` from its GitHub releases.
+Installs Windows Terminal, PowerShell 7, Claude Code, Firefox, Git, GitHub CLI, VS Code, WSL, Tailscale, RustDesk, 7-Zip, Proton Pass, Dell Command | Update, StartAllBack, XMeters and Yazi, the terminal tools (bat, btop, dust, eza, fastfetch, fd, fzf, jq, micro, Oh My Posh, Poppler, ripgrep, zoxide) and the JetBrainsMono Nerd Font, and removes the bundled extras for all users and from the Windows image. RustDesk isn't in winget: the step installs the latest `.msi` from its GitHub releases.
 
 ## Run
 
@@ -19,11 +19,14 @@ Installs Windows Terminal, PowerShell 7, Claude Code, Git, GitHub CLI, VS Code, 
 .\scripts\Invoke-Rebuild.ps1 -Step Apps
 ```
 
+`-Apply` in an admin window installs everything except the portable, per-user tools, and names them in a warning. Run `-Apply` once more in a normal (not admin) window for those; it leaves RustDesk and the Store-app removals alone. From a normal window, `sudo powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Invoke-Rebuild.ps1 -Step Apps -Apply` does the admin run without opening a second window (`hardening.md`, sudo).
+
 The check lists Ubuntu as `[other]`: `wsl-vista.md` installs it.
 
 ## By hand, once
 
 - **GitHub CLI:** `gh auth login`, then `gh auth setup-git` (lets git push to GitHub).
+- **Firefox as the default browser:** Settings, Apps, Default apps, Firefox, **Set default** (or `start ms-settings:defaultapps`). Windows protects this choice from scripts, so it stays a by-hand step; do it again in each account. Edge stays installed but is never the default (hardening spec).
 - **PSFzf and Terminal-Icons modules** (fzf's keys in PowerShell; icons in `ls`; not winget packages): in PowerShell 7, `Install-Module PSFzf, Terminal-Icons -Scope CurrentUser`.
 - **PowerShell profile:** in PowerShell 7, `New-Item -ItemType Directory -Force (Split-Path $PROFILE); Copy-Item config\powershell\profile.ps1 $PROFILE`, then open a new window. It adds the Oh My Posh prompt (folder, git branch and status, time of the last command), icons in `ls` (Terminal-Icons), `ll`, `la` and `l` (Linux-style file lists through eza; `ls` itself is unchanged, decision 0018), `y` (opens Yazi and leaves the shell in the folder it was in on quit), `z` and `zi` (zoxide), Ctrl+T and Ctrl+R (fzf), Tab as a menu, and the `x` commands below. Windows PowerShell 5.1 is left without it: its execution policy (Restricted) blocks profiles.
 - **Terminal font:** `desktop.md`, step 5.
@@ -65,7 +68,8 @@ Every terminal tool has a name that says what it does, behind one prefix (decisi
 - Claude Code and VS Code install per user: run this step again in any other account that needs them.
 - PowerShell 7 must be the `.msi`, not the Store (MSIX) package, which fails over SSH (decision 0019). If `(Get-Command pwsh).Source` is under `WindowsApps`, the Store package is back: `Get-AppxPackage Microsoft.PowerShell | Remove-AppxPackage`, then run this step with `-Apply`. winget sees the Store package as PowerShell already installed, so remove it first.
 - The step refuses to run in PowerShell 7 as administrator (the Store-app commands fail there with "Class not registered"); the runner uses 5.1 for you.
-- winget will not install a portable, per-user package (eza, and the other single-file terminal tools) from an administrator window: exit -1978335107, "not permitted from an administrator context on packages installed within the user scope". The step's `-Apply` needs an administrator window, so it warns and leaves such an app at `[install]`. Until the step is changed, install it from a normal window: `winget install --id <id> --exact --source winget`, then run the check.
+- winget will not install a portable, per-user package (eza, and the other single-file terminal tools) from an administrator window: exit -1978335107, "not permitted from an administrator context on packages installed within the user scope". The step warns and names them; run `-Apply` again in a normal window (decision 0020).
+- Firefox is winget's `Mozilla.Firefox`, Mozilla's own installer. The Store package keeps its profile (bookmarks, history) inside the package folder, and removing the package deletes it: copy `%LOCALAPPDATA%\Packages\Mozilla.Firefox_n80bbvh6b1yt2\LocalCache\Roaming\Mozilla\Firefox` out first.
 - A RustDesk update may re-add its open firewall rule: run the Harden check afterwards (`hardening.md`).
 - A profile file in `Documents\WindowsPowerShell` makes every Windows PowerShell 5.1 window start with a "running scripts is disabled" error. One was found there on 2026-12-15 and deleted.
 ## Lessons
@@ -76,3 +80,4 @@ Every terminal tool has a name that says what it does, behind one prefix (decisi
 - 2026-12-20: the Yazi Catppuccin theme was installed by hand from the home folder before this runbook recorded it (By hand, once). eza and `ll`/`la`/`l` added (decision 0018); built-in aliases such as `ls` stay as they are so scripts keep working.
 - 2026-12-20: `pwsh` in an SSH session failed with "Access is denied": PowerShell 7 was the Store (MSIX) package. Replaced by hand, outside this runbook, and recorded here afterwards: `Get-AppxPackage Microsoft.PowerShell | Remove-AppxPackage`, then `winget install --id Microsoft.PowerShell --source winget --installer-type wix` (7.6.11, `C:\Program Files\PowerShell\7`). A first `winget install` without `--installer-type` did nothing while the Store package was there, and after removing it installed the MSIX again. Now `installerType` in `config/apps.json` and a winget pin (decision 0019). An audit of the Store packages found also: Firefox installed from the Store, not in `config/apps.json`; `python.exe`/`python3.exe` are Store stubs (no Python installed).
 - 2026-12-20: `-Apply` in an admin window pinned PowerShell 7 but could not install eza (Watch out: portable packages). Installed by hand from a normal window with `winget install --id eza-community.eza --exact --source winget --silent` (0.23.5); the check then showed all `[ok]`. The step itself is not fixed yet.
+- 2026-12-20: the step fixed the same day (decision 0020): `-Apply` no longer demands an administrator window; it installs what the window allows and says what is left. Firefox added to `config/apps.json` as winget `Mozilla.Firefox`; the Store copy (162.0.1, not signed in to Sync) was removed by hand with `Get-AppxPackage Mozilla.Firefox | Remove-AppxPackage` after its profile was copied to `%APPDATA%\Mozilla\Firefox`. The `python` Store stubs are left as they are: this laptop tests code written on the Linux Mint server, and needs no Python of its own for now.

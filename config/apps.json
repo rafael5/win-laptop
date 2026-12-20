@@ -54,6 +54,12 @@
     "purpose": "finds files by name (xfind); Yazi searches with it"
   },
   {
+    "name": "Firefox",
+    "source": "winget",
+    "id": "Mozilla.Firefox",
+    "purpose": "web browser; Mozilla's own installer, not the Store package (decision 0020)"
+  },
+  {
     "name": "fzf",
     "source": "winget",
     "id": "junegunn.fzf",

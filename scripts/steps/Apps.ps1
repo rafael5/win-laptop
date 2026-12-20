@@ -17,7 +17,13 @@
     them either).
 
     Config: config/apps.json, config/appx-remove.json
-    Needs:  administrator, in Windows PowerShell 5.1 (Invoke-Rebuild.ps1 runs steps there).
+    Needs:  -Apply twice on a new machine (decision 0020), in Windows PowerShell 5.1
+            (Invoke-Rebuild.ps1 runs steps there):
+              1. an administrator window: everything except the per-user tools below;
+              2. a normal window: the portable, per-user tools (bat, eza, fd...), which winget
+                 refuses to install as administrator (exit -1978335107). RustDesk and the
+                 Store-app removals are left alone there.
+            Each run says what is left for the other window.
             In PowerShell 7 as administrator, Get-AppxProvisionedPackage fails with
             "Class not registered", so this step refuses to run there.
     Spec:   docs/specs/rebuild-module.md
@@ -35,7 +41,6 @@ param([switch]$Apply)
 
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path (Split-Path -Parent $PSScriptRoot) 'modules\Rebuild.psm1') -Force
-if ($Apply) { Assert-RbAdmin }
 $isAdmin = Test-RbAdmin
 if ($isAdmin -and $PSVersionTable.PSEdition -eq 'Core') {
     throw 'Run this step in Windows PowerShell 5.1 (Invoke-Rebuild.ps1 does): in PowerShell 7 Get-AppxProvisionedPackage fails with "Class not registered".'
@@ -70,13 +75,17 @@ foreach ($x in $remove) { Write-RbItem 'remove' "$($x.Name) ($($x.What))" }
 if (-not $Apply) { return }
 
 # --- Apply ------------------------------------------------------------------------------------
+$perUser = @()
 foreach ($p in @($plan | Where-Object Action -eq 'install')) {
     Write-Output "Installing $($p.Name)..."
     $wingetArgs = @('install', '--id', $p.Id, '--exact', '--source', 'winget', '--silent', '--accept-package-agreements', '--accept-source-agreements')
     if ($p.InstallerType) { $wingetArgs += @('--installer-type', $p.InstallerType) }
     $r = Invoke-RbNative 'winget' $wingetArgs
-    if ($r.ExitCode -ne 0) { Write-Warning "winget could not install $($p.Id) (exit $($r.ExitCode))" }
+    # -1978335107 (0x8A15007D): a per-user package, which winget refuses as administrator.
+    if ($r.ExitCode -eq -1978335107) { $perUser += $p.Name }
+    elseif ($r.ExitCode -ne 0) { Write-Warning "winget could not install $($p.Id) (exit $($r.ExitCode))" }
 }
+if ($perUser.Count) { Write-Warning "Not installed, because winget installs them per user and refuses that as administrator: $($perUser -join ', '). Run this step with -Apply again in a normal (not administrator) window." }
 
 foreach ($p in $unpinned) {
     Write-Output "Pinning $($p.Name)..."
@@ -84,7 +93,14 @@ foreach ($p in $unpinned) {
     if ($r.ExitCode -ne 0) { Write-Warning "winget could not pin $($p.Id) (exit $($r.ExitCode))" }
 }
 
-if (@($plan | Where-Object { $_.Action -eq 'github' -and $_.Name -eq 'RustDesk' }).Count) {
+# --- Apply: administrator only (RustDesk's .msi, Store apps for all users) ----------------------
+$rustDesk = @($plan | Where-Object { $_.Action -eq 'github' -and $_.Name -eq 'RustDesk' }).Count -gt 0
+if (-not $isAdmin) {
+    if ($rustDesk -or $remove.Count) { Write-Warning 'RustDesk and the bundled Store apps were left alone: they need an administrator window. Run this step with -Apply there.' }
+    return
+}
+
+if ($rustDesk) {
     $rel = Invoke-RestMethod -UseBasicParsing -Headers @{ 'User-Agent' = 'win-laptop' } 'https://api.github.com/repos/rustdesk/rustdesk/releases/latest'
     $asset = @($rel.assets | Where-Object { $_.name -match '^rustdesk-[0-9.]+-x86_64\.msi$' })[0]
     $msi = Join-Path $env:TEMP $asset.name

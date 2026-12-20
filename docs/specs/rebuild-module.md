@@ -1,6 +1,6 @@
 # Rebuild module spec
 
-Dec 12, 2026 · revised Dec 20, 2026 (decisions 0008, 0011, 0019)
+Dec 12, 2026 · revised Dec 20, 2026 (decisions 0008, 0011, 0019, 0020)
 
 The rebuild turns a clean Windows 11 Pro install into the laptop this repo describes (decision 0005). It is a set of steps, each one script, run in the order of `docs/runbooks/new-machine.md`; each step has a component runbook (`docs/runbooks/README.md`) and can be re-run on its own at any time. Kept deliberately small: anything a Windows default or a one-time manual step covers is left out.
 
@@ -25,7 +25,7 @@ The rebuild turns a clean Windows 11 Pro install into the laptop this repo descr
 
 | Step | Config | Checks, and with -Apply does | Admin |
 | --- | --- | --- | --- |
-| Apps | `config/apps.json`, `config/appx-remove.json` | Installs missing winget apps (with `--installer-type` and a winget pin for apps that have `installerType`: PowerShell 7's `.msi`, decision 0019), and the latest RustDesk `.msi` from GitHub (not in winget); removes the listed bundled Store apps for all users and from the image. Claude Code and VS Code install per user | yes |
+| Apps | `config/apps.json`, `config/appx-remove.json` | Installs missing winget apps (with `--installer-type` and a winget pin for apps that have `installerType`: PowerShell 7's `.msi`, decision 0019), and the latest RustDesk `.msi` from GitHub (not in winget); removes the listed bundled Store apps for all users and from the image. Claude Code and VS Code install per user. `-Apply` runs with or without administrator (decision 0020): winget refuses portable, per-user packages (the single-file terminal tools) as administrator, so those install from a normal window; RustDesk and the Store-app removals happen only as administrator. Each run names what is left for the other window | yes, then once more without |
 | Firmware | none | Dell Command \| Update (`dcu-cli.exe`) scans, or applies BIOS, firmware and driver updates without restarting (BitLocker suspended for one restart if on) | yes |
 | Desktop | `config/desktop/settings.json` | The desktop settings (desktop module spec). Per user | only for HKLM entries |
 | Wsl | `config/wsl/.wslconfig`, `config/wsl/wsl.conf` | Copies `.wslconfig`; installs Ubuntu-24.04 (Linux user `rafael`); writes `/etc/wsl.conf`; restarts WSL if either changed; adds the task `Start Ubuntu` (at sign-in, no window: `conhost --headless wsl.exe -d Ubuntu-24.04 --exec sleep infinity`, because Ubuntu runs only while a `wsl.exe` is open) and starts it; runs the toolkit's `setup-wsl-vista-dev.sh` inside Ubuntu unless `vehu-dev:ready` exists | yes |
@@ -37,7 +37,7 @@ SSH design and the reasons behind it: dev environment spec, Phase 4, "OpenSSH se
 
 ## Not scripted, on purpose
 
-Windows Terminal's default profile and font, the PowerShell profile (`config/powershell/profile.ps1`) and the PSFzf and Terminal-Icons modules, VS Code settings (Settings Sync), StartAllBack and XMeters set-up, folder toolbars, the widgets policy (Windows refuses it from a script), signing in to Tailscale, RustDesk's security settings, the Tailscale access rules and Windows Update active hours. They are by-hand steps in the component runbooks.
+Windows Terminal's default profile and font, the PowerShell profile (`config/powershell/profile.ps1`) and the PSFzf and Terminal-Icons modules, VS Code settings (Settings Sync), StartAllBack and XMeters set-up, folder toolbars, Firefox as the default browser (Windows protects the choice from scripts), the widgets policy (Windows refuses it from a script), signing in to Tailscale, RustDesk's security settings, the Tailscale access rules and Windows Update active hours. They are by-hand steps in the component runbooks.
 
 ## Answer file
 
