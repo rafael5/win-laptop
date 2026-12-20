@@ -69,9 +69,11 @@ If Defender shows a "blocked" notification for something you need, find the rule
 In a normal (not admin) window, `sudo <command>` runs that one command as administrator in the same window, after the UAC password prompt (decision 0016):
 
 ```powershell
-sudo .\scripts\Invoke-Rebuild.ps1 -Step Harden -Apply
+sudo powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Invoke-Rebuild.ps1 -Step Harden -Apply
 sudo pwsh          # a whole admin PowerShell 7 session in this window; exit to drop back
 ```
+
+- Give sudo a program, not a script: `sudo powershell ... -File <script>` works the same from cmd, Windows PowerShell 5.1 and PowerShell 7, and needs no execution-policy line first (used for step Apps on 2026-12-20).
 
 - Over SSH it isn't needed: an SSH session of `rafael` (an administrator) is already elevated.
 - Without sudo, `Start-Process pwsh -Verb RunAs` opens a new admin window.

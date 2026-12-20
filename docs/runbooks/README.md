@@ -20,7 +20,7 @@ How the laptop is built, changed and kept in its documented state. Every change 
 
 ## How to run a step
 
-1. Open Windows Terminal **as administrator** (PowerShell 5.1 or 7; the runner always runs steps in 5.1). Never elevate from a script.
+1. Open Windows Terminal **as administrator** (PowerShell 5.1 or 7; the runner always runs steps in 5.1). Never elevate from a script. Two exceptions: Desktop and VistaForge run in a normal window, and Apps needs one more `-Apply` in a normal window (`apps.md`). Instead of an admin window, `sudo` runs one step as administrator from a normal one (`hardening.md`, sudo).
 2. In every new window, first run this line. Windows blocks scripts by default; it allows them for this window only and gets the latest repo:
 
    ```powershell

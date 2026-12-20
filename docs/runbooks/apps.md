@@ -28,10 +28,44 @@ The check lists Ubuntu as `[other]`: `wsl-vista.md` installs it.
 - **GitHub CLI:** `gh auth login`, then `gh auth setup-git` (lets git push to GitHub).
 - **Firefox as the default browser:** Settings, Apps, Default apps, Firefox, **Set default** (or `start ms-settings:defaultapps`). Windows protects this choice from scripts, so it stays a by-hand step; do it again in each account. Edge stays installed but is never the default (hardening spec).
 - **PSFzf and Terminal-Icons modules** (fzf's keys in PowerShell; icons in `ls`; not winget packages): in PowerShell 7, `Install-Module PSFzf, Terminal-Icons -Scope CurrentUser`.
-- **PowerShell profile:** in PowerShell 7, `New-Item -ItemType Directory -Force (Split-Path $PROFILE); Copy-Item config\powershell\profile.ps1 $PROFILE`, then open a new window. It adds the Oh My Posh prompt (folder, git branch and status, time of the last command), icons in `ls` (Terminal-Icons), `ll`, `la` and `l` (Linux-style file lists through eza; `ls` itself is unchanged, decision 0018), `y` (opens Yazi and leaves the shell in the folder it was in on quit), `z` and `zi` (zoxide), Ctrl+T and Ctrl+R (fzf), Tab as a menu, and the `x` commands below. Windows PowerShell 5.1 is left without it: its execution policy (Restricted) blocks profiles.
+- **PowerShell profile:** in PowerShell 7, `New-Item -ItemType Directory -Force (Split-Path $PROFILE); Copy-Item config\powershell\profile.ps1 $PROFILE`, then open a new window. It adds the Oh My Posh prompt (folder, git branch and status, time of the last command), icons in `ls` (Terminal-Icons), `ll`, `la` and `l` (Linux-style file lists through eza; `ls` itself is unchanged, decision 0018), `y` (opens Yazi and leaves the shell in the folder it was in on quit), `z` and `zi` (zoxide), Ctrl+T and Ctrl+R (fzf), Tab as a menu, and the `x` commands below. Windows PowerShell 5.1 is left without it: its execution policy (Restricted, the Windows default) blocks profiles. PowerShell 7 has its own policy, RemoteSigned (the `.msi`'s default), which lets the profile and local scripts run.
 - **Terminal font:** `desktop.md`, step 5.
+- **Yazi settings** (PowerShell 7, then open a new window):
+  - `[Environment]::SetEnvironmentVariable('YAZI_FILE_ONE', 'C:\Program Files\Git\usr\bin\file.exe', 'User')`: Yazi tells file types apart with Git's `file.exe`.
+  - `[Environment]::SetEnvironmentVariable('EDITOR', 'micro', 'User')`: the editor terminal tools open.
+  - `%APPDATA%\yazi\config\yazi.toml`, so Enter on a text file offers micro, then VS Code:
+    ```toml
+    [opener]
+    edit = [
+      { run = 'micro %s', block = true,  desc = "micro",   for = "windows" },
+      { run = 'code %s',  orphan = true, desc = "VS Code", for = "windows" },
+    ]
+    ```
 - **Yazi colour theme:** in PowerShell 7, `ya pkg add yazi-rs/flavors:catppuccin-mocha` and `ya pkg add yazi-rs/flavors:catppuccin-latte`, then write `%APPDATA%\yazi\config\theme.toml` with `[flavor]`, `dark = "catppuccin-mocha"`, `light = "catppuccin-latte"`. `ya pkg upgrade` updates them.
 - Sign-ins for Tailscale, RustDesk, StartAllBack and VS Code belong to their runbooks (`remote-access.md`, `desktop.md`, `wsl-vista.md`).
+
+## The two PowerShells
+
+| | Windows PowerShell 5.1 | PowerShell 7 |
+| --- | --- | --- |
+| Program | `powershell.exe`, part of Windows | `C:\Program Files\PowerShell\7\pwsh.exe` (the `.msi`, pinned) |
+| Used for | the rebuild steps and the `pc-*` commands (the runner and the `.cmd` files start it) | everyday work: Windows Terminal's default profile, and the SSH shell |
+| Execution policy | Restricted: no profile, and scripts need `-ExecutionPolicy Bypass` for that run | RemoteSigned |
+| Profile | none, on purpose | `config/powershell/profile.ps1`, copied to `$PROFILE` |
+| Added modules | none | PSFzf, Terminal-Icons (`Documents\PowerShell\Modules`) |
+| PSReadLine | 2.0.0 (built in) | 2.4.5 (built in) |
+| Prompt | plain | Oh My Posh, default theme; plain over SSH |
+
+Windows Terminal: default profile PowerShell (7), font JetBrainsMono NF for every profile, otherwise as installed (`desktop.md`, step 5).
+
+## Also installed, not in `config/apps.json`
+
+Nothing here is installed by step Apps, and a rebuild gets each one from what brings it:
+
+- **Part of Windows:** Microsoft Edge (kept, never the default browser), OneDrive (kept, sync blocked by hardening), App Installer (winget), the Store and the bundled apps not in `config/appx-remove.json`.
+- **Brought by other apps:** .NET Desktop Runtime 10, Visual C++ runtimes, Windows App Runtime, UI.Xaml; Mozilla Maintenance Service (Firefox).
+- **Dell and Intel drivers and services** (Dell Command | Update, `updates.md`): Dell Core Services, Dell Active Pen Service, SupportAssist OS Recovery plugin, Intel Serial IO, Intel Graphics Software, Thunderbolt Control Center.
+- **vista-forge toolkit** (`wsl-vista.md`, step VistaForge): on the user Path.
 
 ## Terminal tools: the x commands
 
@@ -72,6 +106,7 @@ Every terminal tool has a name that says what it does, behind one prefix (decisi
 - Firefox is winget's `Mozilla.Firefox`, Mozilla's own installer. The Store package keeps its profile (bookmarks, history) inside the package folder, and removing the package deletes it: copy `%LOCALAPPDATA%\Packages\Mozilla.Firefox_n80bbvh6b1yt2\LocalCache\Roaming\Mozilla\Firefox` out first.
 - A RustDesk update may re-add its open firewall rule: run the Harden check afterwards (`hardening.md`).
 - A profile file in `Documents\WindowsPowerShell` makes every Windows PowerShell 5.1 window start with a "running scripts is disabled" error. One was found there on 2026-12-15 and deleted.
+
 ## Lessons
 
 - 2026-12-15: the terminal tools, the font, PSFzf, the profile and the Terminal font were first set up by hand from the home folder, outside the repo, and recorded here afterwards. The profile was also copied to Windows PowerShell 5.1 and reported as working there; it was not, because the test window had inherited an execution-policy bypass. Start from the repo, and test a profile in a window opened the normal way.
@@ -81,3 +116,4 @@ Every terminal tool has a name that says what it does, behind one prefix (decisi
 - 2026-12-20: `pwsh` in an SSH session failed with "Access is denied": PowerShell 7 was the Store (MSIX) package. Replaced by hand, outside this runbook, and recorded here afterwards: `Get-AppxPackage Microsoft.PowerShell | Remove-AppxPackage`, then `winget install --id Microsoft.PowerShell --source winget --installer-type wix` (7.6.11, `C:\Program Files\PowerShell\7`). A first `winget install` without `--installer-type` did nothing while the Store package was there, and after removing it installed the MSIX again. Now `installerType` in `config/apps.json` and a winget pin (decision 0019). An audit of the Store packages found also: Firefox installed from the Store, not in `config/apps.json`; `python.exe`/`python3.exe` are Store stubs (no Python installed).
 - 2026-12-20: `-Apply` in an admin window pinned PowerShell 7 but could not install eza (Watch out: portable packages). Installed by hand from a normal window with `winget install --id eza-community.eza --exact --source winget --silent` (0.23.5); the check then showed all `[ok]`. The step itself is not fixed yet.
 - 2026-12-20: the step fixed the same day (decision 0020): `-Apply` no longer demands an administrator window; it installs what the window allows and says what is left. Firefox added to `config/apps.json` as winget `Mozilla.Firefox`; the Store copy (162.0.1, not signed in to Sync) was removed by hand with `Get-AppxPackage Mozilla.Firefox | Remove-AppxPackage` after its profile was copied to `%APPDATA%\Mozilla\Firefox`. The `python` Store stubs are left as they are: this laptop tests code written on the Linux Mint server, and needs no Python of its own for now.
+- 2026-12-20: an audit of the runbooks against the laptop found three Yazi and editor settings made by hand on 2026-12-15 and never recorded: the user variables `YAZI_FILE_ONE` and `EDITOR`, and `yazi.toml` (now under By hand, once). A leftover `yazi.toml.bak` beside it is identical and unused. Apps, modules, both PowerShells' profiles and policies, the Terminal settings and the winget pin all matched what is written here.
