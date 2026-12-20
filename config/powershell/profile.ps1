@@ -22,6 +22,14 @@ if (Get-Module -ListAvailable Terminal-Icons) {
     Import-Module Terminal-Icons
 }
 
+# ll, la, l: Linux-style file lists (eza) under new names; ls itself is left alone, so
+# scripts that use ls still get Get-ChildItem (decision 0018)
+if (Get-Command eza -ErrorAction SilentlyContinue) {
+    function ll { eza -l --git --icons --group-directories-first @args }
+    function la { eza -la --git --icons --group-directories-first @args }
+    function l  { eza --icons --group-directories-first @args }
+}
+
 # zoxide: "z <part of folder name>" jumps to a folder you use often, "zi" picks from a list
 if (Get-Command zoxide -ErrorAction SilentlyContinue) {
     Invoke-Expression (& { (zoxide init powershell | Out-String) })

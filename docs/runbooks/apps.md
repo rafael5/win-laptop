@@ -9,7 +9,7 @@ The apps on the laptop, and the bundled Store apps taken off it. Rebuild step **
 | Needs | the repo cloned (`new-machine.md`, section 4) |
 | Spec | rebuild module spec |
 
-Installs Windows Terminal, PowerShell 7, Claude Code, Git, GitHub CLI, VS Code, WSL, Tailscale, RustDesk, 7-Zip, Proton Pass, Dell Command | Update, StartAllBack, XMeters and Yazi, the terminal tools (bat, btop, dust, fastfetch, fd, fzf, jq, micro, Oh My Posh, Poppler, ripgrep, zoxide) and the JetBrainsMono Nerd Font, and removes the bundled extras for all users and from the Windows image. RustDesk isn't in winget: the step installs the latest `.msi` from its GitHub releases.
+Installs Windows Terminal, PowerShell 7, Claude Code, Git, GitHub CLI, VS Code, WSL, Tailscale, RustDesk, 7-Zip, Proton Pass, Dell Command | Update, StartAllBack, XMeters and Yazi, the terminal tools (bat, btop, dust, eza, fastfetch, fd, fzf, jq, micro, Oh My Posh, Poppler, ripgrep, zoxide) and the JetBrainsMono Nerd Font, and removes the bundled extras for all users and from the Windows image. RustDesk isn't in winget: the step installs the latest `.msi` from its GitHub releases.
 
 ## Run
 
@@ -25,8 +25,9 @@ The check lists Ubuntu as `[other]`: `wsl-vista.md` installs it.
 
 - **GitHub CLI:** `gh auth login`, then `gh auth setup-git` (lets git push to GitHub).
 - **PSFzf and Terminal-Icons modules** (fzf's keys in PowerShell; icons in `ls`; not winget packages): in PowerShell 7, `Install-Module PSFzf, Terminal-Icons -Scope CurrentUser`.
-- **PowerShell profile:** in PowerShell 7, `New-Item -ItemType Directory -Force (Split-Path $PROFILE); Copy-Item config\powershell\profile.ps1 $PROFILE`, then open a new window. It adds the Oh My Posh prompt (folder, git branch and status, time of the last command), icons in `ls` (Terminal-Icons), `y` (opens Yazi and leaves the shell in the folder it was in on quit), `z` and `zi` (zoxide), Ctrl+T and Ctrl+R (fzf), Tab as a menu, and the `x` commands below. Windows PowerShell 5.1 is left without it: its execution policy (Restricted) blocks profiles.
+- **PowerShell profile:** in PowerShell 7, `New-Item -ItemType Directory -Force (Split-Path $PROFILE); Copy-Item config\powershell\profile.ps1 $PROFILE`, then open a new window. It adds the Oh My Posh prompt (folder, git branch and status, time of the last command), icons in `ls` (Terminal-Icons), `ll`, `la` and `l` (Linux-style file lists through eza; `ls` itself is unchanged, decision 0018), `y` (opens Yazi and leaves the shell in the folder it was in on quit), `z` and `zi` (zoxide), Ctrl+T and Ctrl+R (fzf), Tab as a menu, and the `x` commands below. Windows PowerShell 5.1 is left without it: its execution policy (Restricted) blocks profiles.
 - **Terminal font:** `desktop.md`, step 5.
+- **Yazi colour theme:** in PowerShell 7, `ya pkg add yazi-rs/flavors:catppuccin-mocha` and `ya pkg add yazi-rs/flavors:catppuccin-latte`, then write `%APPDATA%\yazi\config\theme.toml` with `[flavor]`, `dark = "catppuccin-mocha"`, `light = "catppuccin-latte"`. `ya pkg upgrade` updates them.
 - Sign-ins for Tailscale, RustDesk, StartAllBack and VS Code belong to their runbooks (`remote-access.md`, `desktop.md`, `wsl-vista.md`).
 
 ## Terminal tools: the x commands
@@ -69,3 +70,4 @@ Every terminal tool has a name that says what it does, behind one prefix (decisi
 - 2026-12-15: the terminal tools, the font, PSFzf, the profile and the Terminal font were first set up by hand from the home folder, outside the repo, and recorded here afterwards. The profile was also copied to Windows PowerShell 5.1 and reported as working there; it was not, because the test window had inherited an execution-policy bypass. Start from the repo, and test a profile in a window opened the normal way.
 - 2026-12-15: an audit of winget's packages against `config/apps.json` found micro, jq and Poppler installed but not listed (Poppler since 2026-12-15 00:02, soon after Yazi); all three were added.
 - 2026-12-15: Oh My Posh and Terminal-Icons added (decision 0017), the PowerShell counterparts of oh-my-zsh's prompt themes and coloured file lists. Both need the Nerd Font in the Terminal (`desktop.md`, step 5); without it the prompt shows boxes. Installed the same day through this runbook: Apps check, `-Apply`, check all `[ok]`; Terminal-Icons with `Install-Module`; profile copied to `$PROFILE` (the old copy matched the repo, so nothing was lost).
+- 2026-12-20: the Yazi Catppuccin theme was installed by hand from the home folder before this runbook recorded it (By hand, once). eza and `ll`/`la`/`l` added (decision 0018); built-in aliases such as `ls` stay as they are so scripts keep working.

@@ -36,6 +36,12 @@
     "purpose": "what is using disk space in a folder (xdisk)"
   },
   {
+    "name": "eza",
+    "source": "winget",
+    "id": "eza-community.eza",
+    "purpose": "Linux-style file lists: ll, la and l in the PowerShell 7 profile (decision 0018)"
+  },
+  {
     "name": "fastfetch",
     "source": "winget",
     "id": "Fastfetch-cli.Fastfetch",
