@@ -43,7 +43,7 @@ Built like a rebuild step: without `-Apply` nothing changes and each line is `[o
 
 | Command | Script | Checks, and with -Apply does |
 | --- | --- | --- |
-| `pc-update` | `Update.ps1` | Lists what winget would upgrade and whether Defender's signatures are from today. Apply: `winget upgrade --all --source winget` with agreements accepted, `Update-MpSignature`, opens `ms-settings:windowsupdate`. Not Dell firmware, Ubuntu or RustDesk |
+| `pc-update` | `Update.ps1` | Lists what winget would upgrade and whether Defender's signatures are from today. Apply: `winget upgrade --all --source winget` with agreements accepted (pinned apps skipped, decision 0019), `Update-MpSignature`, opens `ms-settings:windowsupdate`. Not Dell firmware, Ubuntu or RustDesk |
 | `pc-clean` | `Clean.ps1` | Lists MB in files older than `cleanTempDays` in the user's temp folder and, as admin, Windows' temp folder; the Delivery Optimization cache; whether DISM recommends a component cleanup. Apply: deletes those files (`Remove-RbOldFiles`: files in use are left, links are never followed, folders stay), `Delete-DeliveryOptimizationCache`, `DISM /Online /Cleanup-Image /StartComponentCleanup` without `/ResetBase`. Refuses to run if `TEMP` is not `%LOCALAPPDATA%\Temp` |
 
 ## Left out on purpose

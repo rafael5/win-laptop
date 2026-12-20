@@ -12,8 +12,9 @@
         - ...\administrators_authorized_keys         from config/ssh/authorized_keys
           (rafael is an administrator, so Windows sshd reads his keys from here, not ~\.ssh;
           it ignores the file unless only Administrators and SYSTEM can change it)
-        - SSH sessions open in Windows PowerShell 5.1 (PowerShell 7 here is the Store
-          package, which sshd can't start reliably; run pwsh inside the session)
+        - SSH sessions open in PowerShell 7, C:\Program Files\PowerShell\7\pwsh.exe (the .msi
+          that step Apps installs; decision 0019). If it is missing, Windows PowerShell 5.1:
+          the Store (MSIX) package's pwsh fails over SSH
         - firewall rule OpenSSH-Server-In-TCP: port 22 from Tailscale addresses only
       Ubuntu (scripts/steps/ssh-ubuntu.sh, run as root)
         - openssh-server on port 2222, keys from config/ssh/authorized_keys
@@ -65,7 +66,14 @@ $wslConf = Read-RbText (Get-RbConfigPath 'ssh\sshd-wsl.conf')
 
 $sshDir = Join-Path $env:ProgramData 'ssh'
 $adminKeys = Join-Path $sshDir 'administrators_authorized_keys'
-$shell = [pscustomobject]@{ kind = 'registry'; path = 'HKLM\SOFTWARE\OpenSSH'; name = 'DefaultShell'; type = 'String'; value = (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe') }
+# SSH shell: PowerShell 7 from its .msi if installed (decision 0019), else Windows PowerShell 5.1.
+$shellPath = Join-Path $env:ProgramFiles 'PowerShell\7\pwsh.exe'
+$shellName = 'PowerShell 7'
+if (-not (Test-Path -LiteralPath $shellPath)) {
+    $shellPath = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+    $shellName = 'Windows PowerShell 5.1 (PowerShell 7 .msi not installed: run step Apps)'
+}
+$shell = [pscustomobject]@{ kind = 'registry'; path = 'HKLM\SOFTWARE\OpenSSH'; name = 'DefaultShell'; type = 'String'; value = $shellPath }
 $utf8 = New-Object System.Text.UTF8Encoding $false
 
 # --- Check ------------------------------------------------------------------------------------
@@ -105,7 +113,7 @@ $checks = @(
     @($hasServer, 'Windows OpenSSH server installed'),
     @($confOk, 'sshd_config from config/ssh'),
     @($keysOk, 'administrators_authorized_keys from config/ssh/authorized_keys'),
-    @($shellOk, 'SSH sessions open in Windows PowerShell'),
+    @($shellOk, "SSH sessions open in $shellName"),
     @($svcOk, 'sshd running, starts automatically'),
     @($ruleOk, 'firewall: port 22 from the tailnet only (IPv4 and IPv6)'),
     @($hvOk, 'WSL firewall: port 2222 from the tailnet only (IPv4 and IPv6)'),

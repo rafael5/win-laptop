@@ -105,7 +105,8 @@
     "name": "PowerShell 7",
     "source": "winget",
     "id": "Microsoft.PowerShell",
-    "purpose": "runs the management scripts (they also run on Windows PowerShell 5.1)"
+    "installerType": "wix",
+    "purpose": "runs the management scripts (they also run on Windows PowerShell 5.1); the SSH shell. The .msi, not the Store (MSIX) package, which fails over SSH (decision 0019)"
   },
   {
     "name": "Proton Pass",

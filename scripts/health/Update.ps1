@@ -8,7 +8,8 @@
     Without -Apply nothing changes: each line is [ok], or [change] with what -Apply would
     do. With -Apply:
 
-      - apps:      winget upgrade --all (source winget), agreements accepted
+      - apps:      winget upgrade --all (source winget), agreements accepted. Pinned apps
+                   (PowerShell 7's .msi, decision 0019) are listed but skipped
       - Defender:  Update-MpSignature
       - Windows:   opens Settings > Windows Update. Installing is by hand there: Microsoft
                    supports no command-line installer on an unmanaged PC (docs/runbooks/updates.md)

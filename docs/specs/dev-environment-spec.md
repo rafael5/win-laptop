@@ -144,7 +144,7 @@ Goal: WSL2 Ubuntu 24.04 is a full dev machine matching Mint and runs VistA; nati
 | Part | As built | Why |
 | --- | --- | --- |
 | Windows sshd | Port 22; keys only; `AllowUsers rafael`; keys in `C:\ProgramData\ssh\administrators_authorized_keys`, writable by Administrators and SYSTEM only | `rafael` is an administrator, and Windows sshd reads administrators' keys from there, ignoring the file if anyone else can change it. The test account doesn't exist yet, so keys go to `rafael` |
-| SSH shell | Windows PowerShell 5.1 | PowerShell 7 here is the Store (MSIX) package; set as `DefaultShell` on 2026-12-15, sshd refused every login (`ssh.md`, Lessons 2026-12-15), and 7.7 has no `.msi`. Run `pwsh` in the session, or `ssh -t dell-win11 pwsh -NoLogo` from minty, when 7 is needed |
+| SSH shell | PowerShell 7, `C:\Program Files\PowerShell\7\pwsh.exe` (the `.msi`, pinned in winget) | The Store (MSIX) package failed over SSH three times (`ssh.md`, Lessons 2026-12-15 and 2026-12-20; decision 0019). Without the `.msi`, step Ssh falls back to Windows PowerShell 5.1. The profile skips the Oh My Posh prompt over SSH |
 | Ubuntu sshd | Port 2222; keys only, no root, `AllowUsers rafael`; `ssh.service` rather than `ssh.socket` | Mirrored networking shares the laptop's ports with Ubuntu, and Windows sshd has 22. Installing `openssh-server` starts sshd on 22 by itself and fails, so port 2222 is written first and the package's own start is held back |
 | Firewalls | Windows rule `OpenSSH-Server-In-TCP` (22) and WSL's Hyper-V rule `WSL-SSH-2222` (2222), both from 100.64.0.0/10 and fd7a:115c:a1e0::/48 only | Tailscale's IPv4 and IPv6 ranges; a Tailscale name can resolve to either. WSL's Hyper-V firewall blocks all inbound by default. The address limit is in the firewall only: Windows sshd refused `AllowUsers rafael@100.64.0.0/10` from a Tailscale address |
 | Keys allowed | `config/ssh/authorized_keys`, one line per machine (minty now) | One list for Windows and Ubuntu |
@@ -264,7 +264,7 @@ What a release ships for Windows: one `windows_amd64` zip plus a SHA256SUMS file
 | Machine offline in Tailscale | Asleep, or Windows not in unattended mode | Check power settings; turn on unattended mode |
 | SSH from Mint to the laptop hangs | The name resolved to a LAN address, which the firewall drops | Use the full MagicDNS name; `getent hosts dell-win11` shows where the name goes |
 | SSH from Mint to Windows refused | Key not listed, or the sshd config changed | The laptop's `OpenSSH/Operational` event log says why; rerun step Ssh |
-| Commands from Mint run in the wrong shell | Default SSH shell not set | Rerun step Ssh (it sets Windows PowerShell 5.1); run `pwsh` for 7 |
+| Commands from Mint run in the wrong shell | Default SSH shell not set | Rerun step Ssh (it sets PowerShell 7, or 5.1 if the `.msi` isn't installed) |
 | `m` not found after install | Old PowerShell window | Open a new window; the Path change applies to new sessions |
 | Remote Control session missing | Not started with Remote Control, or plan setting | Restart Claude in tmux with Remote Control on |
 | SSH to WSL on 2222 times out | Hyper-V firewall rule missing, mirrored mode off, or WSL stopped | SSH to Windows on 22, restart WSL, recheck the firewall rule and .wslconfig |

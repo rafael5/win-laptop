@@ -54,7 +54,8 @@ Every terminal tool has a name that says what it does, behind one prefix (decisi
 
 ## Change it
 
-- **Add an app:** add an entry to `config/apps.json` (its winget ID: `winget search <name>`), run the check, then `-Apply`. If it listens on the network, also decide its firewall rule (`hardening.md`).
+- **Add an app:** add an entry to `config/apps.json` (its winget ID: `winget search <name>`), run the check, then `-Apply`. If it listens on the network, also decide its firewall rule (`hardening.md`). If it is a command-line tool that will run over SSH, check its installer type first (`winget show --id <id>`): if winget's default is `msix`, add `"installerType"` (`wix` for an MSI, `exe`, `inno`...) and the step pins it (decision 0019).
+- **Upgrade a pinned app** (PowerShell 7): `winget upgrade --id Microsoft.PowerShell --installer-type wix` in an admin window. `pc-update` skips pinned apps.
 - **Add a terminal tool:** add it to `config/apps.json` as above, add one line to `$XCommands` in `config/powershell/profile.ps1` and to the table above, then copy the profile to `$PROFILE` again (By hand, once).
 - **Remove an app:** take it out of `config/apps.json` and uninstall it by hand (`winget uninstall --id <id>`); uninstalls are asked for each time (CLAUDE.md rule 3).
 - **Remove another bundled app:** add its package name to `config/appx-remove.json`. A test keeps the Store, App Installer, Terminal and Calculator off that list.
@@ -62,7 +63,9 @@ Every terminal tool has a name that says what it does, behind one prefix (decisi
 ## Watch out
 
 - Claude Code and VS Code install per user: run this step again in any other account that needs them.
+- PowerShell 7 must be the `.msi`, not the Store (MSIX) package, which fails over SSH (decision 0019). If `(Get-Command pwsh).Source` is under `WindowsApps`, the Store package is back: `Get-AppxPackage Microsoft.PowerShell | Remove-AppxPackage`, then run this step with `-Apply`. winget sees the Store package as PowerShell already installed, so remove it first.
 - The step refuses to run in PowerShell 7 as administrator (the Store-app commands fail there with "Class not registered"); the runner uses 5.1 for you.
+- winget will not install a portable, per-user package (eza, and the other single-file terminal tools) from an administrator window: exit -1978335107, "not permitted from an administrator context on packages installed within the user scope". The step's `-Apply` needs an administrator window, so it warns and leaves such an app at `[install]`. Until the step is changed, install it from a normal window: `winget install --id <id> --exact --source winget`, then run the check.
 - A RustDesk update may re-add its open firewall rule: run the Harden check afterwards (`hardening.md`).
 - A profile file in `Documents\WindowsPowerShell` makes every Windows PowerShell 5.1 window start with a "running scripts is disabled" error. One was found there on 2026-12-15 and deleted.
 ## Lessons
@@ -71,3 +74,5 @@ Every terminal tool has a name that says what it does, behind one prefix (decisi
 - 2026-12-15: an audit of winget's packages against `config/apps.json` found micro, jq and Poppler installed but not listed (Poppler since 2026-12-15 00:02, soon after Yazi); all three were added.
 - 2026-12-15: Oh My Posh and Terminal-Icons added (decision 0017), the PowerShell counterparts of oh-my-zsh's prompt themes and coloured file lists. Both need the Nerd Font in the Terminal (`desktop.md`, step 5); without it the prompt shows boxes. Installed the same day through this runbook: Apps check, `-Apply`, check all `[ok]`; Terminal-Icons with `Install-Module`; profile copied to `$PROFILE` (the old copy matched the repo, so nothing was lost).
 - 2026-12-20: the Yazi Catppuccin theme was installed by hand from the home folder before this runbook recorded it (By hand, once). eza and `ll`/`la`/`l` added (decision 0018); built-in aliases such as `ls` stay as they are so scripts keep working.
+- 2026-12-20: `pwsh` in an SSH session failed with "Access is denied": PowerShell 7 was the Store (MSIX) package. Replaced by hand, outside this runbook, and recorded here afterwards: `Get-AppxPackage Microsoft.PowerShell | Remove-AppxPackage`, then `winget install --id Microsoft.PowerShell --source winget --installer-type wix` (7.6.11, `C:\Program Files\PowerShell\7`). A first `winget install` without `--installer-type` did nothing while the Store package was there, and after removing it installed the MSIX again. Now `installerType` in `config/apps.json` and a winget pin (decision 0019). An audit of the Store packages found also: Firefox installed from the Store, not in `config/apps.json`; `python.exe`/`python3.exe` are Store stubs (no Python installed).
+- 2026-12-20: `-Apply` in an admin window pinned PowerShell 7 but could not install eza (Watch out: portable packages). Installed by hand from a normal window with `winget install --id eza-community.eza --exact --source winget --silent` (0.23.5); the check then showed all `[ok]`. The step itself is not fixed yet.

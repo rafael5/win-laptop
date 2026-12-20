@@ -1,6 +1,6 @@
 # Rebuild module spec
 
-Dec 12, 2026 · revised Dec 13, 2026 (decisions 0008, 0011)
+Dec 12, 2026 · revised Dec 20, 2026 (decisions 0008, 0011, 0019)
 
 The rebuild turns a clean Windows 11 Pro install into the laptop this repo describes (decision 0005). It is a set of steps, each one script, run in the order of `docs/runbooks/new-machine.md`; each step has a component runbook (`docs/runbooks/README.md`) and can be re-run on its own at any time. Kept deliberately small: anything a Windows default or a one-time manual step covers is left out.
 
@@ -25,12 +25,12 @@ The rebuild turns a clean Windows 11 Pro install into the laptop this repo descr
 
 | Step | Config | Checks, and with -Apply does | Admin |
 | --- | --- | --- | --- |
-| Apps | `config/apps.json`, `config/appx-remove.json` | Installs missing winget apps, and the latest RustDesk `.msi` from GitHub (not in winget); removes the listed bundled Store apps for all users and from the image. Claude Code and VS Code install per user | yes |
+| Apps | `config/apps.json`, `config/appx-remove.json` | Installs missing winget apps (with `--installer-type` and a winget pin for apps that have `installerType`: PowerShell 7's `.msi`, decision 0019), and the latest RustDesk `.msi` from GitHub (not in winget); removes the listed bundled Store apps for all users and from the image. Claude Code and VS Code install per user | yes |
 | Firmware | none | Dell Command \| Update (`dcu-cli.exe`) scans, or applies BIOS, firmware and driver updates without restarting (BitLocker suspended for one restart if on) | yes |
 | Desktop | `config/desktop/settings.json` | The desktop settings (desktop module spec). Per user | only for HKLM entries |
 | Wsl | `config/wsl/.wslconfig`, `config/wsl/wsl.conf` | Copies `.wslconfig`; installs Ubuntu-24.04 (Linux user `rafael`); writes `/etc/wsl.conf`; restarts WSL if either changed; adds the task `Start Ubuntu` (at sign-in, no window: `conhost --headless wsl.exe -d Ubuntu-24.04 --exec sleep infinity`, because Ubuntu runs only while a `wsl.exe` is open) and starts it; runs the toolkit's `setup-wsl-vista-dev.sh` inside Ubuntu unless `vehu-dev:ready` exists | yes |
 | VistaForge | none | Runs the toolkit's own `install-windows.ps1` (checks SHA256SUMS, puts `m` and `v` on the Path, installs the VS Code extensions) | no |
-| Ssh | `config/ssh/sshd_config`, `config/ssh/sshd-wsl.conf`, `config/ssh/authorized_keys` | Checks Tailscale is signed in. Windows: OpenSSH Server capability, `sshd_config`, `administrators_authorized_keys` (Administrators and SYSTEM only), SSH shell Windows PowerShell 5.1, sshd automatic and running, firewall rule `OpenSSH-Server-In-TCP` limited to the tailnet. Ubuntu (`ssh-ubuntu.sh`): `openssh-server` on port 2222 (installed with its own start held back, since Windows sshd has 22 in mirrored networking), `~rafael/.ssh/authorized_keys`, `ssh.service` instead of `ssh.socket`; Hyper-V firewall rule `WSL-SSH-2222` limited to the tailnet. Tailnet means 100.64.0.0/10 and fd7a:115c:a1e0::/48. Refuses to run without a key in `authorized_keys` | yes |
+| Ssh | `config/ssh/sshd_config`, `config/ssh/sshd-wsl.conf`, `config/ssh/authorized_keys` | Checks Tailscale is signed in. Windows: OpenSSH Server capability, `sshd_config`, `administrators_authorized_keys` (Administrators and SYSTEM only), SSH shell PowerShell 7 (`C:\Program Files\PowerShell\7\pwsh.exe`; Windows PowerShell 5.1 if that is missing), sshd automatic and running, firewall rule `OpenSSH-Server-In-TCP` limited to the tailnet. Ubuntu (`ssh-ubuntu.sh`): `openssh-server` on port 2222 (installed with its own start held back, since Windows sshd has 22 in mirrored networking), `~rafael/.ssh/authorized_keys`, `ssh.service` instead of `ssh.socket`; Hyper-V firewall rule `WSL-SSH-2222` limited to the tailnet. Tailnet means 100.64.0.0/10 and fd7a:115c:a1e0::/48. Refuses to run without a key in `authorized_keys` | yes |
 | Harden | `config/hardening/settings.json` | The hardening settings (hardening spec, "What -Step Harden sets now"), and RustDesk's inbound firewall rules limited to Tailscale addresses. Last step; restart afterwards | yes |
 
 SSH design and the reasons behind it: dev environment spec, Phase 4, "OpenSSH server (as built)".

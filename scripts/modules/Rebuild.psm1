@@ -131,7 +131,7 @@ function Get-RbAppPlan {
             $action = 'github'
             if (@($InstalledNames | Where-Object { $_ -like ([string]$a.name + '*') }).Count -gt 0) { $action = 'present' }
         }
-        [pscustomobject]@{ Name = [string]$a.name; Id = [string]$a.id; Source = [string]$a.source; Action = $action }
+        [pscustomobject]@{ Name = [string]$a.name; Id = [string]$a.id; Source = [string]$a.source; InstallerType = [string]$a.installerType; Action = $action }
     }
     return , @($plan)
 }

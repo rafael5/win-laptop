@@ -13,7 +13,9 @@ function y {
 
 # Oh My Posh: the prompt shows the folder, git branch and status, and how long the last
 # command took (decision 0017). Before zoxide, which must hook the prompt last.
-if (Get-Command oh-my-posh -ErrorAction SilentlyContinue) {
+# Not in SSH sessions: Oh My Posh is a Store (MSIX) package, and one started in an SSH
+# session can lock the desktop out of it (decision 0019).
+if (-not $env:SSH_CONNECTION -and (Get-Command oh-my-posh -ErrorAction SilentlyContinue)) {
     oh-my-posh init pwsh | Invoke-Expression
 }
 

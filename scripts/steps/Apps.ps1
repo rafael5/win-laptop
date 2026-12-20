@@ -8,6 +8,9 @@
       [ok]       installed
       [install]  missing; -Apply installs it with winget (source "winget"), or for RustDesk,
                  which isn't in winget, the latest x86_64 .msi from its GitHub releases
+      [pin]      has an "installerType" (PowerShell 7: "wix", the .msi) but no winget pin;
+                 -Apply pins it, so "winget upgrade --all" (pc-update) can't swap it for the
+                 Store (MSIX) package (decision 0019)
       [other]    installed by another step (Ubuntu: step Wsl)
     and lists the bundled Store apps from config/appx-remove.json that are still installed;
     -Apply removes them for all users and from the Windows image (so new accounts don't get
@@ -47,6 +50,14 @@ foreach ($p in $plan) {
     else { Write-RbItem 'install' $p.Name }
 }
 
+# --- Check: apps held to one installer type are pinned (decision 0019) --------------------------
+$pins = (Invoke-RbNative 'winget' @('pin', 'list', '--accept-source-agreements')).Output -join "`n"
+$unpinned = @($plan | Where-Object { $_.InstallerType -and ($pins -notmatch [regex]::Escape($_.Id)) })
+foreach ($p in @($plan | Where-Object InstallerType)) {
+    if ($unpinned -contains $p) { Write-RbItem 'pin' "$($p.Name): pin it ($($p.InstallerType) only)" }
+    else { Write-RbItem 'ok' "$($p.Name): pinned ($($p.InstallerType) only)" }
+}
+
 # --- Check: bundled Store apps to remove ------------------------------------------------------
 # As administrator we can see every user's packages and the image's provisioned ones.
 if ($isAdmin) { $have = @(Get-AppxPackage -AllUsers | ForEach-Object { $_.Name }) + @(Get-AppxProvisionedPackage -Online | ForEach-Object { $_.DisplayName }) }
@@ -61,8 +72,16 @@ if (-not $Apply) { return }
 # --- Apply ------------------------------------------------------------------------------------
 foreach ($p in @($plan | Where-Object Action -eq 'install')) {
     Write-Output "Installing $($p.Name)..."
-    $r = Invoke-RbNative 'winget' @('install', '--id', $p.Id, '--exact', '--source', 'winget', '--silent', '--accept-package-agreements', '--accept-source-agreements')
+    $wingetArgs = @('install', '--id', $p.Id, '--exact', '--source', 'winget', '--silent', '--accept-package-agreements', '--accept-source-agreements')
+    if ($p.InstallerType) { $wingetArgs += @('--installer-type', $p.InstallerType) }
+    $r = Invoke-RbNative 'winget' $wingetArgs
     if ($r.ExitCode -ne 0) { Write-Warning "winget could not install $($p.Id) (exit $($r.ExitCode))" }
+}
+
+foreach ($p in $unpinned) {
+    Write-Output "Pinning $($p.Name)..."
+    $r = Invoke-RbNative 'winget' @('pin', 'add', '--id', $p.Id, '--exact', '--source', 'winget', '--accept-source-agreements')
+    if ($r.ExitCode -ne 0) { Write-Warning "winget could not pin $($p.Id) (exit $($r.ExitCode))" }
 }
 
 if (@($plan | Where-Object { $_.Action -eq 'github' -and $_.Name -eq 'RustDesk' }).Count) {

@@ -1,6 +1,6 @@
 # SSH: into the laptop, and out from it
 
-Incoming (sections 1 to 3): SSH from the tailnet, Windows sshd on port 22 (lands in Windows PowerShell 5.1), Ubuntu sshd on port 2222. Keys only, user `rafael` only, Tailscale addresses only. Rebuild step **Ssh**.
+Incoming (sections 1 to 3): SSH from the tailnet, Windows sshd on port 22 (lands in PowerShell 7, the `.msi`; decision 0019), Ubuntu sshd on port 2222. Keys only, user `rafael` only, Tailscale addresses only. Rebuild step **Ssh**.
 
 Outgoing (section 4): the laptop's own keys, for SSH to minty and for GitHub. By hand, once per machine.
 
@@ -155,3 +155,8 @@ wsl -d Ubuntu-24.04 -- ssh -T git@github.com        # Hi rafael5! You've success
 1. Tried PowerShell 7 as the SSH shell: `DefaultShell` set by hand to the Store package's `C:\Users\rafael\AppData\Local\Microsoft\WindowsApps\pwsh.exe`. sshd then refused every login ("User rafael not allowed because shell ... does not exist", shown on minty as `Permission denied (publickey)`); only a session opened before the change still worked, and the value was set back to Windows PowerShell 5.1 from it. The stored value had stray single quotes, so a clean value was not tried; most likely sshd can't see the Store app's execution alias, which is not a real file. PowerShell 7.7 ships only as MSIX and zip (no `.msi`), so there is no Program Files install to point at. For PowerShell 7 over SSH, run `pwsh` in the session, or from minty `ssh -t dell-win11 pwsh -NoLogo`.
 2. Before changing anything that sshd reads, keep an SSH session open and test from a second one: a broken change refuses new logins only.
 3. `pwsh` left running in an SSH session blocks PowerShell 7 on the desktop. An SSH session from minty (Windows PowerShell 5.1, with `pwsh` started in it three levels deep) stayed open; afterwards every desktop `pwsh`, and the Terminal's PowerShell tab, failed with `Program 'pwsh.exe' failed to run: Access is denied`. The AppModel-Runtime/Admin log showed `0x80070005: Cannot add process ... to Desktop AppX container` for `Microsoft.PowerShell_7.7.1.0`: the Store package runs in one container per user, and the desktop can't join one created in the SSH session (session 0, admin token). Find them with `Get-CimInstance Win32_Process -Filter "Name='pwsh.exe'" | Select ProcessId,ParentProcessId,SessionId` (session 0 is SSH). Stopping them needs admin: `sudo taskkill /F /T /PID <the SSH shell's pid>`. After that, `pwsh` and the Oh My Posh prompt worked. Exit `pwsh` and the SSH session when done.
+
+## Lessons (2026-12-20)
+
+1. Lesson 1 of 2026-12-15 is out of date: winget does have an `.msi` of PowerShell 7 (`--installer-type wix`; 7.6.11 when the Store had 7.7.1). With it installed in `C:\Program Files\PowerShell\7`, `DefaultShell` was set to its `pwsh.exe` and sshd restarted, by hand and outside this runbook (recorded here afterwards); new SSH sessions opened in PowerShell 7. Step Ssh now sets it (decision 0019). The Store-container lockout of lesson 3 can't happen with the `.msi`.
+2. Oh My Posh is still a Store package, so the profile doesn't start it in SSH sessions (`SSH_CONNECTION` set), to avoid lesson 3's lockout for the prompt.

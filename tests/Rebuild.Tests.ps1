@@ -15,6 +15,7 @@ Describe 'Get-RbAppPlan' {
     It 'decides per app what to do' {
         $apps = @(
             [pscustomobject]@{ name = 'Git'; source = 'winget'; id = 'Git.Git' }
+            [pscustomobject]@{ name = 'PowerShell 7'; source = 'winget'; id = 'Microsoft.PowerShell'; installerType = 'wix' }
             [pscustomobject]@{ name = 'Tailscale'; source = 'winget'; id = 'Tailscale.Tailscale' }
             [pscustomobject]@{ name = 'RustDesk'; source = 'github:rustdesk/rustdesk'; id = '' }
             [pscustomobject]@{ name = 'Ubuntu'; source = 'wsl'; id = '' }
@@ -24,6 +25,8 @@ Describe 'Get-RbAppPlan' {
         ($plan | Where-Object Name -eq 'Tailscale').Action | Should -Be 'install'
         ($plan | Where-Object Name -eq 'RustDesk').Action | Should -Be 'github'
         ($plan | Where-Object Name -eq 'Ubuntu').Action | Should -Be 'other'
+        ($plan | Where-Object Name -eq 'PowerShell 7').InstallerType | Should -Be 'wix'
+        ($plan | Where-Object Name -eq 'Git').InstallerType | Should -Be ''
     }
 }
 
