@@ -37,7 +37,7 @@ param([switch]$Apply)
 
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path (Split-Path -Parent $PSScriptRoot) 'modules\Rebuild.psm1') -Force
-if ($Apply) { Assert-RbAdmin }
+if ($Apply -and -not (Test-RbAdmin)) { Write-Output 'Not run: pc-upgrade -Apply needs administrator. Run it with sudo in front: sudo pc-upgrade -Apply'; exit 1 }
 
 # --- Check ------------------------------------------------------------------------------------
 $w = Get-RbWingetUpgrades

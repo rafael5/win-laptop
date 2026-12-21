@@ -83,6 +83,6 @@ if (Test-RbAdmin) {
     }
     else { Write-RbItem 'info' 'Windows has not measured a start-up yet' }
 }
-else { Write-RbItem 'skipped' 'Last start-up duration (needs an administrator window)' }
+else { Write-RbItem 'skipped' 'Last start-up duration (needs administrator: sudo pc-perf)' }
 
 if (Get-RbFailedCount) { exit 1 }

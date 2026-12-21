@@ -17,7 +17,7 @@ Commands that report whether the laptop is healthy, secure and reachable: ten re
 ## How every check behaves
 
 - Changes nothing, ever: a check has no `-Apply` (a test enforces it). Fixes go through the rebuild steps, the runbooks, or the two maintenance commands below.
-- Never elevates. A line that needs administrator prints `[skipped]` in a normal window.
+- Never elevates, and never fails for want of administrator. A line that needs it prints `[skipped]` in a normal window and names the `sudo` command that shows it. A command that needs it for everything (`pc-integrity`; `-Apply` of `pc-clean` and `pc-upgrade`) does nothing there: it prints one line, `Not run: ... Run it with sudo in front: sudo pc-...`, and exits with code 1.
 - Lines: `[ok]`, `[warn]`, `[failed]`, `[info]`, `[skipped]`; the drift check adds the steps' own `[change]`. The text of a line says what healthy looks like; a line that is not ok adds `(now: ...)`.
 - Exit code 1 if any line is `[failed]`, otherwise 0. `[warn]` never fails a command.
 - Never starts Ubuntu: Ubuntu is only asked when it already runs.

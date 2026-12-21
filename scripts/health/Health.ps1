@@ -60,7 +60,7 @@ if ($isAdmin) {
     try { & (Join-Path (Split-Path -Parent $PSScriptRoot) 'Invoke-Rebuild.ps1') -Step All | ForEach-Object { Show-Line ([string]$_) } }
     catch { Show-Line "  [failed] $($_.Exception.Message)" }
 }
-else { Show-Line '  [skipped] the laptop against the repo (needs an administrator window: pc-drift)' }
+else { Show-Line '  [skipped] the laptop against the repo (needs administrator: sudo pc-drift, or sudo pc-health for everything)' }
 
 Write-Output ''
 Write-Output "Summary: $($count.failed) failed, $($count.warn) warn, $($count.change) drifted, $($count.skipped) skipped, $($count.ok) ok"

@@ -40,7 +40,7 @@ Each line is one of:
 | `[failed]` | Fix it. The command's exit code is 1 |
 | `[change]` | From `pc-drift`: the laptop differs from the repo; re-apply that step ([README](README.md#how-to-run-a-step)). From `pc-upgrade` and `pc-clean`: what `-Apply` would do |
 | `[info]` | For your eyes; not judged |
-| `[skipped]` | Needs an administrator window, or Ubuntu isn't running |
+| `[skipped]` | Needs administrator (the line names the command: put `sudo` in front), or Ubuntu isn't running |
 
 What each command checks, exactly, is at the top of its script in `scripts/health/`.
 
@@ -60,7 +60,7 @@ To undo: Settings > System > About > Advanced system settings > Environment Vari
 
 | When | Run |
 | --- | --- |
-| Weekly, in an admin window | `pc-health` |
+| Weekly | `sudo pc-health` |
 | Something feels off, or from another machine | `pc-remote`, or `ssh dell-win11 pc-health` from minty (not elevated: the drift check is skipped) |
 | Monthly, in an admin window | `pc-upgrade`, then `pc-upgrade -Apply`; `pc-updates`, then Windows and Dell updates (`updates.md`); `pc-integrity`; `pc-clean` if `pc-disk` shows space worth having back |
 | After a Windows feature update | `pc-drift`, then re-apply steps that show `[change]` |
@@ -115,7 +115,7 @@ Edit the number in `config/health/settings.json`, run the command, commit. The n
 
 ## Watch out
 
-- In a normal window `pc-health` skips the drift check, the TPM line, Windows sign-in failures, the drive's wear and temperature, and the start-up time. The weekly run belongs in an admin window.
+- In a normal window `pc-health` skips the drift check, the TPM line, Windows sign-in failures, the drive's wear and temperature, and the start-up time. The weekly run is `sudo pc-health`.
 - `pc-clean -Apply` deletes for good. Look at its check first; it never touches the Recycle Bin, Downloads or `Windows.old`. In your home folder it deletes only `vf-*` folders untouched for `cleanTempDays` days (rename one to keep it), and in Ubuntu only old toolkit versions (decision 0022).
 - `pc-upgrade -Apply` over SSH or RustDesk: when Tailscale itself is upgraded the connection drops for a moment and comes back.
 - `pc-updates` asks Microsoft and winget, so it takes about half a minute and needs the network.
@@ -141,3 +141,4 @@ Edit the number in `config/health/settings.json`, run the command, commit. The n
 - The first admin run of `pc-integrity` found one damaged file in the component store (the 32-bit `Windows.UI.Xaml.dll`; sfc found the files in use intact). `DISM /Online /Cleanup-Image /RestoreHealth` is the repair.
 - `sudo DISM ...` typed directly fails at once with "Error: 31, An error occurred while creating the log file". DISM works under `sudo` when PowerShell passes its output on: `sudo powershell -NoProfile -Command "DISM /Online /Cleanup-Image /RestoreHealth | Out-Host"`. `pc-integrity` already runs DISM that way, so `sudo pc-integrity` is fine.
 - `pc-clean` took on the toolkit's leftovers (decision 0022).
+- No `pc-` command fails for want of administrator. Each either runs in a normal window and marks what it could not see `[skipped]`, naming the `sudo` command that shows it; or, when all of it needs administrator (`pc-integrity`, and `-Apply` of `pc-clean` and `pc-upgrade`), does nothing and prints one line, `Not run: ... Run it with sudo in front: sudo pc-...`, with exit code 1. Before this those three stopped with a PowerShell error.

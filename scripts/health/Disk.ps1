@@ -45,14 +45,14 @@ foreach ($v in @(Get-Volume | Where-Object { $_.DriveLetter -and "$($_.DriveType
         $dirty = (Invoke-RbNative 'fsutil.exe' @('dirty', 'query', "$($v.DriveLetter):")).Output -join ' '
         Write-RbCheck ($dirty -match 'NOT Dirty') "$name file system not marked dirty" -Else 'warn' -Now 'dirty: Windows will check it at the next restart'
     }
-    else { Write-RbItem 'skipped' "$name file system not marked dirty (needs an administrator window)" }
+    else { Write-RbItem 'skipped' "$name file system not marked dirty (needs administrator: sudo pc-disk)" }
 }
 
 # --- Drives -----------------------------------------------------------------------------------
 foreach ($d in @(Get-PhysicalDisk)) {
     $name = "Drive $($d.FriendlyName)"
     Write-RbCheck ("$($d.HealthStatus)" -eq 'Healthy' -and "$($d.OperationalStatus)" -eq 'OK') "$name healthy" -Now "$($d.HealthStatus), $($d.OperationalStatus)"
-    if (-not $admin) { Write-RbItem 'skipped' "$name wear, temperature and errors (needs an administrator window)"; continue }
+    if (-not $admin) { Write-RbItem 'skipped' "$name wear, temperature and errors (needs administrator: sudo pc-disk)"; continue }
     $c = $d | Get-StorageReliabilityCounter
     if ($null -ne $c.Wear) { Write-RbCheck ($c.Wear -le $cfg.ssdWearWarnPercent) "$name wear $($c.Wear)% of its rated life (warns above $($cfg.ssdWearWarnPercent)%)" -Else 'warn' }
     if ($c.Temperature) { Write-RbCheck ($c.Temperature -le $cfg.ssdTempWarnC) "$name temperature $($c.Temperature) C (warns above $($cfg.ssdTempWarnC))" -Else 'warn' }

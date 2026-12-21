@@ -39,7 +39,7 @@ param([switch]$Apply)
 
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path (Split-Path -Parent $PSScriptRoot) 'modules\Rebuild.psm1') -Force
-if ($Apply) { Assert-RbAdmin }
+if ($Apply -and -not (Test-RbAdmin)) { Write-Output 'Not run: pc-clean -Apply needs administrator. Run it with sudo in front: sudo pc-clean -Apply'; exit 1 }
 $admin = Test-RbAdmin
 $days = [int](Get-RbHealthSettings).cleanTempDays
 
@@ -52,7 +52,7 @@ $doCache = Join-Path $env:SystemRoot 'ServiceProfiles\NetworkService\AppData\Loc
 # --- Check ------------------------------------------------------------------------------------
 $temps = @(, @($userTemp, 'Your temp files'))
 if ($admin) { $temps += , @($winTemp, 'Windows temp files') }
-else { Write-RbItem 'skipped' 'Windows temp files, the Delivery Optimization cache and old components (need an administrator window)' }
+else { Write-RbItem 'skipped' 'Windows temp files, the Delivery Optimization cache and old components (need administrator: sudo pc-clean)' }
 foreach ($t in $temps) {
     $mb = Get-RbFolderMB -Path $t[0] -Days $days
     if ($mb -gt 0) { Write-RbItem 'change' "$($t[1]) older than $days days: $mb MB to free" }

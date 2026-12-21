@@ -31,7 +31,7 @@ param()
 
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path (Split-Path -Parent $PSScriptRoot) 'modules\Rebuild.psm1') -Force
-Assert-RbAdmin
+if (-not (Test-RbAdmin)) { Write-Output 'Not run: pc-integrity needs administrator. Run it with sudo in front: sudo pc-integrity'; exit 1 }
 
 $re = (Invoke-RbNative 'reagentc.exe' @('/info')).Output -join ' '
 $reNow = 'reagentc gave no status'

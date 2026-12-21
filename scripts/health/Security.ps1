@@ -70,7 +70,7 @@ if ($admin) {
     $tpm = Get-Tpm
     Write-RbCheck ($tpm.TpmPresent -and $tpm.TpmReady) 'TPM present and ready'
 }
-else { Write-RbItem 'skipped' 'TPM present and ready (needs an administrator window)' }
+else { Write-RbItem 'skipped' 'TPM present and ready (needs administrator: sudo pc-security)' }
 
 # --- Attack surface reduction: 1121 blocked, 1122 audited --------------------------------------
 $asr = Get-RbEvents @{ LogName = $defenderLog; Id = 1121, 1122; StartTime = $since }
@@ -96,6 +96,6 @@ if ($admin) {
     $win = Get-RbEvents @{ LogName = 'Security'; Id = 4625; StartTime = $since }
     Write-RbCheck ($win.Count -le $max) "Failed Windows sign-ins in $days days: $($win.Count) (warns above $max)" -Else 'warn'
 }
-else { Write-RbItem 'skipped' 'Failed Windows sign-ins (needs an administrator window)' }
+else { Write-RbItem 'skipped' 'Failed Windows sign-ins (needs administrator: sudo pc-security)' }
 
 if (Get-RbFailedCount) { exit 1 }
