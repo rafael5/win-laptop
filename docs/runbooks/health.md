@@ -82,7 +82,7 @@ To undo: Settings > System > About > Advanced system settings > Environment Vari
 | `pc-disk`, Ubuntu's disk file much larger than its contents | "Compact Ubuntu's disk file" below |
 | `pc-perf`, memory or processor | The `[info]` lines name the programs. `vmmemWSL` is Ubuntu: its limit is `config/wsl/.wslconfig` (`wsl-vista.md`) |
 | `pc-perf`, battery below the limit | The laptop lives on AC power, so a worn battery only matters in a power cut or on the road. Replace it, or lower `batteryMinPercent` on purpose |
-| `pc-integrity`, `[failed]` | In an admin window, in this order: `DISM /Online /Cleanup-Image /RestoreHealth`, then `sfc /scannow`, restart, `pc-integrity` again |
+| `pc-integrity`, `[failed]` | In an admin window, in this order: `DISM /Online /Cleanup-Image /RestoreHealth`, then `sfc /scannow`, restart, `pc-integrity` again. From a normal window DISM needs this form: `sudo powershell -NoProfile -Command "DISM /Online /Cleanup-Image /RestoreHealth | Out-Host"` (Lessons, 2026-12-21) |
 | `pc-integrity`, file system has errors | Make sure the backup is current, then in an admin window `Repair-Volume -DriveLetter C -SpotFix` (fixes what the scan logged, in seconds); if it still fails, `chkdsk C: /f` and restart (the laptop is unreachable while it runs). Then `pc-disk`: errors that come back mean the drive is failing |
 | `pc-integrity`, recovery environment not enabled | In an admin window `reagentc /enable`, then `pc-integrity` again. A Windows feature update can leave it off |
 | `pc-events`, `[failed]` | Blue screen, disk or hardware error: read the events (command at the top of `scripts/health/Events.ps1`), run step Firmware for Dell updates, and make sure the backup is current (backup and restore spec) |
@@ -116,7 +116,7 @@ Edit the number in `config/health/settings.json`, run the command, commit. The n
 ## Watch out
 
 - In a normal window `pc-health` skips the drift check, the TPM line, Windows sign-in failures, the drive's wear and temperature, and the start-up time. The weekly run belongs in an admin window.
-- `pc-clean -Apply` deletes for good. Look at its check first; it never touches the Recycle Bin, Downloads or `Windows.old`. In your home folder it deletes only `vf-*` folders untouched for `cleanTempDays` days (rename one to keep it), and in Ubuntu only old toolkit versions (decision 0021).
+- `pc-clean -Apply` deletes for good. Look at its check first; it never touches the Recycle Bin, Downloads or `Windows.old`. In your home folder it deletes only `vf-*` folders untouched for `cleanTempDays` days (rename one to keep it), and in Ubuntu only old toolkit versions (decision 0022).
 - `pc-upgrade -Apply` over SSH or RustDesk: when Tailscale itself is upgraded the connection drops for a moment and comes back.
 - `pc-updates` asks Microsoft and winget, so it takes about half a minute and needs the network.
 - Ubuntu is only looked into when it already runs; the checks never start it.
@@ -135,3 +135,9 @@ Edit the number in `config/health/settings.json`, run the command, commit. The n
 - Three checks added: the clock (`pc-remote`), and the file system scan and the recovery environment (`pc-integrity`). The scan went into `pc-integrity`, not `pc-disk`, because it takes minutes and needs administrator, and `pc-disk` runs in the weekly `pc-health`.
 - The Windows Time service is stopped most of the time (start type Manual; a weekly task starts it), so `w32tm /query /status` fails. `w32tm /stripchart` asks a time server directly and needs neither the service nor administrator.
 - `reagentc /info` needs administrator.
+
+## Lessons (2026-12-21)
+
+- The first admin run of `pc-integrity` found one damaged file in the component store (the 32-bit `Windows.UI.Xaml.dll`; sfc found the files in use intact). `DISM /Online /Cleanup-Image /RestoreHealth` is the repair.
+- `sudo DISM ...` typed directly fails at once with "Error: 31, An error occurred while creating the log file". DISM works under `sudo` when PowerShell passes its output on: `sudo powershell -NoProfile -Command "DISM /Online /Cleanup-Image /RestoreHealth | Out-Host"`. `pc-integrity` already runs DISM that way, so `sudo pc-integrity` is fine.
+- `pc-clean` took on the toolkit's leftovers (decision 0022).

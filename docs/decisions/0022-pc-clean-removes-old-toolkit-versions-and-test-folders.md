@@ -1,7 +1,7 @@
-# 0021: pc-clean removes old toolkit versions and old release-test folders
+# 0022: pc-clean removes old toolkit versions and old release-test folders
 
 Date: 2026-12-21
-Status: accepted (widens what `pc-clean` deletes in decision 0013)
+Status: accepted (widens what `pc-clean` deletes in decision 0013). First filed as 0021, the same number as the `pc-upgrade` rename made the same day; renumbered 0022.
 
 ## Context
 

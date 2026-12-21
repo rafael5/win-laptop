@@ -13,7 +13,7 @@
       - the Delivery Optimization cache (pieces of updates Windows keeps to share)
       - superseded Windows components: DISM /Online /Cleanup-Image /StartComponentCleanup
         (several minutes). Installed updates stay removable: no /ResetBase.
-      - old vista-forge toolkit versions (decision 0021): on Windows the numbered folders
+      - old vista-forge toolkit versions (decision 0022): on Windows the numbered folders
         under %LOCALAPPDATA%\vista-forge-toolkit other than the one on the user Path; in
         Ubuntu, if it runs, those under ~/vista-forge-toolkit other than the one the link
         'current' points to. If the version in use can't be told, none is deleted.
