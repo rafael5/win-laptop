@@ -9,7 +9,7 @@ Rules for Claude Code working in this repo are in `CLAUDE.md`.
 - **Do something on the laptop** (re-harden, add an app or SSH key, update, change a setting): find its runbook in [`docs/runbooks/README.md`](docs/runbooks/README.md). Every change goes through a runbook (decision 0011).
 - **Check the laptop** (healthy, secure, reachable, up to date): `pc-health`, from any folder ([`docs/runbooks/health.md`](docs/runbooks/health.md)).
 - **Build a new or wiped laptop** (migration): [`docs/runbooks/new-machine.md`](docs/runbooks/new-machine.md).
-- **Where the current install stands:** [`docs/runbooks/install-log-2026-12.md`](docs/runbooks/install-log-2026-12.md).
+- **Where the current install stands:** [`docs/runbooks/install-log-2026-12.md`](docs/runbooks/install-log-2026-12.md); open items since then are in the Routine table of [`docs/runbooks/README.md`](docs/runbooks/README.md#routine).
 
 ## Layout
 

@@ -12,7 +12,7 @@ Citrix Workspace (`apps.md`) opens the VA desktop with the PIV card. Its install
 - **No telemetry:** Citrix's documented switches (data collection page, 2610): `Enable_CEIP` 0 (both registry views), `DisableHeartbeat` 1, `SendPublicIPAddress` `false` (HRD-T36 to T39).
 - **No self-update:** the updater service `CWAUpdaterService` is disabled (HRD-S34); winget and `pc-upgrade` update Citrix like every other app. Citrix documents no registry switch for this, only an install or updater option and a Group Policy template.
 - **No App Protection:** its service and drivers are disabled (HRD-S35 to S38).
-- **No Zoom or Teams VDI plugins:** uninstalled by hand (`apps.md`, By hand, once).
+- **No Zoom or Teams VDI plugins:** uninstalled by hand (`apps.md`, By hand, once), with the two Teams packages (`Microsoft.Teams.SlimCoreVdi*`) the Teams plugin brings.
 
 ## Why
 
