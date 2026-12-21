@@ -125,7 +125,7 @@ Edit the number in `config/health/settings.json`, run the command, commit. The n
 ## Lessons (2026-12-14, first run)
 
 - The lid setting is hidden from `powercfg /query`; `/qh` shows it.
-- In ASR events, `Path` is the program that was stopped and `Process Name` what it reached for.
+- In ASR events, `Path` is the program that was stopped and `Process Name` what it reached for. `pc-security` puts each rule's events on one line, so every toolkit version's folder counts towards the same line; the runbook query in `hardening.md` lists them one by one.
 - The battery held 39% of its design capacity (15,914 of 41,165 mWh) on the first `pc-perf` run: it warns until the battery is replaced or the limit changed.
 - `sfc` writes UTF-16; `pc-integrity` strips the NUL characters before reading its verdict.
 - The first week's logs still hold the install's noise (services failing to start on 2026-12-12 and 13, a shadow copy limit, Store installs retried): the service-failure warning clears once those are older than `eventDays`.

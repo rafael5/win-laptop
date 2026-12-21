@@ -10,7 +10,8 @@
         last quick scan, detections in the last days
       - Firewall on for all three profiles; every network except Tailscale is Public
       - Secure Boot, BitLocker on C:, TPM (admin)
-      - Attack surface reduction: what the rules blocked or audited (docs/runbooks/hardening.md)
+      - Attack surface reduction: what the rules blocked or audited, one line per rule
+        (docs/runbooks/hardening.md)
       - Failed sign-ins: SSH, and Windows (admin: the Security log)
 
     The settings themselves (UAC, policies, ASR rule modes, services) are step Harden's:
@@ -73,19 +74,35 @@ if ($admin) {
 else { Write-RbItem 'skipped' 'TPM present and ready (needs administrator: sudo pc-security)' }
 
 # --- Attack surface reduction: 1121 blocked, 1122 audited --------------------------------------
-$asr = Get-RbEvents @{ LogName = $defenderLog; Id = 1121, 1122; StartTime = $since }
+# One line per rule and outcome, so a new toolkit version in a new folder joins its rule's line
+# instead of adding lines. Rule names come from the hardening settings file.
 # In these events 'Path' is the program that was stopped and 'Process Name' what it reached for.
-$lines = foreach ($e in $asr) {
+$asr = Get-RbEvents @{ LogName = $defenderLog; Id = 1121, 1122; StartTime = $since }
+$ruleNames = @{}
+foreach ($s in (ConvertFrom-Json -InputObject ([System.IO.File]::ReadAllText((Get-RbConfigPath 'hardening\settings.json'))))) {
+    if ($s.id -like 'HRD-A*') { $ruleNames["$($s.name)".ToLower()] = "$($s.id) ($($s.setting -replace '^ASR \w+: ', ''))" }
+}
+$hits = foreach ($e in $asr) {
     $kind = 'audited'
     if ($e.Id -eq 1121) { $kind = 'blocked' }
     $rule = '?'; $proc = '?'; $path = '?'
-    if ($e.Message -match '(?m)^\s*ID:\s*(\S+)') { $rule = $Matches[1] }
+    if ($e.Message -match '(?m)^\s*ID:\s*(\S+)') { $rule = $Matches[1].ToLower() }
     if ($e.Message -match '(?m)^\s*Process Name:\s*(.+?)\s*$') { $proc = $Matches[1] }
     if ($e.Message -match '(?m)^\s*Path:\s*(.+?)\s*$') { $path = $Matches[1] }
-    "$kind by rule $rule`: $path -> $proc"
+    [pscustomobject]@{ Key = "$kind $rule"; Kind = $kind; Rule = $rule; Path = $path; Proc = $proc }
 }
-if (@($lines).Count -eq 0) { Write-RbItem 'info' "Attack surface reduction: nothing blocked or audited in $days days" }
-foreach ($g in @($lines | Group-Object | Sort-Object Name)) { Write-RbItem 'info' "Attack surface reduction, $($g.Count)x $($g.Name)" }
+if (@($hits).Count -eq 0) { Write-RbItem 'info' "Attack surface reduction: nothing blocked or audited in $days days" }
+foreach ($g in @($hits | Group-Object Key | Sort-Object Name)) {
+    $first = $g.Group[0]   # events come newest first
+    $rule = $first.Rule
+    if ($ruleNames.ContainsKey($rule)) { $rule = $ruleNames[$rule] }
+    $programs = (@($g.Group | ForEach-Object { Split-Path -Leaf $_.Path }) | Sort-Object -Unique) -join ', '
+    $targets = (@($g.Group | ForEach-Object { Split-Path -Leaf $_.Proc }) | Sort-Object -Unique) -join ', '
+    $folders = @($g.Group | ForEach-Object { Split-Path -Parent $_.Path } | Sort-Object -Unique)
+    $where = "in $(Split-Path -Parent $first.Path)"
+    if ($folders.Count -gt 1) { $where = "$($folders.Count) folders, latest $(Split-Path -Parent $first.Path)" }
+    Write-RbItem 'info' "Attack surface reduction, $($g.Count)x $($first.Kind) by rule $rule`: $programs -> $targets ($where)"
+}
 
 # --- Failed sign-ins --------------------------------------------------------------------------
 $max = [int]$cfg.failedSignInsWarn
