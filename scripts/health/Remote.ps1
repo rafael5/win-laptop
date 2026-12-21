@@ -10,11 +10,13 @@
       - sshd listening on 22, RustDesk on 21118
       - Ubuntu running (task Start Ubuntu) and its sshd active (port 2222)
       - power: on AC power; on AC the laptop never sleeps and the lid does nothing
+      - clock: within clockOffsetWarnSeconds of internet time (w32tm asks time.windows.com
+        once; a clock far off breaks Tailscale, SSH and HTTPS)
 
     Ubuntu is only looked into when it already runs: asking a stopped distro would start it.
     That the firewall rules allow the tailnet only is checked by steps Ssh and Harden (pc-drift).
 
-    Config:  config/health/settings.json (tailscaleKeyWarnDays)
+    Config:  config/health/settings.json (tailscaleKeyWarnDays, clockOffsetWarnSeconds)
     Needs:   nothing
     Spec:    docs/specs/health-checks.md
     Runbook: docs/runbooks/health.md; fixes are in remote-access.md, ssh.md and wsl-vista.md
@@ -84,5 +86,14 @@ $sleep = Get-AcPowerIndex 'SUB_SLEEP' 'STANDBYIDLE'
 Write-RbCheck ($sleep -eq 0) 'On AC power the laptop never sleeps (HRD-P13)' -Now "$sleep seconds"
 $lid = Get-AcPowerIndex 'SUB_BUTTONS' 'LIDACTION'
 Write-RbCheck ($lid -eq 0) 'On AC power closing the lid does nothing (HRD-P12)' -Now "action $lid"
+
+# --- Clock ------------------------------------------------------------------------------------
+# One NTP sample, read only; works in a normal window and with the Windows Time service stopped.
+$w = (Invoke-RbNative 'w32tm.exe' @('/stripchart', '/computer:time.windows.com', '/samples:1', '/dataonly')).Output -join ' '
+if ($w -match ',\s*([+-]\d+\.\d+)s') {
+    $off = [Math]::Round([Math]::Abs([double]$Matches[1]), 1)
+    Write-RbCheck ($off -le $cfg.clockOffsetWarnSeconds) "Clock within $($cfg.clockOffsetWarnSeconds) seconds of internet time (off by $off)" -Else 'warn'
+}
+else { Write-RbItem 'skipped' "Clock within $($cfg.clockOffsetWarnSeconds) seconds of internet time (time.windows.com did not answer)" }
 
 if (Get-RbFailedCount) { exit 1 }

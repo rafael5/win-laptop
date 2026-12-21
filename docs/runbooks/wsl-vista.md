@@ -51,3 +51,4 @@ Accounts (bottom left) > Backup and Sync Settings; sign in. Then run **WSL: Conn
 
 - 2026-12-12: the first VistA setup was killed while VistA started (exit code 137, out of memory); running the step again finished it.
 - 2026-12-13: starting Ubuntu at boot instead of sign-in was looked at and left out (decision 0010): the task would have to store the Windows password, or use a logon type in which WSL is unreliable.
+- 2026-12-21: the toolkit's installer keeps every older version. The old versions (Windows and Ubuntu) and a week-old `vf-*` release-test folder are now deleted by `pc-clean -Apply` (decision 0021, `health.md`). Walk-through output in the home folder (`vista-patches`, `zzloop`, `user-card`, loose scripts) is disposable too, but is deleted by hand: `pc-clean` does not match those names.

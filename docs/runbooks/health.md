@@ -14,7 +14,7 @@ Commands that look at the laptop and say what needs attention. Ten only check an
 | Command | Answers | Admin |
 | --- | --- | --- |
 | `pc-health` | Everything below, with one summary line | best with |
-| `pc-remote` | Can the laptop be reached, and will it stay reachable? Tailscale, sshd, RustDesk, Ubuntu, power | no |
+| `pc-remote` | Can the laptop be reached, and will it stay reachable? Tailscale, sshd, RustDesk, Ubuntu, power, clock | no |
 | `pc-security` | Is protection on, and has anything tripped it? Defender, firewall, Secure Boot, BitLocker, ASR events, failed sign-ins | partly |
 | `pc-exposure` | Is anything listening, starting or holding admin rights that the repo doesn't list? | no |
 | `pc-updates` | What is waiting: Windows, apps (winget), Ubuntu packages; is a restart due? | no |
@@ -22,14 +22,14 @@ Commands that look at the laptop and say what needs attention. Ten only check an
 | `pc-disk` | Is the disk healthy, how full is it, and where is the space going? | partly |
 | `pc-perf` | Is the laptop under pressure right now (memory, processor), and is the battery worn? | partly |
 | `pc-drift` | Does the laptop still match the repo? Same as `.\scripts\Invoke-Rebuild.ps1 -Step All` | yes |
-| `pc-integrity` | Are Windows' own files intact (sfc, DISM)? 5 to 15 minutes; not part of `pc-health` | yes |
+| `pc-integrity` | Are Windows' own files intact (sfc, DISM), is the file system free of errors (chkdsk's online scan), and is the recovery environment enabled? 5 to 15 minutes; not part of `pc-health` | yes |
 
 **These two change the laptop, with `-Apply` only.** Without it they list what they would do:
 
 | Command | With `-Apply` (admin) |
 | --- | --- |
 | `pc-update` | Upgrades the apps (`winget upgrade --all`), updates Defender's signatures, opens Windows Update. Then run `pc-drift` |
-| `pc-clean` | Deletes temp files older than 7 days, the Delivery Optimization cache and superseded Windows components. For good, not to the Recycle Bin |
+| `pc-clean` | Deletes temp files older than 7 days, the Delivery Optimization cache, superseded Windows components, old vista-forge toolkit versions (Windows, and Ubuntu if it runs) and `vf-*` release-test folders untouched for 7 days. For good, not to the Recycle Bin |
 
 Each line is one of:
 
@@ -71,6 +71,7 @@ To undo: Settings > System > About > Advanced system settings > Environment Vari
 | Line from | Do |
 | --- | --- |
 | `pc-remote` | Tailscale and RustDesk: `remote-access.md`. sshd: `ssh.md`. Ubuntu not running: sign in once, or start the task `Start Ubuntu` (`wsl-vista.md`). Power: `pc-drift`, then step Harden |
+| `pc-remote`, clock off | Settings > Time & language > Date & time > **Sync now**. Windows syncs by itself about weekly (task `SynchronizeTime`); a clock that keeps drifting points at the CMOS battery |
 | `pc-security`, Defender or firewall off | Windows Security shows what turned it off; then `pc-drift` and step Harden (`hardening.md`) |
 | `pc-security`, ASR lines | `hardening.md`, "Review the ASR audit log". One `svchost.exe -> lsass.exe` block per boot is normal |
 | `pc-security`, failed sign-ins above the limit | Only tailnet devices can reach SSH: find which one (`Get-WinEvent -LogName OpenSSH/Operational`), and check the Tailscale access rules (`remote-access.md`) |
@@ -82,6 +83,8 @@ To undo: Settings > System > About > Advanced system settings > Environment Vari
 | `pc-perf`, memory or processor | The `[info]` lines name the programs. `vmmemWSL` is Ubuntu: its limit is `config/wsl/.wslconfig` (`wsl-vista.md`) |
 | `pc-perf`, battery below the limit | The laptop lives on AC power, so a worn battery only matters in a power cut or on the road. Replace it, or lower `batteryMinPercent` on purpose |
 | `pc-integrity`, `[failed]` | In an admin window, in this order: `DISM /Online /Cleanup-Image /RestoreHealth`, then `sfc /scannow`, restart, `pc-integrity` again |
+| `pc-integrity`, file system has errors | Make sure the backup is current, then in an admin window `Repair-Volume -DriveLetter C -SpotFix` (fixes what the scan logged, in seconds); if it still fails, `chkdsk C: /f` and restart (the laptop is unreachable while it runs). Then `pc-disk`: errors that come back mean the drive is failing |
+| `pc-integrity`, recovery environment not enabled | In an admin window `reagentc /enable`, then `pc-integrity` again. A Windows feature update can leave it off |
 | `pc-events`, `[failed]` | Blue screen, disk or hardware error: read the events (command at the top of `scripts/health/Events.ps1`), run step Firmware for Dell updates, and make sure the backup is current (backup and restore spec) |
 | `pc-drift`, `[change]` | Re-apply that step |
 
@@ -108,12 +111,12 @@ In diskpart: `select vdisk file="<path>"`, `compact vdisk`, `exit`. Then start U
 
 ## Change a threshold
 
-Edit the number in `config/health/settings.json`, run the command, commit. The names: `eventDays` (how far back the logs are read), `signatureMaxAgeDays`, `quickScanMaxAgeDays`, `updateMaxAgeDays`, `failedSignInsWarn`, `appCrashesWarn`, `stabilityMin`, `tailscaleKeyWarnDays`, `diskFreeWarnPercent`, `diskFreeFailPercent`, `ssdWearWarnPercent`, `ssdTempWarnC`, `wslSlackWarnGB`, `uptimeWarnDays`, `memoryWarnPercent`, `cpuWarnPercent`, `batteryMinPercent`, `bootWarnSeconds`, `cleanTempDays`.
+Edit the number in `config/health/settings.json`, run the command, commit. The names: `eventDays` (how far back the logs are read), `signatureMaxAgeDays`, `quickScanMaxAgeDays`, `updateMaxAgeDays`, `failedSignInsWarn`, `appCrashesWarn`, `stabilityMin`, `tailscaleKeyWarnDays`, `clockOffsetWarnSeconds`, `diskFreeWarnPercent`, `diskFreeFailPercent`, `ssdWearWarnPercent`, `ssdTempWarnC`, `wslSlackWarnGB`, `uptimeWarnDays`, `memoryWarnPercent`, `cpuWarnPercent`, `batteryMinPercent`, `bootWarnSeconds`, `cleanTempDays`.
 
 ## Watch out
 
 - In a normal window `pc-health` skips the drift check, the TPM line, Windows sign-in failures, the drive's wear and temperature, and the start-up time. The weekly run belongs in an admin window.
-- `pc-clean -Apply` deletes for good. Look at its check first; it never touches the Recycle Bin, Downloads, `Windows.old` or Ubuntu.
+- `pc-clean -Apply` deletes for good. Look at its check first; it never touches the Recycle Bin, Downloads or `Windows.old`. In your home folder it deletes only `vf-*` folders untouched for `cleanTempDays` days (rename one to keep it), and in Ubuntu only old toolkit versions (decision 0021).
 - `pc-update -Apply` over SSH or RustDesk: when Tailscale itself is upgraded the connection drops for a moment and comes back.
 - `pc-updates` asks Microsoft and winget, so it takes about half a minute and needs the network.
 - Ubuntu is only looked into when it already runs; the checks never start it.
@@ -126,3 +129,9 @@ Edit the number in `config/health/settings.json`, run the command, commit. The n
 - The battery held 39% of its design capacity (15,914 of 41,165 mWh) on the first `pc-perf` run: it warns until the battery is replaced or the limit changed.
 - `sfc` writes UTF-16; `pc-integrity` strips the NUL characters before reading its verdict.
 - The first week's logs still hold the install's noise (services failing to start on 2026-12-12 and 13, a shadow copy limit, Store installs retried): the service-failure warning clears once those are older than `eventDays`.
+
+## Lessons (2026-12-20)
+
+- Three checks added: the clock (`pc-remote`), and the file system scan and the recovery environment (`pc-integrity`). The scan went into `pc-integrity`, not `pc-disk`, because it takes minutes and needs administrator, and `pc-disk` runs in the weekly `pc-health`.
+- The Windows Time service is stopped most of the time (start type Manual; a weekly task starts it), so `w32tm /query /status` fails. `w32tm /stripchart` asks a time server directly and needs neither the service nor administrator.
+- `reagentc /info` needs administrator.

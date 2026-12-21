@@ -7,6 +7,7 @@
   "appCrashesWarn": 5,
   "stabilityMin": 5,
   "tailscaleKeyWarnDays": 30,
+  "clockOffsetWarnSeconds": 30,
   "diskFreeWarnPercent": 15,
   "diskFreeFailPercent": 5,
   "ssdWearWarnPercent": 80,
