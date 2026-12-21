@@ -9,7 +9,7 @@ The apps on the laptop, and the bundled Store apps taken off it. Rebuild step **
 | Needs | the repo cloned (`new-machine.md`, section 4) |
 | Spec | rebuild module spec |
 
-Installs Windows Terminal, PowerShell 7, Claude Code, Firefox, Git, GitHub CLI, VS Code, WSL, Tailscale, RustDesk, 7-Zip, Proton Pass, Dell Command | Update, StartAllBack, XMeters and Yazi, the terminal tools (bat, btop, dust, eza, fastfetch, fd, fzf, jq, micro, Oh My Posh, Poppler, ripgrep, zoxide) and the JetBrainsMono Nerd Font, and removes the bundled extras for all users and from the Windows image. RustDesk isn't in winget: the step installs the latest `.msi` from its GitHub releases.
+Installs Windows Terminal, PowerShell 7, Claude Code, Firefox and PWAsForFirefox (`firefoxpwa`), Git, GitHub CLI, VS Code, WSL, Tailscale, RustDesk, 7-Zip, Proton Pass, Dell Command | Update, StartAllBack, XMeters and Yazi, the terminal tools (bat, btop, dust, eza, fastfetch, fd, fzf, jq, micro, Oh My Posh, Poppler, ripgrep, zoxide) and the JetBrainsMono Nerd Font, and removes the bundled extras for all users and from the Windows image. RustDesk isn't in winget: the step installs the latest `.msi` from its GitHub releases.
 
 ## Run
 
@@ -27,6 +27,7 @@ The check lists Ubuntu as `[other]`: `wsl-vista.md` installs it.
 
 - **GitHub CLI:** `gh auth login`, then `gh auth setup-git` (lets git push to GitHub).
 - **Firefox as the default browser:** Settings, Apps, Default apps, Firefox, **Set default** (or `start ms-settings:defaultapps`). Windows protects this choice from scripts, so it stays a by-hand step; do it again in each account. Edge stays installed but is never the default (hardening spec).
+- **PWAsForFirefox extension:** winget installs only the native part (`filips.FirefoxPWA`, the `firefoxpwa` command); in Firefox, add the extension from https://addons.mozilla.org/firefox/addon/pwas-for-firefox/, then follow its set-up page (it finds the native part and installs its Firefox runtime). Then `firefoxpwa --version` shows the installed version.
 - **PSFzf and Terminal-Icons modules** (fzf's keys in PowerShell; icons in `ls`; not winget packages): in PowerShell 7, `Install-Module PSFzf, Terminal-Icons -Scope CurrentUser`.
 - **Pester** (runs the repo's tests in `tests/`; Windows' own Pester 3.4 is too old for them): in PowerShell 7, `Install-Module Pester -MinimumVersion 5.5.0 -Scope CurrentUser -Force -SkipPublisherCheck`. Then, in the repo folder, `Invoke-Pester tests`: every line `[+]`, "Failed: 0". Run it after changing a script or a config file (decision 0014: by hand, no CI).
 - **PowerShell profile:** in PowerShell 7, `New-Item -ItemType Directory -Force (Split-Path $PROFILE); Copy-Item config\powershell\profile.ps1 $PROFILE`, then open a new window. It adds the Oh My Posh prompt (folder, git branch and status, time of the last command), icons in `ls` (Terminal-Icons), `ll`, `la` and `l` (Linux-style file lists through eza; `ls` itself is unchanged, decision 0018), `y` (opens Yazi and leaves the shell in the folder it was in on quit), `z` and `zi` (zoxide), Ctrl+T and Ctrl+R (fzf), Tab as a menu, and the `x` commands below. Windows PowerShell 5.1 is left without it: its execution policy (Restricted, the Windows default) blocks profiles. PowerShell 7 has its own policy, RemoteSigned (the `.msi`'s default), which lets the profile and local scripts run.
@@ -64,7 +65,7 @@ Windows Terminal: default profile PowerShell (7), font JetBrainsMono NF for ever
 Nothing here is installed by step Apps, and a rebuild gets each one from what brings it:
 
 - **Part of Windows:** Microsoft Edge (kept, never the default browser), OneDrive (kept, sync blocked by hardening), App Installer (winget), the Store and the bundled apps not in `config/appx-remove.json`.
-- **Brought by other apps:** .NET Desktop Runtime 10, Visual C++ runtimes, Windows App Runtime, UI.Xaml; Mozilla Maintenance Service (Firefox).
+- **Brought by other apps:** .NET Desktop Runtime 10, Visual C++ runtimes (also a winget dependency of `filips.FirefoxPWA`), Windows App Runtime, UI.Xaml; Mozilla Maintenance Service (Firefox).
 - **Dell and Intel drivers and services** (Dell Command | Update, `updates.md`): Dell Core Services, Dell Active Pen Service, SupportAssist OS Recovery plugin, Intel Serial IO, Intel Graphics Software, Thunderbolt Control Center.
 - **vista-forge toolkit** (`wsl-vista.md`, step VistaForge): on the user Path.
 
@@ -119,3 +120,4 @@ Every terminal tool has a name that says what it does, behind one prefix (decisi
 - 2026-12-20: the step fixed the same day (decision 0020): `-Apply` no longer demands an administrator window; it installs what the window allows and says what is left. Firefox added to `config/apps.json` as winget `Mozilla.Firefox`; the Store copy (162.0.1, not signed in to Sync) was removed by hand with `Get-AppxPackage Mozilla.Firefox | Remove-AppxPackage` after its profile was copied to `%APPDATA%\Mozilla\Firefox`. The `python` Store stubs are left as they are: this laptop tests code written on the Linux Mint server, and needs no Python of its own for now.
 - 2026-12-20: an audit of the runbooks against the laptop found three Yazi and editor settings made by hand on 2026-12-15 and never recorded: the user variables `YAZI_FILE_ONE` and `EDITOR`, and `yazi.toml` (now under By hand, once). A leftover `yazi.toml.bak` beside it, an earlier draft that Yazi did not read, was deleted. Apps, modules, both PowerShells' profiles and policies, the Terminal settings and the winget pin all matched what is written here.
 - 2026-12-20: Pester installed for PowerShell 7 (6.3.0: `-MinimumVersion 5.5.0` takes the newest). The tests, never run on this laptop before, passed 33 of 33 in PowerShell 7, and in Windows PowerShell 5.1 with the same module loaded by its path (`Import-Module $HOME\Documents\PowerShell\Modules\Pester\6.3.0\Pester.psd1`).
+- 2026-12-21: PWAsForFirefox added to `config/apps.json` as winget `filips.FirefoxPWA` (an `.msi`; 2.21.0 the latest when added). Like every entry it has no version, so `-Apply` installs the latest and `pc-update` keeps it current. The browser extension is a by-hand step (By hand, once).

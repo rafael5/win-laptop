@@ -60,6 +60,12 @@
     "purpose": "web browser; Mozilla's own installer, not the Store package (decision 0020)"
   },
   {
+    "name": "Firefox PWA",
+    "source": "winget",
+    "id": "filips.FirefoxPWA",
+    "purpose": "installs websites as standalone apps from Firefox (PWAsForFirefox); the native part, the browser extension is added by hand"
+  },
+  {
     "name": "fzf",
     "source": "winget",
     "id": "junegunn.fzf",
