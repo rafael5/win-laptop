@@ -25,11 +25,14 @@ if (Get-Module -ListAvailable Terminal-Icons) {
 }
 
 # ll, la, l: Linux-style file lists (eza) under new names; ls itself is left alone, so
-# scripts that use ls still get Get-ChildItem (decision 0018)
+# scripts that use ls still get Get-ChildItem (decision 0018).
+# cl, cla: clear the screen, then l or l -a. New names: cls and clear stay Clear-Host (decision 0025)
 if (Get-Command eza -ErrorAction SilentlyContinue) {
     function ll { eza -l --git --icons --group-directories-first @args }
     function la { eza -la --git --icons --group-directories-first @args }
     function l  { eza --icons --group-directories-first @args }
+    function cl  { Clear-Host; eza --icons --group-directories-first @args }
+    function cla { Clear-Host; eza -a --icons --group-directories-first @args }
 }
 
 # zoxide: "z <part of folder name>" jumps to a folder you use often, "zi" picks from a list

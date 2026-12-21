@@ -45,7 +45,7 @@
     "name": "eza",
     "source": "winget",
     "id": "eza-community.eza",
-    "purpose": "Linux-style file lists: ll, la and l in the PowerShell 7 profile (decision 0018)"
+    "purpose": "Linux-style file lists: ll, la, l, cl and cla in the PowerShell 7 profile (decisions 0018, 0025)"
   },
   {
     "name": "fastfetch",
