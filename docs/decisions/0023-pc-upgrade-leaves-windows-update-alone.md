@@ -1,7 +1,7 @@
-# 0022: pc-upgrade no longer opens Windows Update
+# 0023: pc-upgrade no longer opens Windows Update
 
 Date: 2026-12-21
-Status: accepted (revises decision 0013: `pc-upgrade -Apply` opened Settings > Windows Update)
+Status: accepted (revises decision 0013: `pc-upgrade -Apply` opened Settings > Windows Update). First filed as 0022, the same number as the `pc-clean` decision made the same day; renumbered 0023 on 2026-12-21.
 
 ## Context
 

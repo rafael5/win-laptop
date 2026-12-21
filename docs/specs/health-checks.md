@@ -1,6 +1,6 @@
 # Health checks spec
 
-Dec 14, 2026 - revised Dec 21, 2026 (decisions 0012, 0013, 0021, 0022)
+Dec 14, 2026 - revised Dec 21, 2026 (decisions 0012, 0013, 0021, 0022, 0023)
 
 Commands that report whether the laptop is healthy, secure and reachable: ten read-only checks, and two maintenance commands that change it with `-Apply`. They complement the rebuild steps: a step's check says whether the laptop matches the repo (settings); a health check says how the laptop is doing (state: is Defender running, did a disk log errors, is something new listening). Runbook: `docs/runbooks/health.md`.
 
@@ -43,7 +43,7 @@ Built like a rebuild step: without `-Apply` nothing changes and each line is `[o
 
 | Command | Script | Checks, and with -Apply does |
 | --- | --- | --- |
-| `pc-upgrade` | `Upgrade.ps1` | Lists what winget would upgrade and whether Defender's signatures are from today. Apply: `winget upgrade --all --source winget` with agreements accepted (pinned apps skipped, decision 0019), `Update-MpSignature`. Not Windows Update (decision 0022), Dell firmware, Ubuntu or RustDesk |
+| `pc-upgrade` | `Upgrade.ps1` | Lists what winget would upgrade and whether Defender's signatures are from today. Apply: `winget upgrade --all --source winget` with agreements accepted (pinned apps skipped, decision 0019), `Update-MpSignature`. Not Windows Update (decision 0023), Dell firmware, Ubuntu or RustDesk |
 | `pc-clean` | `Clean.ps1` | Lists MB in files older than `cleanTempDays` in the user's temp folder and, as admin, Windows' temp folder; the Delivery Optimization cache; whether DISM recommends a component cleanup. Apply: deletes those files (`Remove-RbOldFiles`: files in use are left, links are never followed, folders stay), `Delete-DeliveryOptimizationCache`, `DISM /Online /Cleanup-Image /StartComponentCleanup` without `/ResetBase`. Refuses to run if `TEMP` is not `%LOCALAPPDATA%\Temp`. Also (decision 0022) lists and, with apply, deletes: the numbered folders under `%LOCALAPPDATA%\vista-forge-toolkit` other than the one on the user Path (skipped unless the Path names exactly one installed version); in Ubuntu, only if it runs, those under `~/vista-forge-toolkit` other than the one `current` points to; folders named `vf-*` in the home folder whose folder and every file were last written at least `cleanTempDays` days ago. Links are never deleted or followed |
 
 ## Left out on purpose

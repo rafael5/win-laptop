@@ -13,7 +13,7 @@
       - Defender:  Update-MpSignature
     Not touched: the per-user apps (terminal tools, Claude Code): winget refuses them from an
     administrator window; run winget upgrade --all in a normal window. Windows Update (it installs on its own; pc-updates says what is waiting
-    and whether a restart is due; decision 0022), Dell BIOS and drivers (step Firmware), Ubuntu's packages (in Ubuntu:
+    and whether a restart is due; decision 0023), Dell BIOS and drivers (step Firmware), Ubuntu's packages (in Ubuntu:
     sudo apt update && sudo apt full-upgrade), RustDesk (step Apps installs it from GitHub),
     the PWAsForFirefox runtime (firefoxpwa runtime install; docs/runbooks/updates.md).
 
@@ -49,7 +49,7 @@ foreach ($row in $w.Rows) { Write-RbItem 'change' "Apps: upgrade $row" }
 $age = (Get-MpComputerStatus).AntivirusSignatureAge
 if ($age -eq 0) { Write-RbItem 'ok' 'Defender signatures are from today' }
 else { Write-RbItem 'change' "Defender signatures are $age days old: update them" }
-Write-RbItem 'by hand' 'Windows Update: not done here; pc-updates lists what is waiting (decision 0022)'
+Write-RbItem 'by hand' 'Windows Update: not done here; pc-updates lists what is waiting (decision 0023)'
 
 if (-not $Apply) { return }
 

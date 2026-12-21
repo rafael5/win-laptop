@@ -54,7 +54,7 @@ The check lists Ubuntu as `[other]`: `wsl-vista.md` installs it.
 | Used for | the rebuild steps and the `pc-*` commands (the runner and the `.cmd` files start it) | everyday work: Windows Terminal's default profile, and the SSH shell |
 | Execution policy | Restricted: no profile, and scripts need `-ExecutionPolicy Bypass` for that run | RemoteSigned |
 | Profile | none, on purpose | `config/powershell/profile.ps1`, copied to `$PROFILE` |
-| Added modules | none (Pester 3.4 comes with Windows) | PSFzf, Terminal-Icons, Pester 6 (`Documents\PowerShell\Modules`) |
+| Added modules | Pester 6.3.0 (`Documents\WindowsPowerShell\Modules`, found 2026-12-21; Pester 3.4 comes with Windows) | PSFzf, Terminal-Icons, Pester 6 (`Documents\PowerShell\Modules`) |
 | PSReadLine | 2.0.0 (built in) | 2.4.5 (built in) |
 | Prompt | plain | Oh My Posh, default theme; plain over SSH |
 

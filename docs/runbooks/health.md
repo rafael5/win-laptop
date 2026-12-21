@@ -7,7 +7,7 @@ Commands that look at the laptop and say what needs attention. Ten only check an
 | Config | `config/health/settings.json` (thresholds, and the lists of what is expected to listen, start and hold admin rights) |
 | Admin | no; an administrator window adds the drift check and two Security lines |
 | Needs | the repo's `bin` folder on your Path (below) |
-| Spec, decisions | health checks spec; decisions 0012, 0013 |
+| Spec, decisions | health checks spec; decisions 0012, 0013, 0021, 0022, 0023 |
 
 ## The commands
 
@@ -28,7 +28,7 @@ Commands that look at the laptop and say what needs attention. Ten only check an
 
 | Command | With `-Apply` (admin) |
 | --- | --- |
-| `pc-upgrade` | (Was `pc-update` until 2026-12-21, decision 0021.) Upgrades the apps (`winget upgrade --all`), updates Defender's signatures. Not Windows Update: `pc-updates` shows what it has waiting (decision 0022). Not the per-user apps (the terminal tools and Claude Code), which winget won't upgrade from an administrator window: `winget upgrade --all` in a normal window. Then run `pc-drift` |
+| `pc-upgrade` | (Was `pc-update` until 2026-12-21, decision 0021.) Upgrades the apps (`winget upgrade --all`), updates Defender's signatures. Not Windows Update: `pc-updates` shows what it has waiting (decision 0023). Not the per-user apps (the terminal tools and Claude Code), which winget won't upgrade from an administrator window: `winget upgrade --all` in a normal window. Then run `pc-drift` |
 | `pc-clean` | Deletes temp files older than 7 days, the Delivery Optimization cache, superseded Windows components, old vista-forge toolkit versions (Windows, and Ubuntu if it runs) and `vf-*` release-test folders untouched for 7 days. For good, not to the Recycle Bin |
 
 Each line is one of:
@@ -62,7 +62,7 @@ To undo: Settings > System > About > Advanced system settings > Environment Vari
 | --- | --- |
 | Weekly | `sudo pc-health` |
 | Something feels off, or from another machine | `pc-remote`, or `ssh dell-win11 pc-health` from minty (not elevated: the drift check is skipped) |
-| Monthly | `sudo pc-upgrade -Apply`, then `winget upgrade --all` (normal window: the per-user apps);  `pc-updates`, then Windows and Dell updates (`updates.md`); `pc-integrity`; `pc-clean` if `pc-disk` shows space worth having back |
+| Monthly | `sudo pc-upgrade -Apply`, then `winget upgrade --all` (normal window: the per-user apps); `pc-updates`, then Windows and Dell updates (`updates.md`); `pc-integrity`; `pc-clean` if `pc-disk` shows space worth having back |
 | After a Windows feature update | `pc-drift`, then re-apply steps that show `[change]` |
 | After installing or removing an app | `pc-exposure`, and bring its lists up to date (below) |
 
@@ -125,8 +125,7 @@ Edit the number in `config/health/settings.json`, run the command, commit. The n
 ## Lessons (2026-12-14, first run)
 
 - The lid setting is hidden from `powercfg /query`; `/qh` shows it.
-- In ASR events, `Path` is the program that was stopped and `Process Name` what it reached for. `pc-security` puts each rule's events on one line, so every toolkit version's folder counts towards the same line; the runbook query in `hardening.md` lists them one by one.
-- The battery held 39% of its design capacity (15,914 of 41,165 mWh) on the first `pc-perf` run: it warns until the battery is replaced or the limit changed.
+- In ASR events, `Path` is the program that was stopped and `Process Name` what it reached for.- The battery held 39% of its design capacity (15,914 of 41,165 mWh) on the first `pc-perf` run: it warns until the battery is replaced or the limit changed.
 - `sfc` writes UTF-16; `pc-integrity` strips the NUL characters before reading its verdict.
 - The first week's logs still hold the install's noise (services failing to start on 2026-12-12 and 13, a shadow copy limit, Store installs retried): the service-failure warning clears once those are older than `eventDays`.
 
@@ -141,4 +140,6 @@ Edit the number in `config/health/settings.json`, run the command, commit. The n
 - The first admin run of `pc-integrity` found one damaged file in the component store (the 32-bit `Windows.UI.Xaml.dll`; sfc found the files in use intact). `DISM /Online /Cleanup-Image /RestoreHealth` is the repair.
 - `sudo DISM ...` typed directly fails at once with "Error: 31, An error occurred while creating the log file". DISM works under `sudo` when PowerShell passes its output on: `sudo powershell -NoProfile -Command "DISM /Online /Cleanup-Image /RestoreHealth | Out-Host"`. `pc-integrity` already runs DISM that way, so `sudo pc-integrity` is fine.
 - `pc-clean` took on the toolkit's leftovers (decision 0022).
+- `pc-security` puts each ASR rule's events on one line (count, rule ID and name, programs, what they reached for, folders and the latest one). Before, every toolkit version unpacked into a new folder added its own lines. The query in `hardening.md`, "Review the ASR audit log", still lists them one by one.
+- `pc-exposure` warned about Firefox's maintenance service, its two scheduled tasks (background update, default browser agent) and its sign-in entry (Firefox's setting "Open Firefox automatically when your computer starts up"), all there since Firefox moved to winget's `Mozilla.Firefox` on 2026-12-20 (`apps.md`). Added to the expected lists in `config/health/settings.json`.
 - No `pc-` command fails for want of administrator. Each either runs in a normal window and marks what it could not see `[skipped]`, naming the `sudo` command that shows it; or, when all of it needs administrator (`pc-integrity`, and `-Apply` of `pc-clean` and `pc-upgrade`), does nothing and prints one line, `Not run: ... Run it with sudo in front: sudo pc-...`, with exit code 1. Before this those three stopped with a PowerShell error.

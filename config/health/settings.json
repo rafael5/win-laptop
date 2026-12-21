@@ -44,6 +44,7 @@
     { "match": "Run: WavesSvc", "what": "Dell audio (Waves MaxxAudio)" },
     { "match": "Run: RtkAudUService", "what": "Realtek audio" },
     { "match": "Run: OneDrive", "what": "Windows default; OneDrive can't sync (hardening)" },
+    { "match": "Run: Mozilla-Firefox-*", "what": "Firefox opens at sign-in (its setting: Open Firefox automatically when your computer starts up)" },
     { "match": "Startup: RustDesk Tray.lnk", "what": "RustDesk tray icon" },
     { "match": "Startup: Tailscale.lnk", "what": "Tailscale tray icon" }
   ],
@@ -51,6 +52,8 @@
     { "match": "\\Start Ubuntu", "what": "Keeps Ubuntu running from sign-in (step Wsl)" },
     { "match": "\\CreateExplorerShellUnelevatedTask", "what": "Windows Explorer" },
     { "match": "\\OneDrive *", "what": "OneDrive's own tasks" },
+    { "match": "\\Mozilla\\Firefox Background Update *", "what": "Firefox updates itself" },
+    { "match": "\\Mozilla\\Firefox Default Browser Agent *", "what": "Firefox default-browser telemetry agent" },
     { "match": "\\SoftLanding\\*", "what": "Windows tips and suggestions" }
   ],
   "services": [
@@ -62,6 +65,7 @@
     { "match": "DellTechHub", "what": "Dell" },
     { "match": "IntelGraphicsSoftwareService", "what": "Intel graphics" },
     { "match": "TbtP2pShortcutService", "what": "Thunderbolt" },
+    { "match": "MozillaMaintenance", "what": "Firefox updates (Mozilla Maintenance Service)" },
     { "match": "edgeupdate", "what": "Microsoft Edge updates" },
     { "match": "edgeupdatem", "what": "Microsoft Edge updates" },
     { "match": "MicrosoftEdgeElevationService", "what": "Microsoft Edge" },

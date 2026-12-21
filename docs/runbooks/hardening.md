@@ -16,7 +16,7 @@ Security, privacy and power settings, kept to what is practical for an always-on
 | HRD-P | Platform and power | UAC asks for a password; no Microsoft account sign-in; lock after 5 minutes; Remote Desktop and Remote Assistance off; feature updates deferred 60 days; lid on battery hibernates; **on AC power the lid does nothing and the laptop never sleeps** (stays reachable); **Defender blocks potentially unwanted apps**; **`sudo` on, inline** (HRD-P15) |
 | HRD-T | Telemetry and AI | Diagnostic data required only; Recall, Copilot and Click to Do off; no ads, tips, web search results, activity history; OneDrive can't sync; Defender never sends samples |
 | HRD-N | Network | LLMNR off; file sharing server and Remote Registry off; firewall logs dropped and allowed connections |
-| HRD-A | Attack surface reduction (Defender) | 8 rules **block**: credential stealing from LSASS, vulnerable signed drivers, email attachments, unsigned programs from USB, WMI persistence, Office and Adobe child processes, script downloads. The ransomware rule (HRD-A10) **audits** until about 2026-12-20 |
+| HRD-A | Attack surface reduction (Defender) | 8 rules **block**: credential stealing from LSASS, vulnerable signed drivers, email attachments, unsigned programs from USB, WMI persistence, Office and Adobe child processes, script downloads. The ransomware rule (HRD-A10) **audits**: it flags the toolkit (below) |
 | HRD-L | Logging | PowerShell script block logging; larger event logs |
 | HRD-S | Services | 33 unneeded services disabled (decision 0009): network discovery, remote management, printing, Xbox, phone and others |
 | (script) | RustDesk firewall | RustDesk's inbound firewall rules allow only Tailscale addresses |
@@ -51,7 +51,7 @@ After the restart:
 
    Real-time protection and Tamper Protection `True`, signatures 0 to 1 days old; all three firewall profiles enabled; the home Wi-Fi **Public** (the stricter profile), Tailscale Private.
 
-## Review the ASR audit log (and move the ransomware rule to block)
+## Review the ASR audit log
 
 What the rules blocked (1121) or would have blocked in audit (1122):
 
@@ -60,7 +60,9 @@ Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-Windows Defender/Oper
   ForEach-Object { $_.TimeCreated; ($_.Message -split "`n" | Select-String 'ID:|Path:|Process Name:') -join "`n" }
 ```
 
-Rule IDs are the GUIDs in the settings file. One 1121 event at boot is normal (seen at both boots on 2026-12-13): `svchost.exe` reading `lsass.exe`, blocked by the LSASS rule (`9e6c4e1f-...`), with nothing seen to break. **Around 2026-12-20:** if no 1122 event names the ransomware rule (`c1db55ab-...`) on the vista-forge toolkit or other tools you use, set HRD-A10 to `"1"` (and its description to "ASR block: ..."), check, apply, and update this runbook and the hardening spec.
+Rule IDs are the GUIDs in the settings file. One 1121 event at boot is normal (seen at both boots on 2026-12-13): `svchost.exe` reading `lsass.exe`, blocked by the LSASS rule (`9e6c4e1f-...`), with nothing seen to break. **Around 2026-12-20:** if no 1122 event names the ransomware rule (`c1db55ab-...`) on the vista-forge toolkit or other tools you use, set HRD-A10 to `"1"` (and its description to "ASR block: ..."), check, apply, and update this runbook and the hardening spec. Reviewed 2026-12-21: 17 audit events in 7 days named the rule on the toolkit (`m.exe`, `m-iris.exe`, `m-ydb.exe`, `v.exe` starting `cmd.exe` and `powershell.exe`), so blocking would break the toolkit. HRD-A10 stays in audit until a choice is made between keeping it there and blocking with the toolkit folders excluded from this rule.
+
+`pc-security` shows the same events grouped, one line per rule (`health.md`).
 
 If Defender shows a "blocked" notification for something you need, find the rule in the log above and set that rule back to audit (`"2"`) the same way.
 

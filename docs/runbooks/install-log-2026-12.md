@@ -15,7 +15,7 @@ The runbooks were split by component on 2026-12-13 (decision 0011); the table us
 | `desktop.md` | Step done 2026-12-12; light mode since 2026-12-13. By hand, all done 2026-12-13: widgets, folder toolbars, Terminal default profile, StartAllBack, XMeters |
 | `wsl-vista.md` | Done: Wsl and VistaForge 2026-12-12; VS Code sync on, toolkit extensions (m-vscode, vista-atlas, vista-compass) in Windows and in WSL, 2026-12-13 |
 | `ssh.md` | Done 2026-12-13; tested from minty on both ports |
-| `hardening.md` | Done 2026-12-13, all `[ok]` after the restart. Same day: RustDesk firewall rule, AC power (HRD-P12, P13); ASR to block except ransomware, PUA blocking (HRD-P14), all `[ok]`. Checked again after the Windows Update restart of 2026-12-13: all `[ok]`, RustDesk and SSH work. About 2026-12-20: ransomware rule to block |
+| `hardening.md` | Done 2026-12-13, all `[ok]` after the restart. Same day: RustDesk firewall rule, AC power (HRD-P12, P13); ASR to block except ransomware, PUA blocking (HRD-P14), all `[ok]`. Checked again after the Windows Update restart of 2026-12-13: all `[ok]`, RustDesk and SSH work. Ransomware rule: reviewed 2026-12-21, it flagged the toolkit, so it stays in audit (`hardening.md`) |
 | `new-machine.md` 6 Finish | New outgoing SSH keys done 2026-12-13 (`ssh.md` section 4): Windows and Ubuntu reach minty, Ubuntu reaches GitHub; old laptop key removed from minty and GitHub. Final `-Step All` (admin): every line `[ok]` |
 
 ## What happened
