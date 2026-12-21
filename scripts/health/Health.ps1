@@ -13,7 +13,7 @@
       Disk       scripts/health/Disk.ps1        pc-disk
       Perf       scripts/health/Perf.ps1        pc-perf
       Drift      scripts/Invoke-Rebuild.ps1 -Step All   pc-drift (administrator only: its
-                 Firmware and Harden checks need it; skipped in a normal window)
+                 Firmware and Ssh checks need it; skipped in a normal window)
 
     Lines: [ok]; [warn] look at it; [failed] fix it; [change] the laptop differs from the
     repo (re-apply that step, docs/runbooks/README.md); [info]; [skipped] needs an

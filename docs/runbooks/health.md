@@ -21,7 +21,7 @@ Commands that look at the laptop and say what needs attention. Ten only check an
 | `pc-events` | What went wrong in the last 7 days: blue screens, disk and hardware errors, failed services, crashes | no |
 | `pc-disk` | Is the disk healthy, how full is it, and where is the space going? | partly |
 | `pc-perf` | Is the laptop under pressure right now (memory, processor), and is the battery worn? | partly |
-| `pc-drift` | Does the laptop still match the repo? Same as `.\scripts\Invoke-Rebuild.ps1 -Step All` | yes |
+| `pc-drift` | Does the laptop still match the repo? Same as `.\scripts\Invoke-Rebuild.ps1 -Step All`. In a normal window Firmware and Ssh show `[skipped]`: `sudo pc-drift` checks them too | yes |
 | `pc-integrity` | Are Windows' own files intact (sfc, DISM), is the file system free of errors (chkdsk's online scan), and is the recovery environment enabled? 5 to 15 minutes; not part of `pc-health` | yes |
 
 **These two change the laptop, with `-Apply` only.** Without it they list what they would do:

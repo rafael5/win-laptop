@@ -35,7 +35,7 @@ Commands that report whether the laptop is healthy, secure and reachable: ten re
 | `pc-disk` | `Disk.ps1` | Per fixed volume: healthy (failed); free space below `diskFreeWarnPercent` (warn) or `diskFreeFailPercent` (failed); dirty mark (admin, warn). Per drive: healthy (failed); as admin wear above `ssdWearWarnPercent` and temperature above `ssdTempWarnC` (warn), uncorrected errors (failed). TRIM on (warn). Ubuntu's disk file against `df` inside, more than `wslSlackWarnGB` apart (warn). Sizes of temp folders, Windows Update downloads, `Windows.old`, Downloads (info) |
 | `pc-perf` | `Perf.ps1` | All warn: uptime above `uptimeWarnDays`; memory in use and committed memory above `memoryWarnPercent`; processor above `cpuWarnPercent` over three one-second samples; battery full charge below `batteryMinPercent` of design (`powercfg /batteryreport`); as admin the last start-up above `bootWarnSeconds` (Diagnostics-Performance event 100). Top five programs by memory and by processor (info) |
 | `pc-integrity` | `Integrity.ps1` | `reagentc /info`: recovery environment enabled (warn). `Repair-Volume -Scan` on the system drive (chkdsk's online scan, looks only): errors are failed. `sfc /verifyonly` and `DISM /Online /Cleanup-Image /ScanHealth`: damage is failed. A scan that could not finish is warn. Administrator; not part of `pc-health` |
-| `pc-drift` | `Invoke-Rebuild.ps1 -Step All` | Every rebuild step's check (rebuild module spec). Administrator |
+| `pc-drift` | `Invoke-Rebuild.ps1 -Step All` | Every rebuild step's check (rebuild module spec). Administrator; in a normal window Firmware and Ssh are `[skipped]` and the rest are checked |
 
 ## Maintenance commands (decision 0013)
 

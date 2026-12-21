@@ -28,6 +28,10 @@
     Store-app commands of step Apps, fail in 7. Never elevates by itself: open an
     administrator window for the steps that need one.
 
+    Firmware and Ssh need an administrator window even to check (Dell's scan; sshd's
+    key file is readable by administrators only). In a normal window -Step All shows them
+    as [skipped] and checks the rest; asked for alone, they stop with the same advice.
+
 .EXAMPLE
     .\scripts\Invoke-Rebuild.ps1 -Step Apps          # see what would change
     .\scripts\Invoke-Rebuild.ps1 -Step Apps -Apply   # change it
@@ -44,6 +48,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $order = @('Apps', 'Firmware', 'Desktop', 'Wsl', 'VistaForge', 'Ssh', 'Harden')
+$adminToCheck = @('Firmware', 'Ssh')
+$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 
 if ($Step -eq 'All') {
     if ($Apply) { throw '-Step All only checks. Apply one step at a time (docs/runbooks/README.md).' }
@@ -64,11 +70,20 @@ function Invoke-Step([string]$Name) {
 }
 
 $failed = @()
+$skipped = @()
 foreach ($s in $steps) {
+    if (-not $isAdmin -and $adminToCheck -contains $s) {
+        if ($steps.Count -eq 1) { throw "Step $s needs an administrator window, even to check: run it with sudo in front, or in an administrator window." }
+        Write-Output "$s"
+        Write-Output '  [skipped] needs an administrator window: run sudo pc-drift for every check'
+        $skipped += $s
+        continue
+    }
     if ($Apply) { Write-Output "$s (applying)" } else { Write-Output "$s (nothing is changed; add -Apply to change it)" }
     if ($steps.Count -eq 1) { Invoke-Step $s; break }
     # -Step All: report a step that can't be checked and go on with the rest.
     try { Invoke-Step $s }
     catch { Write-Output "  [failed] $($_.Exception.Message)"; $failed += $s }
 }
+if ($skipped.Count) { Write-Output "Skipped: $($skipped -join ', ') (need sudo pc-drift, or an administrator window)." }
 if ($failed.Count) { throw "Could not check: $($failed -join ', ')." }
