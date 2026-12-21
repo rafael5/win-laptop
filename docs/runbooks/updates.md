@@ -37,3 +37,12 @@ The check scans and lists the updates (needs admin, also for the scan); `-Apply`
 ## Apps
 
 `pc-update` lists what winget would upgrade; `pc-update -Apply` (in an admin window) runs `winget upgrade --all`, updates Defender's signatures and opens Windows Update (`health.md`). Then run `pc-drift`: an update can put a setting back. RustDesk is not in winget; after reinstalling it with step Apps, run the Harden check (`hardening.md`): its installer may re-open its firewall rule.
+
+**PWAsForFirefox runtime** (by hand, in a normal window; not covered by `pc-update`): the web apps run in their own copy of Firefox in `%APPDATA%\FirefoxPWA\runtime`. Firefox updates itself and winget updates `firefoxpwa`, but nothing updates that copy. Compare the two versions:
+
+```powershell
+(Get-Item "$env:APPDATA\FirefoxPWA\runtime\firefox.exe").VersionInfo.ProductVersion
+(Get-Item "$env:ProgramFiles\Mozilla Firefox\firefox.exe").VersionInfo.ProductVersion
+```
+
+If the runtime is older, close the web apps and run `firefoxpwa runtime install`: it downloads the latest Firefox and modifies it again. Do it after each `pc-update`, or when Firefox shows a new version.

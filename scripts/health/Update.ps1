@@ -15,7 +15,8 @@
                    supports no command-line installer on an unmanaged PC (docs/runbooks/updates.md)
 
     Not touched: Dell BIOS and drivers (step Firmware), Ubuntu's packages (in Ubuntu:
-    sudo apt update && sudo apt full-upgrade), RustDesk (step Apps installs it from GitHub).
+    sudo apt update && sudo apt full-upgrade), RustDesk (step Apps installs it from GitHub),
+    the PWAsForFirefox runtime (firefoxpwa runtime install; docs/runbooks/updates.md).
 
     Afterwards run pc-drift: an update can put a setting back, as RustDesk's installer does
     with its firewall rule.
