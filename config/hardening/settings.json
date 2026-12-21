@@ -49,6 +49,10 @@
   { "id": "HRD-T33", "setting": "Defender never sends file samples", "kind": "registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet", "name": "SubmitSamplesConsent", "type": "DWord", "value": 2 },
   { "id": "HRD-T34", "setting": "Malicious Software Removal Tool does not report", "kind": "registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\MRT", "name": "DontReportInfectionInformation", "type": "DWord", "value": 1 },
   { "id": "HRD-T35", "setting": "Updates download from Microsoft only (no peer sharing)", "kind": "registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization", "name": "DODownloadMode", "type": "DWord", "value": 0 },
+  { "id": "HRD-T36", "setting": "Citrix Workspace: no CEIP usage data (decision 0024)", "kind": "registry", "path": "HKLM\\SOFTWARE\\Citrix\\ICA Client\\CEIP", "name": "Enable_CEIP", "type": "DWord", "value": 0 },
+  { "id": "HRD-T37", "setting": "Citrix Workspace: no CEIP usage data, 32-bit parts", "kind": "registry", "path": "HKLM\\SOFTWARE\\WOW6432Node\\Citrix\\ICA Client\\CEIP", "name": "Enable_CEIP", "type": "DWord", "value": 0 },
+  { "id": "HRD-T38", "setting": "Citrix Workspace: no heartbeat (Windows and app version)", "kind": "registry", "path": "HKLM\\SOFTWARE\\Citrix\\ICA Client\\CEIP", "name": "DisableHeartbeat", "type": "DWord", "value": 1 },
+  { "id": "HRD-T39", "setting": "Citrix Workspace: public IP address not sent to Citrix Analytics", "kind": "registry", "path": "HKLM\\SOFTWARE\\WOW6432Node\\Citrix\\Dazzle", "name": "SendPublicIPAddress", "type": "String", "value": "false" },
   { "id": "HRD-N01", "setting": "LLMNR off", "kind": "registry", "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\DNSClient", "name": "EnableMulticast", "type": "DWord", "value": 0 },
   { "id": "HRD-N02", "setting": "File sharing server (LanmanServer) disabled", "kind": "registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\LanmanServer", "name": "Start", "type": "DWord", "value": 4 },
   { "id": "HRD-N03", "setting": "Remote Registry disabled", "kind": "registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\RemoteRegistry", "name": "Start", "type": "DWord", "value": 4 },
@@ -106,5 +110,10 @@
   { "id": "HRD-S30", "setting": "Service disabled: Retail Demo", "kind": "registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\RetailDemo", "name": "Start", "type": "DWord", "value": 4 },
   { "id": "HRD-S31", "setting": "Service disabled: Parental Controls", "kind": "registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\WpcMonSvc", "name": "Start", "type": "DWord", "value": 4 },
   { "id": "HRD-S32", "setting": "Service disabled: SNMP Trap", "kind": "registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\SNMPTrap", "name": "Start", "type": "DWord", "value": 4 },
-  { "id": "HRD-S33", "setting": "Service disabled: Microsoft iSCSI Initiator", "kind": "registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\MSiSCSI", "name": "Start", "type": "DWord", "value": 4 }
+  { "id": "HRD-S33", "setting": "Service disabled: Microsoft iSCSI Initiator", "kind": "registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\MSiSCSI", "name": "Start", "type": "DWord", "value": 4 },
+  { "id": "HRD-S34", "setting": "Service disabled: Citrix Workspace updater (winget updates Citrix; decision 0024)", "kind": "registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\CWAUpdaterService", "name": "Start", "type": "DWord", "value": 4 },
+  { "id": "HRD-S35", "setting": "Service disabled: Citrix App Protection", "kind": "registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\appprotectionsvc", "name": "Start", "type": "DWord", "value": 4 },
+  { "id": "HRD-S36", "setting": "Driver disabled: Citrix App Protection (ctxapdriver)", "kind": "registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\ctxapdriver", "name": "Start", "type": "DWord", "value": 4 },
+  { "id": "HRD-S37", "setting": "Driver disabled: Citrix App Protection (ctxapinject)", "kind": "registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\ctxapinject", "name": "Start", "type": "DWord", "value": 4 },
+  { "id": "HRD-S38", "setting": "Driver disabled: Citrix App Protection (ctxapusbfilter)", "kind": "registry", "path": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\ctxapusbfilter", "name": "Start", "type": "DWord", "value": 4 }
 ]

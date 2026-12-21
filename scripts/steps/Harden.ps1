@@ -11,7 +11,7 @@
 
     Settings (IDs): HRD-P platform, HRD-T telemetry and AI, HRD-N network,
                     HRD-A attack surface reduction rules (block; ransomware rule in audit), HRD-L logging,
-                    HRD-S services disabled (decision 0009; a test keeps SSH, Tailscale,
+                    HRD-S services disabled (decisions 0009, 0024; a test keeps SSH, Tailscale,
                     WSL and networking services off that list).
     Also:   RustDesk's inbound firewall rules allow only Tailscale addresses (decision
             0010); its installer makes them open to every address, and updates may again.

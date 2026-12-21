@@ -7,18 +7,18 @@ Security, privacy and power settings, kept to what is practical for an always-on
 | Config | `config/hardening/settings.json` (every setting, with an ID and a plain description) |
 | Admin | yes |
 | Needs | everything else set up and tested first: it changes UAC, locking and remote access |
-| Spec, decisions | hardening spec ("What -Step Harden sets now"); decisions 0007, 0009, 0010, 0016 |
+| Spec, decisions | hardening spec ("What -Step Harden sets now"); decisions 0007, 0009, 0010, 0016, 0024 |
 
 ## What it sets
 
 | IDs | Group | Settings |
 | --- | --- | --- |
 | HRD-P | Platform and power | UAC asks for a password; no Microsoft account sign-in; lock after 5 minutes; Remote Desktop and Remote Assistance off; feature updates deferred 60 days; lid on battery hibernates; **on AC power the lid does nothing and the laptop never sleeps** (stays reachable); **Defender blocks potentially unwanted apps**; **`sudo` on, inline** (HRD-P15) |
-| HRD-T | Telemetry and AI | Diagnostic data required only; Recall, Copilot and Click to Do off; no ads, tips, web search results, activity history; OneDrive can't sync; Defender never sends samples |
+| HRD-T | Telemetry and AI | Diagnostic data required only; Recall, Copilot and Click to Do off; no ads, tips, web search results, activity history; OneDrive can't sync; Defender never sends samples; Citrix Workspace sends no usage data (decision 0024) |
 | HRD-N | Network | LLMNR off; file sharing server and Remote Registry off; firewall logs dropped and allowed connections |
 | HRD-A | Attack surface reduction (Defender) | 8 rules **block**: credential stealing from LSASS, vulnerable signed drivers, email attachments, unsigned programs from USB, WMI persistence, Office and Adobe child processes, script downloads. The ransomware rule (HRD-A10) **audits**: it flags the toolkit (below) |
 | HRD-L | Logging | PowerShell script block logging; larger event logs |
-| HRD-S | Services | 33 unneeded services disabled (decision 0009): network discovery, remote management, printing, Xbox, phone and others |
+| HRD-S | Services | 33 unneeded services disabled (decision 0009): network discovery, remote management, printing, Xbox, phone and others; and Citrix Workspace's updater and App Protection (a service and three drivers; decision 0024) |
 | (script) | RustDesk firewall | RustDesk's inbound firewall rules allow only Tailscale addresses |
 
 Left out on purpose, with reasons, in decision 0010: BitLocker PIN, firmware password, App Control, outbound firewall allow-list, Sysmon, standard daily account, encrypted DNS, Defender network protection, Ubuntu at boot.
@@ -106,4 +106,5 @@ sudo pwsh          # a whole admin PowerShell 7 session in this window; exit to 
 - After the Windows Update restart the same day, all checks were `[ok]` again and RustDesk and SSH from minty (both ports) worked; the `svchost.exe` event came back as a block (1121).
 - PUA protection was in audit mode by default and wasn't in the repo; HRD-P14 now blocks.
 - The lid on AC power defaulted to sleep, which would take the laptop off the tailnet; HRD-P12 and HRD-P13 fix it.
+- 2026-12-21: Citrix Workspace trimmed (decision 0024): HRD-T36 to T39 (its telemetry) and HRD-S34 to S38 (its updater and App Protection). The check before `-Apply` showed exactly those 9 lines `[change]`. If the VA desktop ever refuses to open over App Protection, set HRD-S35 to S38 back to 3. A Citrix upgrade may turn them back on: `pc-drift`, then re-apply.
 - 2026-12-15: `sudo` was found already on in "Force New Window" mode (`Enabled` = 1), set outside the repo; HRD-P15 now records it, in inline mode (decision 0016).
