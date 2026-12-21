@@ -59,7 +59,6 @@
     { "match": "\\OneDrive *", "what": "OneDrive's own tasks" },
     { "match": "\\Mozilla\\Firefox Background Update *", "what": "Firefox updates itself" },
     { "match": "\\Mozilla\\Firefox Default Browser Agent *", "what": "Firefox default-browser telemetry agent" },
-    { "match": "\\ZoomVDIMGMTTaskUser", "what": "Zoom VDI plugin management, installed by Citrix Workspace" },
     { "match": "\\SoftLanding\\*", "what": "Windows tips and suggestions" }
   ],
   "services": [
@@ -75,7 +74,6 @@
     { "match": "CWAUpdaterService", "what": "Citrix Workspace updates" },
     { "match": "appprotectionsvc", "what": "Citrix Workspace App Protection (manual start)" },
     { "match": "CtxsDPS", "what": "Citrix Workspace Device Posture service" },
-    { "match": "ZoomCptServiceForVDIPluginMgmt", "what": "Zoom VDI plugin management, installed by Citrix Workspace" },
     { "match": "edgeupdate", "what": "Microsoft Edge updates" },
     { "match": "edgeupdatem", "what": "Microsoft Edge updates" },
     { "match": "MicrosoftEdgeElevationService", "what": "Microsoft Edge" },
