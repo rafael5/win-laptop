@@ -45,6 +45,11 @@
     { "match": "Run: RtkAudUService", "what": "Realtek audio" },
     { "match": "Run: OneDrive", "what": "Windows default; OneDrive can't sync (hardening)" },
     { "match": "Run: Mozilla-Firefox-*", "what": "Firefox opens at sign-in (its setting: Open Firefox automatically when your computer starts up)" },
+    { "match": "Run: AnalyticsSrv", "what": "Citrix Workspace: usage analytics" },
+    { "match": "Run: ConnectionCenter", "what": "Citrix Workspace: Connection Center (open sessions)" },
+    { "match": "Run: Redirector", "what": "Citrix Workspace: content redirection" },
+    { "match": "Run: CtxsDPS", "what": "Citrix Workspace: Device Posture client" },
+    { "match": "Run: deviceTRUST Client User", "what": "Citrix Workspace: deviceTRUST (part of the Device Posture client)" },
     { "match": "Startup: RustDesk Tray.lnk", "what": "RustDesk tray icon" },
     { "match": "Startup: Tailscale.lnk", "what": "Tailscale tray icon" }
   ],
@@ -54,6 +59,7 @@
     { "match": "\\OneDrive *", "what": "OneDrive's own tasks" },
     { "match": "\\Mozilla\\Firefox Background Update *", "what": "Firefox updates itself" },
     { "match": "\\Mozilla\\Firefox Default Browser Agent *", "what": "Firefox default-browser telemetry agent" },
+    { "match": "\\ZoomVDIMGMTTaskUser", "what": "Zoom VDI plugin management, installed by Citrix Workspace" },
     { "match": "\\SoftLanding\\*", "what": "Windows tips and suggestions" }
   ],
   "services": [
@@ -66,6 +72,10 @@
     { "match": "IntelGraphicsSoftwareService", "what": "Intel graphics" },
     { "match": "TbtP2pShortcutService", "what": "Thunderbolt" },
     { "match": "MozillaMaintenance", "what": "Firefox updates (Mozilla Maintenance Service)" },
+    { "match": "CWAUpdaterService", "what": "Citrix Workspace updates" },
+    { "match": "appprotectionsvc", "what": "Citrix Workspace App Protection (manual start)" },
+    { "match": "CtxsDPS", "what": "Citrix Workspace Device Posture service" },
+    { "match": "ZoomCptServiceForVDIPluginMgmt", "what": "Zoom VDI plugin management, installed by Citrix Workspace" },
     { "match": "edgeupdate", "what": "Microsoft Edge updates" },
     { "match": "edgeupdatem", "what": "Microsoft Edge updates" },
     { "match": "MicrosoftEdgeElevationService", "what": "Microsoft Edge" },
