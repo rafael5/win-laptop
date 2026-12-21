@@ -37,7 +37,7 @@ SSH design and the reasons behind it: dev environment spec, Phase 4, "OpenSSH se
 
 ## Not scripted, on purpose
 
-Windows Terminal's default profile and font, the PowerShell profile (`config/powershell/profile.ps1`) and the PSFzf and Terminal-Icons modules, Yazi's settings and colour theme and the `EDITOR` variable, VS Code settings (Settings Sync), StartAllBack and XMeters set-up, folder toolbars, Firefox as the default browser (Windows protects the choice from scripts), signing in to Firefox Sync (brings the PWAsForFirefox extension), the widgets policy (Windows refuses it from a script), signing in to Tailscale, RustDesk's security settings, the Tailscale access rules and Windows Update active hours. They are by-hand steps in the component runbooks.
+Windows Terminal's default profile and font, the PowerShell profile (`config/powershell/profile.ps1`) and the PSFzf and Terminal-Icons modules, Yazi's settings and colour theme and the `EDITOR` variable, VS Code settings (Settings Sync), StartAllBack and XMeters set-up, folder toolbars, Firefox as the default browser (Windows protects the choice from scripts), signing in to Firefox Sync (brings the PWAsForFirefox extension), the widgets policy (Windows refuses it from a script), signing in to Tailscale, the VA desktop sign-in through Citrix Workspace with the PIV card, RustDesk's security settings, the Tailscale access rules and Windows Update active hours. They are by-hand steps in the component runbooks.
 
 ## Answer file
 

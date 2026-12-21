@@ -9,7 +9,7 @@ The apps on the laptop, and the bundled Store apps taken off it. Rebuild step **
 | Needs | the repo cloned (`new-machine.md`, section 4) |
 | Spec | rebuild module spec |
 
-Installs Windows Terminal, PowerShell 7, Claude Code, Firefox and PWAsForFirefox (`firefoxpwa`), Git, GitHub CLI, VS Code, WSL, Tailscale, RustDesk, 7-Zip, Proton Pass, Dell Command | Update, StartAllBack, XMeters and Yazi, the terminal tools (bat, btop, dust, eza, fastfetch, fd, fzf, jq, micro, Oh My Posh, Poppler, ripgrep, zoxide) and the JetBrainsMono Nerd Font, and removes the bundled extras for all users and from the Windows image. RustDesk isn't in winget: the step installs the latest `.msi` from its GitHub releases.
+Installs Windows Terminal, PowerShell 7, Claude Code, Firefox and PWAsForFirefox (`firefoxpwa`), Citrix Workspace, Git, GitHub CLI, VS Code, WSL, Tailscale, RustDesk, 7-Zip, Proton Pass, Dell Command | Update, StartAllBack, XMeters and Yazi, the terminal tools (bat, btop, dust, eza, fastfetch, fd, fzf, jq, micro, Oh My Posh, Poppler, ripgrep, zoxide) and the JetBrainsMono Nerd Font, and removes the bundled extras for all users and from the Windows image. RustDesk isn't in winget: the step installs the latest `.msi` from its GitHub releases.
 
 ## Run
 
@@ -44,6 +44,7 @@ The check lists Ubuntu as `[other]`: `wsl-vista.md` installs it.
     ]
     ```
 - **Yazi colour theme:** in PowerShell 7, `ya pkg add yazi-rs/flavors:catppuccin-mocha` and `ya pkg add yazi-rs/flavors:catppuccin-latte`, then write `%APPDATA%\yazi\config\theme.toml` with `[flavor]`, `dark = "catppuccin-mocha"`, `light = "catppuccin-latte"`. `ya pkg upgrade` updates them.
+- **VA desktop (Citrix Workspace with the PIV card):** the card reader (Identiv SCR3500 C) and the PIV card (IDEMIA) need no software of their own: Windows' CCID driver and PIV minidriver handle them (`certutil -scinfo` shows the card "available for use"). Sign in at VA's Citrix gateway in a browser (address from VA's remote-access instructions; record it here once used), choose the PIV certificate, enter the PIN, then open the desktop: Citrix Workspace opens it and passes the card into the session. Edge works with no setup; Firefox uses Windows' certificates while `security.osclientcerts.autoload` is true (its default) in `about:config`. Only if the browser or Citrix rejects the certificate chain: install the Federal Common Policy CA G2 root and VA's intermediate certificates from VA's PIV instructions, and record that here. After the install, run `pc-exposure` and add Citrix's services, tasks and sign-in entries to `config/health/settings.json` (`health.md`).
 - Sign-ins for Tailscale, RustDesk, StartAllBack and VS Code belong to their runbooks (`remote-access.md`, `desktop.md`, `wsl-vista.md`).
 
 ## The two PowerShells
@@ -123,4 +124,5 @@ Every terminal tool has a name that says what it does, behind one prefix (decisi
 - 2026-12-20: Pester installed for PowerShell 7 (6.3.0: `-MinimumVersion 5.5.0` takes the newest). The tests, never run on this laptop before, passed 33 of 33 in PowerShell 7, and in Windows PowerShell 5.1 with the same module loaded by its path (`Import-Module $HOME\Documents\PowerShell\Modules\Pester\6.3.0\Pester.psd1`).
 - 2026-12-21: PWAsForFirefox added to `config/apps.json` as winget `filips.FirefoxPWA` (an `.msi`; 2.21.0 the latest when added). Like every entry it has no version, so `-Apply` installs the latest and `pc-upgrade` keeps it current. The browser extension arrives with Firefox Sync (By hand, once).
 - 2026-12-21: installed through this runbook: Apps check (`[install] Firefox PWA`), `-Apply` with inline sudo from a normal window, check again all `[ok]`. `firefoxpwa --version`: 2.21.0, in `C:\Program Files\FirefoxPWA` (added to the machine Path; open a new window to have it). From Claude Code's `!` (Git Bash), write the script path with forward slashes: `./scripts/Invoke-Rebuild.ps1`; backslashes are lost.
+- 2026-12-21: Citrix Workspace added to `config/apps.json` (winget `Citrix.Workspace`, an `exe` installer, so no pin) for the VA desktop with the PIV card. Before it, the reader and card already worked with Windows' own drivers, and no hardening setting touches the smart card services (SCardSvr, ScDeviceEnum, CertPropSvc). ActivClient, named in older VA instructions, is not needed on Windows 11.
 - 2026-12-21: Firefox Sync brought the extension, and its set-up installed the runtime at 13:18 (Firefox 162.0.1, the same as Firefox itself). Nothing updates the runtime on its own; the update is a by-hand step in `updates.md`, Apps.

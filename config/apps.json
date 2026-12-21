@@ -18,6 +18,12 @@
     "purpose": "processes and workload in the terminal: CPU, memory, disk, network (xtop)"
   },
   {
+    "name": "Citrix Workspace",
+    "source": "winget",
+    "id": "Citrix.Workspace",
+    "purpose": "opens the VA desktop through VA's Citrix gateway, signed in with the PIV card (apps.md)"
+  },
+  {
     "name": "Claude Code",
     "source": "winget",
     "id": "Anthropic.ClaudeCode",
