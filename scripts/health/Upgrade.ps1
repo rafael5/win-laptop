@@ -11,7 +11,8 @@
       - apps:      winget upgrade --all (source winget), agreements accepted. Pinned apps
                    (PowerShell 7's .msi, decision 0019) are listed but skipped
       - Defender:  Update-MpSignature
-    Not touched: Windows Update (it installs on its own; pc-updates says what is waiting
+    Not touched: the per-user apps (terminal tools, Claude Code): winget refuses them from an
+    administrator window; run winget upgrade --all in a normal window. Windows Update (it installs on its own; pc-updates says what is waiting
     and whether a restart is due; decision 0022), Dell BIOS and drivers (step Firmware), Ubuntu's packages (in Ubuntu:
     sudo apt update && sudo apt full-upgrade), RustDesk (step Apps installs it from GitHub),
     the PWAsForFirefox runtime (firefoxpwa runtime install; docs/runbooks/updates.md).

@@ -52,5 +52,5 @@ Never change a setting on the laptop by hand and leave it out of the repo: the n
 | --- | --- |
 | Weekly, in an admin window | `pc-health` (`health.md`): state of the laptop, then the drift check below |
 | After a Windows feature update | `pc-drift`, or `.\scripts\Invoke-Rebuild.ps1 -Step All` (checks only). Re-apply any step that shows `[change]` |
-| Monthly, in an admin window | `pc-upgrade -Apply` for the apps, `pc-updates` then Windows and Dell updates (`updates.md`), `pc-integrity`; `pc-clean` when space is short (`health.md`) |
+| Monthly | `sudo pc-upgrade -Apply` for the apps, then `winget upgrade --all` in a normal window for the per-user apps, `pc-updates` then Windows and Dell updates (`updates.md`), `pc-integrity`; `pc-clean` when space is short (`health.md`) |
 | About 2026-12-20 | Move the ransomware ASR rule to block, if its audit log allows (`hardening.md`) |

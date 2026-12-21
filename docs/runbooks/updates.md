@@ -36,7 +36,7 @@ The check scans and lists the updates (needs admin, also for the scan); `-Apply`
 
 ## Apps
 
-`pc-upgrade` lists what winget would upgrade; `pc-upgrade -Apply` (in an admin window) runs `winget upgrade --all`, and updates Defender's signatures (`health.md`). It leaves Windows Update alone (decision 0022): `pc-updates` shows what Windows Update has waiting and whether a restart is due; then open it as above. Then run `pc-drift`: an update can put a setting back. RustDesk is not in winget; after reinstalling it with step Apps, run the Harden check (`hardening.md`): its installer may re-open its firewall rule.
+`pc-upgrade` lists what winget would upgrade; `pc-upgrade -Apply` (in an admin window) runs `winget upgrade --all`, and updates Defender's signatures (`health.md`). It can't upgrade the per-user apps (the terminal tools and Claude Code), which winget won't upgrade from an administrator window: `winget upgrade --all` in a normal window. It leaves Windows Update alone (decision 0022): `pc-updates` shows what Windows Update has waiting and whether a restart is due; then open it as above. Then run `pc-drift`: an update can put a setting back. RustDesk is not in winget; after reinstalling it with step Apps, run the Harden check (`hardening.md`): its installer may re-open its firewall rule.
 
 **PWAsForFirefox runtime** (by hand, in a normal window; not covered by `pc-upgrade`): the web apps run in their own copy of Firefox in `%APPDATA%\FirefoxPWA\runtime`. Firefox updates itself and winget updates `firefoxpwa`, but nothing updates that copy. Compare the two versions:
 
