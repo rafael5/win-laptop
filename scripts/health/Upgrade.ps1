@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Action Update (pc-update): updates the apps and Defender's signatures; opens Windows Update.
+    Action Upgrade (pc-upgrade): updates the apps and Defender's signatures; opens Windows Update.
 
 .DESCRIPTION
     Unlike the health checks, this one changes the laptop, and only with -Apply (decision 0013).
@@ -30,8 +30,8 @@
     Runbook: docs/runbooks/updates.md
 
 .EXAMPLE
-    pc-update            # see what would be updated
-    pc-update -Apply     # update (admin)
+    pc-upgrade            # see what would be updated
+    pc-upgrade -Apply     # update (admin)
 #>
 #Requires -Version 5.1
 [CmdletBinding()]
@@ -57,7 +57,7 @@ if (-not $Apply) { return }
 # --- Apply ------------------------------------------------------------------------------------
 if ($w.Rows.Count) {
     $r = Invoke-RbNative 'winget' @('upgrade', '--all', '--source', 'winget', '--accept-package-agreements', '--accept-source-agreements', '--disable-interactivity') -Interactive
-    if ($r.ExitCode -ne 0) { Write-Output "winget ended with exit code $($r.ExitCode): some apps may not have been upgraded; run pc-update again to see which." }
+    if ($r.ExitCode -ne 0) { Write-Output "winget ended with exit code $($r.ExitCode): some apps may not have been upgraded; run pc-upgrade again to see which." }
 }
 if ($age -ne 0) { Update-MpSignature }
 try { Start-Process 'ms-settings:windowsupdate' } catch { Write-Output 'Could not open Settings from this session: open Settings > Windows Update at the laptop.' }

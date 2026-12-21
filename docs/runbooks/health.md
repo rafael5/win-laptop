@@ -1,6 +1,6 @@
 # Health checks: healthy, secure, reachable
 
-Commands that look at the laptop and say what needs attention. Ten only check and change nothing. Two, `pc-update` and `pc-clean`, change the laptop, and only with `-Apply` in an administrator window. Run them from any folder, in any window (cmd, PowerShell 5.1 or 7), or over SSH.
+Commands that look at the laptop and say what needs attention. Ten only check and change nothing. Two, `pc-upgrade` and `pc-clean`, change the laptop, and only with `-Apply` in an administrator window. Run them from any folder, in any window (cmd, PowerShell 5.1 or 7), or over SSH.
 
 | | |
 | --- | --- |
@@ -28,7 +28,7 @@ Commands that look at the laptop and say what needs attention. Ten only check an
 
 | Command | With `-Apply` (admin) |
 | --- | --- |
-| `pc-update` | Upgrades the apps (`winget upgrade --all`), updates Defender's signatures, opens Windows Update. Then run `pc-drift` |
+| `pc-upgrade` | (Was `pc-update` until 2026-12-21, decision 0021.) Upgrades the apps (`winget upgrade --all`), updates Defender's signatures, opens Windows Update. Then run `pc-drift` |
 | `pc-clean` | Deletes temp files older than 7 days, the Delivery Optimization cache, superseded Windows components, old vista-forge toolkit versions (Windows, and Ubuntu if it runs) and `vf-*` release-test folders untouched for 7 days. For good, not to the Recycle Bin |
 
 Each line is one of:
@@ -38,7 +38,7 @@ Each line is one of:
 | `[ok]` | As it should be |
 | `[warn]` | Look at it; often routine (updates waiting) |
 | `[failed]` | Fix it. The command's exit code is 1 |
-| `[change]` | From `pc-drift`: the laptop differs from the repo; re-apply that step ([README](README.md#how-to-run-a-step)). From `pc-update` and `pc-clean`: what `-Apply` would do |
+| `[change]` | From `pc-drift`: the laptop differs from the repo; re-apply that step ([README](README.md#how-to-run-a-step)). From `pc-upgrade` and `pc-clean`: what `-Apply` would do |
 | `[info]` | For your eyes; not judged |
 | `[skipped]` | Needs an administrator window, or Ubuntu isn't running |
 
@@ -62,7 +62,7 @@ To undo: Settings > System > About > Advanced system settings > Environment Vari
 | --- | --- |
 | Weekly, in an admin window | `pc-health` |
 | Something feels off, or from another machine | `pc-remote`, or `ssh dell-win11 pc-health` from minty (not elevated: the drift check is skipped) |
-| Monthly, in an admin window | `pc-update`, then `pc-update -Apply`; Windows and Dell updates (`updates.md`); `pc-integrity`; `pc-clean` if `pc-disk` shows space worth having back |
+| Monthly, in an admin window | `pc-upgrade`, then `pc-upgrade -Apply`; Windows and Dell updates (`updates.md`); `pc-integrity`; `pc-clean` if `pc-disk` shows space worth having back |
 | After a Windows feature update | `pc-drift`, then re-apply steps that show `[change]` |
 | After installing or removing an app | `pc-exposure`, and bring its lists up to date (below) |
 
@@ -117,7 +117,7 @@ Edit the number in `config/health/settings.json`, run the command, commit. The n
 
 - In a normal window `pc-health` skips the drift check, the TPM line, Windows sign-in failures, the drive's wear and temperature, and the start-up time. The weekly run belongs in an admin window.
 - `pc-clean -Apply` deletes for good. Look at its check first; it never touches the Recycle Bin, Downloads or `Windows.old`. In your home folder it deletes only `vf-*` folders untouched for `cleanTempDays` days (rename one to keep it), and in Ubuntu only old toolkit versions (decision 0021).
-- `pc-update -Apply` over SSH or RustDesk: when Tailscale itself is upgraded the connection drops for a moment and comes back.
+- `pc-upgrade -Apply` over SSH or RustDesk: when Tailscale itself is upgraded the connection drops for a moment and comes back.
 - `pc-updates` asks Microsoft and winget, so it takes about half a minute and needs the network.
 - Ubuntu is only looked into when it already runs; the checks never start it.
 - `pc-exposure` sees the ordinary ways software adds itself. It does not look inside `\Microsoft\` tasks, Windows' own services or drivers (see the top of `scripts/health/Exposure.ps1`).

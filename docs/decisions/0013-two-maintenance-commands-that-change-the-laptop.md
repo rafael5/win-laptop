@@ -1,7 +1,7 @@
 # 0013: Disk, performance and integrity checks; two maintenance commands that change the laptop
 
 Date: 2026-12-14
-Status: accepted (revises "They only check" in decision 0012 for two commands)
+Status: accepted (revises "They only check" in decision 0012 for two commands); revised by 0021: `pc-update` is now `pc-upgrade` (`Upgrade.ps1`)
 
 ## Context
 

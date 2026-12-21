@@ -133,9 +133,9 @@ Describe 'Get-RbOldFiles and Remove-RbOldFiles (pc-clean)' {
 }
 
 Describe 'Health checks' {
-    It 'only Update and Clean can change the laptop: no other health script has -Apply' {
+    It 'only Upgrade and Clean can change the laptop: no other health script has -Apply' {
         $withApply = @(Get-ChildItem (Join-Path (Join-Path $script:Scripts 'health') '*.ps1') | Where-Object { (Get-Command $_.FullName).Parameters.ContainsKey('Apply') } | ForEach-Object { $_.BaseName } | Sort-Object)
-        $withApply -join ',' | Should -Be 'Clean,Update'
+        $withApply -join ',' | Should -Be 'Clean,Upgrade'
     }
     It 'no health script wraps or pipes a list-returning helper directly (the list would arrive as one item)' {
         $bad = @(Get-ChildItem (Join-Path (Join-Path $script:Scripts 'health') '*.ps1') |

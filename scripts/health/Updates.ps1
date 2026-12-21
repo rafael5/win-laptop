@@ -54,7 +54,7 @@ catch { Write-RbItem 'warn' "Could not ask Windows Update: $($_.Exception.Messag
 # --- Apps (winget) ----------------------------------------------------------------------------
 $w = Get-RbWingetUpgrades
 if ($w.ExitCode -ne 0) { Write-RbItem 'warn' "Could not ask winget (exit code $($w.ExitCode))" }
-else { Write-RbCheck ($w.Rows.Count -eq 0) 'winget has no app updates' -Else 'warn' -Now "$($w.Rows.Count) waiting; pc-update shows and installs them" }
+else { Write-RbCheck ($w.Rows.Count -eq 0) 'winget has no app updates' -Else 'warn' -Now "$($w.Rows.Count) waiting; pc-upgrade shows and installs them" }
 foreach ($row in $w.Rows) { Write-RbItem 'info' "winget: $row" }
 
 # --- Ubuntu (apt) -----------------------------------------------------------------------------

@@ -20,7 +20,7 @@
     administrator window. Exit code 1 if any line is [failed], so
     'ssh dell-win11 pc-health' can be used from another machine.
 
-    Not run here: pc-integrity (slow; monthly), and pc-update and pc-clean (they change
+    Not run here: pc-integrity (slow; monthly), and pc-upgrade and pc-clean (they change
     the laptop with -Apply).
 
     Run it in an administrator window for the whole picture. About a minute; longer as

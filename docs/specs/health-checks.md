@@ -9,7 +9,7 @@ Commands that report whether the laptop is healthy, secure and reachable: ten re
 | File | Role |
 | --- | --- |
 | `bin/pc-*.cmd` | One line each: runs its script in Windows PowerShell 5.1 with the execution policy bypassed for that run. `bin` is on the user Path, so the commands work from any folder, in cmd, PowerShell 5.1 and 7, and over SSH |
-| `scripts/health/<Name>.ps1` | One command each. Its header says what it checks; `Update.ps1` and `Clean.ps1` also what `-Apply` changes |
+| `scripts/health/<Name>.ps1` | One command each. Its header says what it checks; `Upgrade.ps1` and `Clean.ps1` also what `-Apply` changes |
 | `scripts/health/Health.ps1` | Runs all of them, then the drift check when run as administrator; prints a summary |
 | `config/health/settings.json` | Thresholds and expected lists |
 | `scripts/modules/Rebuild.psm1` | Shared helpers: `Write-RbCheck`, `Get-RbFailedCount`, `Get-RbUnexpected`, `Get-RbEvents`, `Get-RbHealthSettings`, `Test-RbDistroRunning`, `ConvertFrom-RbWingetUpgrade`, `Get-RbWingetUpgrades`, `Get-RbOldFiles`, `Get-RbFolderMB`, `Remove-RbOldFiles` |
@@ -43,7 +43,7 @@ Built like a rebuild step: without `-Apply` nothing changes and each line is `[o
 
 | Command | Script | Checks, and with -Apply does |
 | --- | --- | --- |
-| `pc-update` | `Update.ps1` | Lists what winget would upgrade and whether Defender's signatures are from today. Apply: `winget upgrade --all --source winget` with agreements accepted (pinned apps skipped, decision 0019), `Update-MpSignature`, opens `ms-settings:windowsupdate`. Not Dell firmware, Ubuntu or RustDesk |
+| `pc-upgrade` | `Upgrade.ps1` | Lists what winget would upgrade and whether Defender's signatures are from today. Apply: `winget upgrade --all --source winget` with agreements accepted (pinned apps skipped, decision 0019), `Update-MpSignature`, opens `ms-settings:windowsupdate`. Not Dell firmware, Ubuntu or RustDesk |
 | `pc-clean` | `Clean.ps1` | Lists MB in files older than `cleanTempDays` in the user's temp folder and, as admin, Windows' temp folder; the Delivery Optimization cache; whether DISM recommends a component cleanup. Apply: deletes those files (`Remove-RbOldFiles`: files in use are left, links are never followed, folders stay), `Delete-DeliveryOptimizationCache`, `DISM /Online /Cleanup-Image /StartComponentCleanup` without `/ResetBase`. Refuses to run if `TEMP` is not `%LOCALAPPDATA%\Temp`. Also (decision 0021) lists and, with apply, deletes: the numbered folders under `%LOCALAPPDATA%\vista-forge-toolkit` other than the one on the user Path (skipped unless the Path names exactly one installed version); in Ubuntu, only if it runs, those under `~/vista-forge-toolkit` other than the one `current` points to; folders named `vf-*` in the home folder whose folder and every file were last written at least `cleanTempDays` days ago. Links are never deleted or followed |
 
 ## Left out on purpose
@@ -53,4 +53,4 @@ Built like a rebuild step: without `-Apply` nothing changes and each line is `[o
 - **Dell's update scan** outside the drift check: it needs administrator and step Firmware already does it.
 - **Tasks under `\Microsoft\`, Windows' own services, drivers, startup command lines** in `pc-exposure`: hundreds of entries that Windows and driver updates change, so the list would need constant upkeep.
 - **In `pc-clean`:** the Recycle Bin, Downloads, `Windows.old`, browser caches, and anything in the home folder or Ubuntu beyond the toolkit's leftovers named above: a person decides those.
-- **In `pc-update`:** Windows Update itself (no supported command line), Dell firmware (step Firmware) and Ubuntu's packages (VistA runs there).
+- **In `pc-upgrade`:** Windows Update itself (no supported command line), Dell firmware (step Firmware) and Ubuntu's packages (VistA runs there).

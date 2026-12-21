@@ -9,7 +9,7 @@
       [install]  missing; -Apply installs it with winget (source "winget"), or for RustDesk,
                  which isn't in winget, the latest x86_64 .msi from its GitHub releases
       [pin]      has an "installerType" (PowerShell 7: "wix", the .msi) but no winget pin;
-                 -Apply pins it, so "winget upgrade --all" (pc-update) can't swap it for the
+                 -Apply pins it, so "winget upgrade --all" (pc-upgrade) can't swap it for the
                  Store (MSIX) package (decision 0019)
       [other]    installed by another step (Ubuntu: step Wsl)
     and lists the bundled Store apps from config/appx-remove.json that are still installed;
