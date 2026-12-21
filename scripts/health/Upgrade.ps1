@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Action Upgrade (pc-upgrade): updates the apps and Defender's signatures; opens Windows Update.
+    Action Upgrade (pc-upgrade): updates the apps and Defender's signatures.
 
 .DESCRIPTION
     Unlike the health checks, this one changes the laptop, and only with -Apply (decision 0013).
@@ -11,10 +11,8 @@
       - apps:      winget upgrade --all (source winget), agreements accepted. Pinned apps
                    (PowerShell 7's .msi, decision 0019) are listed but skipped
       - Defender:  Update-MpSignature
-      - Windows:   opens Settings > Windows Update. Installing is by hand there: Microsoft
-                   supports no command-line installer on an unmanaged PC (docs/runbooks/updates.md)
-
-    Not touched: Dell BIOS and drivers (step Firmware), Ubuntu's packages (in Ubuntu:
+    Not touched: Windows Update (it installs on its own; pc-updates says what is waiting
+    and whether a restart is due; decision 0022), Dell BIOS and drivers (step Firmware), Ubuntu's packages (in Ubuntu:
     sudo apt update && sudo apt full-upgrade), RustDesk (step Apps installs it from GitHub),
     the PWAsForFirefox runtime (firefoxpwa runtime install; docs/runbooks/updates.md).
 
@@ -50,7 +48,7 @@ foreach ($row in $w.Rows) { Write-RbItem 'change' "Apps: upgrade $row" }
 $age = (Get-MpComputerStatus).AntivirusSignatureAge
 if ($age -eq 0) { Write-RbItem 'ok' 'Defender signatures are from today' }
 else { Write-RbItem 'change' "Defender signatures are $age days old: update them" }
-Write-RbItem 'by hand' 'Windows Update: install in Settings (-Apply opens it); pc-updates lists what is offered'
+Write-RbItem 'by hand' 'Windows Update: not done here; pc-updates lists what is waiting (decision 0022)'
 
 if (-not $Apply) { return }
 
@@ -60,5 +58,4 @@ if ($w.Rows.Count) {
     if ($r.ExitCode -ne 0) { Write-Output "winget ended with exit code $($r.ExitCode): some apps may not have been upgraded; run pc-upgrade again to see which." }
 }
 if ($age -ne 0) { Update-MpSignature }
-try { Start-Process 'ms-settings:windowsupdate' } catch { Write-Output 'Could not open Settings from this session: open Settings > Windows Update at the laptop.' }
 Write-Output 'Done. Now run pc-drift: an update can put a setting back.'

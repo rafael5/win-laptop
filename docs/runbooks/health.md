@@ -28,7 +28,7 @@ Commands that look at the laptop and say what needs attention. Ten only check an
 
 | Command | With `-Apply` (admin) |
 | --- | --- |
-| `pc-upgrade` | (Was `pc-update` until 2026-12-21, decision 0021.) Upgrades the apps (`winget upgrade --all`), updates Defender's signatures, opens Windows Update. Then run `pc-drift` |
+| `pc-upgrade` | (Was `pc-update` until 2026-12-21, decision 0021.) Upgrades the apps (`winget upgrade --all`), updates Defender's signatures. Not Windows Update: `pc-updates` shows what it has waiting (decision 0022). Then run `pc-drift` |
 | `pc-clean` | Deletes temp files older than 7 days, the Delivery Optimization cache, superseded Windows components, old vista-forge toolkit versions (Windows, and Ubuntu if it runs) and `vf-*` release-test folders untouched for 7 days. For good, not to the Recycle Bin |
 
 Each line is one of:
@@ -62,7 +62,7 @@ To undo: Settings > System > About > Advanced system settings > Environment Vari
 | --- | --- |
 | Weekly, in an admin window | `pc-health` |
 | Something feels off, or from another machine | `pc-remote`, or `ssh dell-win11 pc-health` from minty (not elevated: the drift check is skipped) |
-| Monthly, in an admin window | `pc-upgrade`, then `pc-upgrade -Apply`; Windows and Dell updates (`updates.md`); `pc-integrity`; `pc-clean` if `pc-disk` shows space worth having back |
+| Monthly, in an admin window | `pc-upgrade`, then `pc-upgrade -Apply`; `pc-updates`, then Windows and Dell updates (`updates.md`); `pc-integrity`; `pc-clean` if `pc-disk` shows space worth having back |
 | After a Windows feature update | `pc-drift`, then re-apply steps that show `[change]` |
 | After installing or removing an app | `pc-exposure`, and bring its lists up to date (below) |
 
