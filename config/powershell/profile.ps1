@@ -48,14 +48,31 @@ if (Get-Module -ListAvailable Terminal-Icons) {
 # l, la, ll, lla: file lists named as on Linux (ls, ls -a, ls -l, ls -la), drawn by eza
 # (decision 0027). ls itself is left alone, so scripts that use ls still get Get-ChildItem
 # (decision 0018).
+# la and lla show dot files, as on Linux, and leave out what only Windows hides: NTUSER.DAT,
+# AppData, the old "My Documents" links (decision 0028).
 # cl, cla: clear the screen, then l or la. New names: cls and clear stay Clear-Host (decision 0025)
 if (Get-Command eza -ErrorAction SilentlyContinue) {
+    # eza's option that leaves out the names Windows hides, without a leading dot, in the
+    # folders about to be listed (the current one when none is named). Nothing when there
+    # are none, or when a file is named outright.
+    function Get-WindowsHiddenIgnore {
+        $paths = @($args | Where-Object { $_ -is [string] -and (Test-Path -LiteralPath $_) })
+        $folders = @($paths | Where-Object { Test-Path -LiteralPath $_ -PathType Container })
+        if ($paths.Count -eq 0) { $folders = @('.') }
+        if ($folders.Count -eq 0) { return }
+        $names = @(Get-ChildItem -LiteralPath $folders -Hidden -ErrorAction SilentlyContinue |
+                ForEach-Object Name | Where-Object { $_ -notlike '.*' } | Sort-Object -Unique)
+        if ($names.Count -eq 0) { return }
+        # [ and ] are the only pattern characters a Windows file name can hold.
+        '-I'
+        ($names | ForEach-Object { $_ -replace '([\[\]])', '[$1]' }) -join '|'
+    }
     function l   { eza --icons --group-directories-first @args }
-    function la  { eza -a --icons --group-directories-first @args }
+    function la  { $ignore = @(Get-WindowsHiddenIgnore @args); eza -a --icons --group-directories-first @ignore @args }
     function ll  { eza -l --git --icons --group-directories-first @args }
-    function lla { eza -la --git --icons --group-directories-first @args }
-    function cl  { Clear-Host; eza --icons --group-directories-first @args }
-    function cla { Clear-Host; eza -a --icons --group-directories-first @args }
+    function lla { $ignore = @(Get-WindowsHiddenIgnore @args); eza -la --git --icons --group-directories-first @ignore @args }
+    function cl  { Clear-Host; l @args }
+    function cla { Clear-Host; la @args }
 }
 
 # zoxide: "z <part of folder name>" jumps to a folder you use often, "zi" picks from a list

@@ -283,7 +283,7 @@ Describe 'File lists l, la, ll, lla (PowerShell 7 profile, decision 0027)' {
         # The four functions alone, taken out of the profile without running the rest of it.
         $profilePath = Join-Path (Join-Path (Join-Path $script:Root 'config') 'powershell') 'profile.ps1'
         $ast = [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $profilePath).Path, [ref]$null, [ref]$null)
-        $script:ListAsts = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -in 'l', 'la', 'll', 'lla' }, $true))
+        $script:ListAsts = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -in 'l', 'la', 'll', 'lla', 'Get-WindowsHiddenIgnore' }, $true))
         foreach ($f in $script:ListAsts) { . ([scriptblock]::Create($f.Extent.Text)) }
         $script:ListDir = Join-Path $TestDrive 'lists'
         $null = New-Item -ItemType Directory -Path $script:ListDir
@@ -291,7 +291,7 @@ Describe 'File lists l, la, ll, lla (PowerShell 7 profile, decision 0027)' {
         Set-Content -LiteralPath (Join-Path $script:ListDir '.hidden') -Value 'x'
     }
     It 'as on Linux: l is ls, la is ls -a, ll is ls -l, lla is ls -la' {
-        (@($script:ListAsts | ForEach-Object Name | Sort-Object) -join ' ') | Should -Be 'l la ll lla' -Because 'the profile defines all four'
+        (@($script:ListAsts | ForEach-Object Name | Where-Object { $_.Length -le 3 } | Sort-Object) -join ' ') | Should -Be 'l la ll lla' -Because 'the profile defines all four'
         if (-not (Get-Command eza -CommandType Application -ErrorAction SilentlyContinue)) {
             Set-ItResult -Skipped -Because 'eza is not installed'
             return
@@ -306,5 +306,29 @@ Describe 'File lists l, la, ll, lla (PowerShell 7 profile, decision 0027)' {
         $longAll.Count | Should -Be 2
         $longAll[0] | Should -Match '^\S+\s.*\s\.hidden$'
         $longAll[1] | Should -Match '^\S+\s.*\sseen\.txt$'
+    }
+    It 'la and lla show dot files, and leave out what only Windows hides (decision 0028)' {
+        @($script:ListAsts | ForEach-Object Name) | Should -Contain 'Get-WindowsHiddenIgnore' -Because 'the profile defines it'
+        if (-not (Get-Command eza -CommandType Application -ErrorAction SilentlyContinue)) {
+            Set-ItResult -Skipped -Because 'eza is not installed'
+            return
+        }
+        $dir = Join-Path $TestDrive 'winhidden'
+        $null = New-Item -ItemType Directory -Path $dir
+        foreach ($name in 'seen.txt', '.dot', '.dothidden', 'NTUSER.DAT', 'odd [1].dat') { Set-Content -LiteralPath (Join-Path $dir $name) -Value 'x' }
+        foreach ($name in '.dothidden', 'NTUSER.DAT', 'odd [1].dat') { (Get-Item -LiteralPath (Join-Path $dir $name) -Force).Attributes = 'Hidden' }
+        (@(la $dir) -join '|') | Should -Be '.dot|.dothidden|seen.txt'
+        $longAll = @(lla $dir)
+        $longAll.Count | Should -Be 3
+        ($longAll -join '|') | Should -Not -Match 'NTUSER|odd'
+        # A folder with nothing of the kind, and a file named outright, are listed as they are.
+        (@(la $script:ListDir) -join '|') | Should -Be '.hidden|seen.txt'
+        Push-Location -LiteralPath $dir
+        try {
+            # With no folder named it is the current one; brackets are escaped for eza's pattern.
+            (@(Get-WindowsHiddenIgnore) -join ' ') | Should -Be '-I NTUSER.DAT|odd [[]1[]].dat'
+            @(Get-WindowsHiddenIgnore 'NTUSER.DAT').Count | Should -Be 0
+        }
+        finally { Pop-Location }
     }
 }
