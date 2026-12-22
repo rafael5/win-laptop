@@ -1,5 +1,26 @@
 # PowerShell 7 profile. Copied by hand to $PROFILE (docs/runbooks/apps.md).
 
+# WinGet's links, re-made where this session cannot follow them (decision 0026). winget run
+# in a normal window makes links that an administrator session (every SSH session, an admin
+# window) refuses to start: "untrusted mount point", which PowerShell shows as "No application
+# is associated with the specified file". A link made here, as administrator, works in both.
+# First in the profile: zoxide, below, is started through one of these links.
+function Repair-WingetLink {
+    param([string]$Folder = (Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Links'))
+    foreach ($link in @(Get-ChildItem -LiteralPath $Folder -Filter *.exe -ErrorAction SilentlyContinue)) {
+        if ($link.LinkType -ne 'SymbolicLink') { continue }
+        try { [System.IO.File]::OpenRead($link.FullName).Dispose() }
+        catch {
+            # 0x800701C0, "untrusted mount point". A link that fails any other way is left alone.
+            $inner = $_.Exception.InnerException
+            if ($inner -and $inner.HResult -eq -2147024448) {
+                $null = New-Item -ItemType SymbolicLink -Path $link.FullName -Target ([string]$link.Target) -Force
+            }
+        }
+    }
+}
+Repair-WingetLink
+
 # y: open Yazi; on quit, stay in the folder it was in (q). Q quits without changing folder.
 function y {
     $tmp = (New-TemporaryFile).FullName

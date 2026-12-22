@@ -244,3 +244,36 @@ Describe 'Rebuild config files' {
         $nodes[0].InnerText | Should -BeNullOrEmpty
     }
 }
+
+Describe 'Repair-WingetLink (PowerShell 7 profile, decision 0026)' {
+    BeforeAll {
+        # The function alone, taken out of the profile without running the rest of it.
+        $profilePath = Join-Path (Join-Path (Join-Path $script:Root 'config') 'powershell') 'profile.ps1'
+        $ast = [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $profilePath).Path, [ref]$null, [ref]$null)
+        $script:RepairAst = $ast.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Repair-WingetLink' }, $false)
+        if ($script:RepairAst) { . ([scriptblock]::Create($script:RepairAst.Extent.Text)) }
+    }
+    It 're-makes a link made without administrator, with the same target, and leaves the others alone' {
+        $script:RepairAst | Should -Not -BeNullOrEmpty -Because 'the profile defines Repair-WingetLink'
+        if (-not (Test-RbAdmin)) {
+            Set-ItResult -Skipped -Because 'only an administrator session (an SSH session, an admin window) refuses such a link'
+            return
+        }
+        $target = Join-Path $env:SystemRoot 'System32\where.exe'
+        $normal = Join-Path $TestDrive 'normal.exe'
+        $admin = Join-Path $TestDrive 'admin.exe'
+        # A link made without administrator, as winget makes one in a normal window.
+        $null = & runas.exe /trustlevel:0x20000 "cmd /c mklink $normal $target"
+        for ($i = 0; $i -lt 50 -and -not (Test-Path -LiteralPath $normal); $i++) { Start-Sleep -Milliseconds 100 }
+        $null = New-Item -ItemType SymbolicLink -Path $admin -Target $target
+        $adminWritten = (Get-Item -LiteralPath $admin).LastWriteTimeUtc
+        # If this line fails, Windows follows such links again and the repair can go (decision 0026).
+        { [System.IO.File]::OpenRead($normal).Dispose() } | Should -Throw -Because 'an administrator session refuses a link made without administrator'
+
+        Repair-WingetLink -Folder $TestDrive
+
+        { [System.IO.File]::OpenRead($normal).Dispose() } | Should -Not -Throw
+        [string](Get-Item -LiteralPath $normal).Target | Should -Be $target
+        (Get-Item -LiteralPath $admin).LastWriteTimeUtc | Should -Be $adminWritten
+    }
+}
