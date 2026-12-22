@@ -157,21 +157,21 @@ if (Get-Module -ListAvailable PSFzf) {
 # xcheat: the whole core on one screen, the same text as on Linux
 function Show-CheatSheet {
     $sheet = @'
-LIST    ls l la ll lla lt       (both short, all, long, long+all, tree)
-CLEAR   c cls cla cll           (clear; clear then ls, la, ll)
-MOVE    .. ... ....             (up 1, 2, 3 folders)
-        z zi                    (jump to folder, remembered folders)
-BROWSE  y xfiles                (q stay in folder, Q back to original)
-FIND    xfind xgrep xpick       (by name, in files, from a piped list)
-FILE    xview xedit xopen       (show, edit, open in its default app)
-        xjson xtrash            (read JSON, delete to the trash)
-COPY    path | clip             (any command | clip: copies its output)
-        xpaste                  (print what was copied)
-SYSTEM  xtop xinfo xdisk xfree  (processes, summary, folder, drives)
-NET     xports xip              (listening ports, addresses)
-OTHER   xgit xgo                (git screen, same as z)
-        which path              (where a command is, the search path)
-HELP    x xhelp xcheat          (menu, examples: xhelp tar, this list)
+LIST    ls l la ll lla lt       both short, all, long, long+all, tree
+CLEAR   c cls cla cll           clear; clear then ls, la, ll
+MOVE    .. ... ....             up 1, 2, 3 folders
+        z zi                    jump to folder, remembered folders
+BROWSE  y xfiles                q stay in folder, Q back to original
+FIND    xfind xgrep xpick       by name, in files, from a piped list
+FILE    xview xedit xopen       show, edit, open in its default app
+        xjson xtrash            read JSON, delete to the trash
+COPY    path | clip             any command | clip: copies its output
+        xpaste                  print what was copied
+SYSTEM  xtop xinfo xdisk xfree  processes, summary, folder, drives
+NET     xports xip              listening ports, addresses
+OTHER   xgit xgo                git screen, same as z
+        which path              where a command is, the search path
+HELP    x xhelp xcheat          menu, examples: xhelp tar, this list
 
         LINUX                    WINDOWS
 rm      to the trash             DELETES FOR GOOD (use xtrash)
