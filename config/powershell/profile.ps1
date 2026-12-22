@@ -45,13 +45,15 @@ if (Get-Module -ListAvailable Terminal-Icons) {
     Import-Module Terminal-Icons
 }
 
-# ll, la, l: Linux-style file lists (eza) under new names; ls itself is left alone, so
-# scripts that use ls still get Get-ChildItem (decision 0018).
-# cl, cla: clear the screen, then l or l -a. New names: cls and clear stay Clear-Host (decision 0025)
+# l, la, ll, lla: file lists named as on Linux (ls, ls -a, ls -l, ls -la), drawn by eza
+# (decision 0027). ls itself is left alone, so scripts that use ls still get Get-ChildItem
+# (decision 0018).
+# cl, cla: clear the screen, then l or la. New names: cls and clear stay Clear-Host (decision 0025)
 if (Get-Command eza -ErrorAction SilentlyContinue) {
-    function ll { eza -l --git --icons --group-directories-first @args }
-    function la { eza -la --git --icons --group-directories-first @args }
-    function l  { eza --icons --group-directories-first @args }
+    function l   { eza --icons --group-directories-first @args }
+    function la  { eza -a --icons --group-directories-first @args }
+    function ll  { eza -l --git --icons --group-directories-first @args }
+    function lla { eza -la --git --icons --group-directories-first @args }
     function cl  { Clear-Host; eza --icons --group-directories-first @args }
     function cla { Clear-Host; eza -a --icons --group-directories-first @args }
 }

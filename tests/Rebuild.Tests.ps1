@@ -277,3 +277,34 @@ Describe 'Repair-WingetLink (PowerShell 7 profile, decision 0026)' {
         (Get-Item -LiteralPath $admin).LastWriteTimeUtc | Should -Be $adminWritten
     }
 }
+
+Describe 'File lists l, la, ll, lla (PowerShell 7 profile, decision 0027)' {
+    BeforeAll {
+        # The four functions alone, taken out of the profile without running the rest of it.
+        $profilePath = Join-Path (Join-Path (Join-Path $script:Root 'config') 'powershell') 'profile.ps1'
+        $ast = [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $profilePath).Path, [ref]$null, [ref]$null)
+        $script:ListAsts = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -in 'l', 'la', 'll', 'lla' }, $true))
+        foreach ($f in $script:ListAsts) { . ([scriptblock]::Create($f.Extent.Text)) }
+        $script:ListDir = Join-Path $TestDrive 'lists'
+        $null = New-Item -ItemType Directory -Path $script:ListDir
+        Set-Content -LiteralPath (Join-Path $script:ListDir 'seen.txt') -Value 'x'
+        Set-Content -LiteralPath (Join-Path $script:ListDir '.hidden') -Value 'x'
+    }
+    It 'as on Linux: l is ls, la is ls -a, ll is ls -l, lla is ls -la' {
+        (@($script:ListAsts | ForEach-Object Name | Sort-Object) -join ' ') | Should -Be 'l la ll lla' -Because 'the profile defines all four'
+        if (-not (Get-Command eza -CommandType Application -ErrorAction SilentlyContinue)) {
+            Set-ItResult -Skipped -Because 'eza is not installed'
+            return
+        }
+        # Piped, eza writes one entry a line, without colours or icons.
+        (@(l $script:ListDir) -join '|') | Should -Be 'seen.txt'
+        (@(la $script:ListDir) -join '|') | Should -Be '.hidden|seen.txt'
+        $long = @(ll $script:ListDir)
+        $long.Count | Should -Be 1
+        $long[0] | Should -Match '^\S+\s.*\sseen\.txt$'
+        $longAll = @(lla $script:ListDir)
+        $longAll.Count | Should -Be 2
+        $longAll[0] | Should -Match '^\S+\s.*\s\.hidden$'
+        $longAll[1] | Should -Match '^\S+\s.*\sseen\.txt$'
+    }
+}
