@@ -71,6 +71,14 @@ if (Get-Command eza -ErrorAction SilentlyContinue) {
     function la  { $ignore = @(Get-WindowsHiddenIgnore @args); eza -a --icons --group-directories-first @ignore @args }
     function ll  { eza -l --git --icons --group-directories-first @args }
     function lla { $ignore = @(Get-WindowsHiddenIgnore @args); eza -la --git --icons --group-directories-first @ignore @args }
+    # lt: the tree. "lt 2" is two levels deep, "lt" all of them; a folder may follow ("lt 2 docs").
+    function lt {
+        if ($args.Count -gt 0 -and "$($args[0])" -match '^[0-9]+$') {
+            $rest = @($args | Select-Object -Skip 1)
+            eza -T -L $args[0] --icons --group-directories-first @rest
+        }
+        else { eza -T --icons --group-directories-first @args }
+    }
     function cl  { Clear-Host; l @args }
     function cla { Clear-Host; la @args }
 }

@@ -283,7 +283,7 @@ Describe 'File lists l, la, ll, lla (PowerShell 7 profile, decision 0027)' {
         # The four functions alone, taken out of the profile without running the rest of it.
         $profilePath = Join-Path (Join-Path (Join-Path $script:Root 'config') 'powershell') 'profile.ps1'
         $ast = [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $profilePath).Path, [ref]$null, [ref]$null)
-        $script:ListAsts = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -in 'l', 'la', 'll', 'lla', 'Get-WindowsHiddenIgnore' }, $true))
+        $script:ListAsts = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -in 'l', 'la', 'll', 'lla', 'lt', 'Get-WindowsHiddenIgnore' }, $true))
         foreach ($f in $script:ListAsts) { . ([scriptblock]::Create($f.Extent.Text)) }
         $script:ListDir = Join-Path $TestDrive 'lists'
         $null = New-Item -ItemType Directory -Path $script:ListDir
@@ -291,7 +291,7 @@ Describe 'File lists l, la, ll, lla (PowerShell 7 profile, decision 0027)' {
         Set-Content -LiteralPath (Join-Path $script:ListDir '.hidden') -Value 'x'
     }
     It 'as on Linux: l is ls, la is ls -a, ll is ls -l, lla is ls -la' {
-        (@($script:ListAsts | ForEach-Object Name | Where-Object { $_.Length -le 3 } | Sort-Object) -join ' ') | Should -Be 'l la ll lla' -Because 'the profile defines all four'
+        (@($script:ListAsts | ForEach-Object Name | Where-Object { $_ -in 'l', 'la', 'll', 'lla' } | Sort-Object) -join ' ') | Should -Be 'l la ll lla' -Because 'the profile defines all four'
         if (-not (Get-Command eza -CommandType Application -ErrorAction SilentlyContinue)) {
             Set-ItResult -Skipped -Because 'eza is not installed'
             return
@@ -330,5 +330,22 @@ Describe 'File lists l, la, ll, lla (PowerShell 7 profile, decision 0027)' {
             @(Get-WindowsHiddenIgnore 'NTUSER.DAT').Count | Should -Be 0
         }
         finally { Pop-Location }
+    }
+    It 'lt draws the tree to the depth given: lt 2 is two levels, lt alone is all of them' {
+        @($script:ListAsts | ForEach-Object Name) | Should -Contain 'lt' -Because 'the profile defines it'
+        if (-not (Get-Command eza -CommandType Application -ErrorAction SilentlyContinue)) {
+            Set-ItResult -Skipped -Because 'eza is not installed'
+            return
+        }
+        $dir = Join-Path $TestDrive 'tree'
+        $null = New-Item -ItemType Directory -Path (Join-Path (Join-Path $dir 'levelone') 'leveltwo')
+        Set-Content -LiteralPath (Join-Path (Join-Path (Join-Path $dir 'levelone') 'leveltwo') 'levelthree.txt') -Value 'x'
+        $one = @(lt 1 $dir) -join '|'
+        $one | Should -Match 'levelone'
+        $one | Should -Not -Match 'leveltwo'
+        $two = @(lt 2 $dir) -join '|'
+        $two | Should -Match 'leveltwo'
+        $two | Should -Not -Match 'levelthree'
+        (@(lt $dir) -join '|') | Should -Match 'levelthree'
     }
 }
