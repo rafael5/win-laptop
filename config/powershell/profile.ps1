@@ -154,6 +154,28 @@ if (Get-Module -ListAvailable PSFzf) {
     Set-PsFzfOption -PSReadlineChordProvider 'Ctrl+t' -PSReadlineChordReverseHistory 'Ctrl+r'
 }
 
+# xcheat: the whole core on one screen, the same text as on Linux
+function Show-CheatSheet {
+    @'
+LIST   l ls  list       la  all          ll  long + git   lla  long, all
+       lt    tree       lt 3  3 levels   lt 2 docs  2 levels of docs
+CLEAR  c     clear      cls cla cll      clear, then ls, la, ll
+MOVE   ..    up 1       ... ....         up 2, up 3   (clear, then list)
+       z ab  jump       zi  pick folder  y  browse, q stays in the folder
+FIND   xfind  by name   xgrep  in files  xpick  pick from a piped list
+FILE   xview  show      xedit  edit      xopen  default app   xfiles  browse
+       xjson  JSON      xtrash  delete, recoverably
+COPY   cmd | clip       copy output      xpaste  print the clipboard
+SYSTEM xtop  processes  xinfo  summary   xdisk  this folder   xfree  drives
+NET    xports  listening ports           xip  addresses
+OTHER  xgit  git screen  xgo  same as z  which cmd  where it is   path
+HELP   x  pick a command   xhelp tar  examples for tar   xcheat  this sheet
+
+rm     Linux: to the trash    Windows: GONE FOR GOOD    xtrash: safe on both
+cp mv  Linux: ask before overwriting    Windows: overwrite
+'@
+}
+
 # --- x commands: one guessable prefix for every command-line tool ---------------
 # The same names as on Linux (aliases/base-aliases in the zmint repo): change both together.
 # To add a tool, add one line to this table. It then works as "x <name>" and
@@ -178,6 +200,7 @@ $global:XCommands = [ordered]@{
     ports = @{ Run = 'Get-ListeningPort'; About = 'Listening network ports' }
     ip    = @{ Run = 'Get-MyAddress'; About = 'Network addresses of this machine' }
     help  = @{ Run = 'tldr';      About = 'Short examples for a command (tealdeer)' }
+    cheat = @{ Run = 'Show-CheatSheet'; About = 'Cheat sheet: every command on one screen' }
 }
 
 function x {

@@ -372,13 +372,19 @@ Describe 'The core shared with Linux (PowerShell 7 profile, decision 0031)' {
     BeforeAll {
         $profilePath = Join-Path (Join-Path (Join-Path $script:Root 'config') 'powershell') 'profile.ps1'
         $ast = [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $profilePath).Path, [ref]$null, [ref]$null)
-        $script:CoreAsts = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -in 'ls', '..', '...', '....', 'which', 'path', 'Remove-ToTrash', 'Get-ListeningPort', 'Get-MyAddress' }, $true))
+        $script:CoreAsts = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -in 'ls', '..', '...', '....', 'which', 'path', 'Remove-ToTrash', 'Get-ListeningPort', 'Get-MyAddress', 'Show-CheatSheet' }, $true))
         foreach ($f in $script:CoreAsts) { . ([scriptblock]::Create($f.Extent.Text)) }
         $table = $ast.Find({ param($n) $n -is [System.Management.Automation.Language.AssignmentStatementAst] -and "$($n.Left)" -eq '$global:XCommands' }, $true)
         $script:XTable = & ([scriptblock]::Create($table.Right.Extent.Text))
     }
     It 'the x table has the same names as on Linux' {
-        ($script:XTable.Keys -join ' ') | Should -Be 'top info disk free files edit find grep view go pick json git trash open paste ports ip help'
+        ($script:XTable.Keys -join ' ') | Should -Be 'top info disk free files edit find grep view go pick json git trash open paste ports ip help cheat'
+    }
+    It 'xcheat names every x command and no other, and fits 80 columns' {
+        $sheet = Show-CheatSheet
+        $named = @([regex]::Matches($sheet, '\bx[a-z]+') | ForEach-Object Value | Sort-Object -Unique)
+        ($named -join ' ') | Should -Be (@($script:XTable.Keys | ForEach-Object { "x$_" } | Sort-Object) -join ' ')
+        @($sheet -split "`r?`n" | Where-Object Length -ge 80).Count | Should -Be 0
     }
     It 'ls typed at the prompt is the Linux list; piped, assigned, with PowerShell options or in a script it is Get-ChildItem' {
         $body = ($script:CoreAsts | Where-Object Name -eq 'ls').Extent.Text
