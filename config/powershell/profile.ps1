@@ -160,7 +160,7 @@ function Show-CheatSheet {
 LIST    ls l la ll lla lt       (both short, all, long, long+all, tree)
 CLEAR   c cls cla cll           (clear; clear then ls, la, ll)
 MOVE    .. ... ....             (up 1, 2, 3 folders)
-        z zi                    (jump to folder: z name, zi from a menu)
+        z zi                    (jump to folder, remembered folders)
 BROWSE  y xfiles                (q stay in folder, Q back to original)
 FIND    xfind xgrep xpick       (by name, in files, from a piped list)
 FILE    xview xedit xopen       (show, edit, open in its default app)
