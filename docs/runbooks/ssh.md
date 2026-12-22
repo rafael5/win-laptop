@@ -139,7 +139,7 @@ What differs:
 | | At the laptop | Over SSH (port 22) |
 | --- | --- | --- |
 | Administrator | A normal window is not; `sudo` runs one command as administrator (decision 0016) | Always: Windows gives an administrator account its full rights over SSH. `sudo` isn't needed, and every command runs as in an admin window |
-| Prompt | Oh My Posh | Plain (decision 0019) |
+| Prompt | Oh My Posh | Plain, on purpose: Oh My Posh does not run over SSH (decisions 0019, 0029) |
 | `pc-health` | In a normal window the drift check is skipped | The whole check, drift included (`health.md`) |
 | winget, for the per-user tools (the terminal tools, Claude Code) | Installs and upgrades them, in a normal window | winget refuses them in an administrator session (decision 0020), so not here: at the laptop, or over RustDesk. Not tried over SSH |
 | A program with a window | Opens on the desktop | Nowhere to show it: an SSH session runs in Windows session 0, which has no desktop. Use RustDesk (`remote-access.md`). Not tried |
@@ -193,3 +193,4 @@ What keeps the two alike:
 1. `ll`, `la` and `claude` failed in SSH sessions and worked at the laptop: an SSH session is an administrator session, and Windows (26H2) won't follow there a link that winget made in a normal window (`apps.md`, Lessons; decision 0026). Anything an administrator session distrusts fails over SSH first.
 2. Section 5 was written from new sessions after the repair, with each tool run once. `ssh dell-win11 pc-health` ran the drift check with nothing skipped (4 minutes 23 seconds); `health.md` had said it was skipped.
 3. `ssh dell-win11 l` printed nothing, and with its input left open it waited until it was stopped: eza, given no folder and no terminal, reads names from its input. The same line with a folder named, or with `ssh -t`, listed the folder.
+4. Oh My Posh does not run in an SSH session, and that is now a decision of its own (0029), not a stopgap. The reasons: it breaks things (a Store package; lesson 3 of 2026-12-15 is what one did to the desktop), it runs before every prompt, and over SSH it adds only looks and the git branch. A plain prompt in an SSH session is right, not a fault: do not "repair" it.
