@@ -9,7 +9,7 @@ Rafael moves between the Linux Mint server and this laptop and wants one common 
 
 ## Decision
 
-- **The `x` names are the core, on both machines.** Added: `xfree`, `xgit`, `xtrash`, `xopen`, `xpaste`, `xports`, `xip`, `xhelp`. On Linux the same table is in `aliases/base-aliases` in the `zmint` repo, whose other aliases were retired.
+- **The `x` names are the core, on both machines.** Added: `xfree`, `xgit`, `xtrash`, `xopen`, `xpaste`, `xports`, `xip`, `xhelp`, `xcheat`. Removed: `xgo` (decision 0015), a second name for `z`. On Linux the same table is in `aliases/base-aliases` in the `zmint` repo, whose other aliases were retired.
 - **`ls` typed at the prompt is the Linux list**, drawn by eza. It stays `Get-ChildItem` in a script, in a pipe, in an assignment or brackets, and with an option of `Get-ChildItem` (`ls -Force`).
 - `..`, `...`, `....` (up, clear, list), `which` and `path` are added, as on Linux.
 - `rm`, `cp`, `mv` and `cat` are left alone.

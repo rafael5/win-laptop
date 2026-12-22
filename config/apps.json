@@ -214,6 +214,6 @@
     "name": "zoxide",
     "source": "winget",
     "id": "ajeetdsouza.zoxide",
-    "purpose": "jumps to a folder used often (z, xgo); Yazi uses it"
+    "purpose": "jumps to a folder used often (z, zi); Yazi uses it"
   }
 ]
