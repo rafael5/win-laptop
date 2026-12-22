@@ -98,7 +98,9 @@ if (Get-Command eza -ErrorAction SilentlyContinue) {
         if ($MyInvocation.CommandOrigin -eq 'Runspace' -and $MyInvocation.PipelineLength -eq 1 -and
             $own.Count -eq 0 -and $MyInvocation.Line -match '(^|;|&&|\|\|)\s*ls(\s|;|$)') {
             $ignore = @(Get-WindowsHiddenIgnore @args)
-            eza --icons --group-directories-first @ignore @args
+            # Without a terminal (ssh laptop "ls") eza waits for file names unless a folder is named.
+            $here = @(if ([Console]::IsInputRedirected -and -not ($args | Where-Object { "$_" -notlike '-*' })) { '.' })
+            eza --icons --group-directories-first @ignore @here @args
         }
         elseif ($MyInvocation.ExpectingInput) { $input | Get-ChildItem @args }
         else { Get-ChildItem @args }

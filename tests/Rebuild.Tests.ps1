@@ -402,6 +402,27 @@ Describe 'The core shared with Linux (PowerShell 7 profile, decision 0031)' {
         }
         finally { $ps.Dispose() }
     }
+    It 'ls answers without a terminal, as in ssh laptop "ls" (eza alone waits for file names)' {
+        if (-not (Get-Command eza -CommandType Application -ErrorAction SilentlyContinue)) {
+            Set-ItResult -Skipped -Because 'eza is not installed'
+            return
+        }
+        $body = ($script:CoreAsts | Where-Object Name -eq 'ls').Extent.Text
+        $dir = Join-Path $TestDrive 'no-terminal'
+        $null = New-Item -ItemType Directory -Path $dir
+        Set-Content -LiteralPath (Join-Path $dir 'seen.txt') -Value 'x'
+        $code = "Remove-Item Alias:ls -Force`nfunction Get-WindowsHiddenIgnore { }`n$body`nSet-Location -LiteralPath '$dir'`nls`nls -la"
+        $start = [System.Diagnostics.ProcessStartInfo]::new((Get-Process -Id $PID).Path)
+        foreach ($a in '-NoLogo', '-NoProfile', '-EncodedCommand', [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($code))) { $start.ArgumentList.Add($a) }
+        $start.RedirectStandardInput = $true
+        $start.RedirectStandardOutput = $true
+        $child = [System.Diagnostics.Process]::Start($start)
+        try {
+            $child.WaitForExit(10000) | Should -BeTrue -Because 'ls must not wait for input'
+            [regex]::Matches($child.StandardOutput.ReadToEnd(), 'seen\.txt').Count | Should -Be 2
+        }
+        finally { if (-not $child.HasExited) { $child.Kill($true) }; $child.Dispose() }
+    }
     It '.., ... and .... go up one, two and three folders' {
         function Clear-Host { }
         function l { }
