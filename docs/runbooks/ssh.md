@@ -4,6 +4,8 @@ Incoming (sections 1 to 3): SSH from the tailnet, Windows sshd on port 22 (lands
 
 Outgoing (section 4): the laptop's own keys, for SSH to minty and for GitHub. By hand, once per machine.
 
+Section 5: how an SSH session differs from sitting at the laptop, and what keeps the same commands working in both.
+
 | | |
 | --- | --- |
 | Config | `config/ssh/sshd_config` (Windows), `config/ssh/sshd-wsl.conf` (Ubuntu), `config/ssh/authorized_keys` (one public key per machine allowed in) |
@@ -128,6 +130,28 @@ wsl -d Ubuntu-24.04 -- ssh minty hostname           # mini-mint
 wsl -d Ubuntu-24.04 -- ssh -T git@github.com        # Hi rafael5! You've successfully authenticated...
 ```
 
+## 5. An SSH session, next to sitting at the laptop
+
+`ssh dell-win11` opens PowerShell 7 with the same profile as a window at the laptop, so the same commands answer. Measured in new sessions on 2026-12-22: the profile's names were defined (`l`, `la`, `ll`, `lla`, `cl`, `cla`, `y`, `z`, `zi`, `x` and the `x` commands); the four file lists listed a folder; each of these answered with its version: `claude`, bat, btop, dust, eza, fastfetch, fd, fzf, jq, micro, ripgrep, Yazi, zoxide, Poppler's `pdftotext`, `git`, `gh`, `code`, `firefoxpwa`, `tailscale` and `winget`; `wsl` ran a command in Ubuntu; `pc-health` ran whole. btop, micro and Yazi drew their screens when ssh had a terminal (`ssh -t dell-win11 btop`).
+
+What differs:
+
+| | At the laptop | Over SSH (port 22) |
+| --- | --- | --- |
+| Administrator | A normal window is not; `sudo` runs one command as administrator (decision 0016) | Always: Windows gives an administrator account its full rights over SSH. `sudo` isn't needed, and every command runs as in an admin window |
+| Prompt | Oh My Posh | Plain (decision 0019) |
+| `pc-health` | In a normal window the drift check is skipped | The whole check, drift included (`health.md`) |
+| winget, for the per-user tools (the terminal tools, Claude Code) | Installs and upgrades them, in a normal window | winget refuses them in an administrator session (decision 0020), so not here: at the laptop, or over RustDesk. Not tried over SSH |
+| A program with a window | Opens on the desktop | Nowhere to show it: an SSH session runs in Windows session 0, which has no desktop. Use RustDesk (`remote-access.md`). Not tried |
+| A file list with no folder named, as one command (`ssh dell-win11 l`) | | Prints nothing, or waits: without a terminal, eza reads the names to list from its input. Name the folder (`ssh dell-win11 l .`) or give ssh a terminal (`ssh -t dell-win11 l`). Typed in a session it works |
+
+What keeps the two alike:
+
+1. **The shell.** sshd's `DefaultShell` is PowerShell 7, the `.msi` (step Ssh checks it; decision 0019).
+2. **The profile.** `config/powershell/profile.ps1`, copied to `$PROFILE` (`apps.md`, By hand, once); copy it again after it changes in the repo. Without it there is no `l`, `z` or `x`, and nothing re-makes the links (3). A single command (`ssh dell-win11 ll .`) loads it too.
+3. **WinGet's links.** winget makes each per-user tool's link in a normal window, and an administrator session refuses to follow such a link. The profile re-makes them as a PowerShell 7 administrator session starts (decision 0026). So after `winget upgrade --all` at the laptop, open a new SSH session. A session that was already open, `pwsh -NoProfile` and Windows PowerShell 5.1 fail with "No application is associated with the specified file for this operation" until one has started.
+4. **No Store packages for command-line tools** (decision 0019): they fail over SSH. `installerType` in `config/apps.json` holds PowerShell 7 to the `.msi`.
+
 ## Troubleshooting
 
 | On the client you see | Cause and fix |
@@ -137,6 +161,9 @@ wsl -d Ubuntu-24.04 -- ssh -T git@github.com        # Hi rafael5! You've success
 | Port 2222 hangs or is refused after a restart | Ubuntu isn't running: sign in to the laptop (RustDesk), or `Start-ScheduledTask 'Start Ubuntu'` |
 | `REMOTE HOST IDENTIFICATION HAS CHANGED` | New install, new host keys: the two `ssh-keygen -R` lines above |
 | The step's `-Apply` fails in Ubuntu | Run it again; it finishes an install left half-done |
+| `Program '...' failed to run ... No application is associated with the specified file for this operation` | winget made that tool's link in a normal window, and an SSH session won't follow it (section 5; decision 0026). Open a new SSH session: the profile re-makes the link as it starts, and the tool then works in every session |
+| `l`, `z` or an `x` command "is not recognized" | The profile isn't installed, or the shell isn't PowerShell 7: `$PSVersionTable.PSVersion` and `Test-Path $PROFILE`; copy the profile again (`apps.md`, By hand, once) |
+| `ssh dell-win11 l` prints nothing, or never returns | No folder named and no terminal (section 5): `ssh dell-win11 l .` |
 | From the laptop: `git@github.com: Permission denied (publickey)` | Ubuntu's key isn't on GitHub yet (4.3) |
 | From the laptop: `Host key verification failed` | The host isn't in `known_hosts` yet, and a non-interactive ssh can't ask: connect once interactively, after checking the fingerprint (4.5) |
 
@@ -160,3 +187,9 @@ wsl -d Ubuntu-24.04 -- ssh -T git@github.com        # Hi rafael5! You've success
 
 1. Lesson 1 of 2026-12-15 is out of date: winget does have an `.msi` of PowerShell 7 (`--installer-type wix`; 7.6.11 when the Store had 7.7.1). With it installed in `C:\Program Files\PowerShell\7`, `DefaultShell` was set to its `pwsh.exe` and sshd restarted, by hand and outside this runbook (recorded here afterwards); new SSH sessions opened in PowerShell 7. Step Ssh now sets it (decision 0019). The Store-container lockout of lesson 3 can't happen with the `.msi`.
 2. Oh My Posh is still a Store package, so the profile doesn't start it in SSH sessions (`SSH_CONNECTION` set), to avoid lesson 3's lockout for the prompt.
+
+## Lessons (2026-12-22)
+
+1. `ll`, `la` and `claude` failed in SSH sessions and worked at the laptop: an SSH session is an administrator session, and Windows (26H2) won't follow there a link that winget made in a normal window (`apps.md`, Lessons; decision 0026). Anything an administrator session distrusts fails over SSH first.
+2. Section 5 was written from new sessions after the repair, with each tool run once. `ssh dell-win11 pc-health` ran the drift check with nothing skipped (4 minutes 23 seconds); `health.md` had said it was skipped.
+3. `ssh dell-win11 l` printed nothing, and with its input left open it waited until it was stopped: eza, given no folder and no terminal, reads names from its input. The same line with a folder named, or with `ssh -t`, listed the folder.

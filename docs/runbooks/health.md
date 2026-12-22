@@ -61,8 +61,8 @@ To undo: Settings > System > About > Advanced system settings > Environment Vari
 | When | Run |
 | --- | --- |
 | Weekly | `sudo pc-health` |
-| Something feels off, or from another machine | `pc-remote`, or `ssh dell-win11 pc-health` from minty (not elevated: the drift check is skipped) |
-| Monthly | `sudo pc-upgrade -Apply`, then `winget upgrade --all` (normal window: the per-user apps); `pc-updates`, then Windows and Dell updates (`updates.md`); `pc-integrity`; `pc-clean` if `pc-disk` shows space worth having back |
+| Something feels off, or from another machine | `pc-remote`, or `ssh dell-win11 pc-health` from minty (an SSH session is an administrator session, so this is the whole check, drift included: 4 minutes 23 seconds on 2026-12-22) |
+| Monthly | `sudo pc-upgrade -Apply`, then `winget upgrade --all` (normal window: the per-user apps; then open a new SSH session, `ssh.md`, section 5); `pc-updates`, then Windows and Dell updates (`updates.md`); `pc-integrity`; `pc-clean` if `pc-disk` shows space worth having back |
 | After a Windows feature update | `pc-drift`, then re-apply steps that show `[change]` |
 | After installing or removing an app | `pc-exposure`, and bring its lists up to date (below) |
 

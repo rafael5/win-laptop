@@ -52,6 +52,6 @@ Never change a setting on the laptop by hand and leave it out of the repo: the n
 | --- | --- |
 | Weekly | `sudo pc-health` (`health.md`): state of the laptop, then the drift check below |
 | After a Windows feature update | `pc-drift`, or `.\scripts\Invoke-Rebuild.ps1 -Step All` (checks only). Re-apply any step that shows `[change]` |
-| Monthly | `sudo pc-upgrade -Apply` for the apps, then `winget upgrade --all` in a normal window for the per-user apps, `pc-updates` then Windows and Dell updates (`updates.md`), `pc-integrity`; `pc-clean` when space is short (`health.md`) |
+| Monthly | `sudo pc-upgrade -Apply` for the apps, then `winget upgrade --all` in a normal window for the per-user apps (then open a new SSH session: `ssh.md`, section 5), `pc-updates` then Windows and Dell updates (`updates.md`), `pc-integrity`; `pc-clean` when space is short (`health.md`) |
 | Open | Citrix Workspace trimmed (decision 0024), as of 2026-12-21: Zoom plugin removed; still to do: remove the Teams plugin and its two packages (`apps.md`, By hand, once), apply step Harden (HRD-T36 to T39, HRD-S34 to S38, `hardening.md`), restart, open the VA desktop once |
 | Open | The ransomware ASR rule (HRD-A10): it flagged the toolkit, so it stays in audit until a choice is made (`hardening.md`, "Review the ASR audit log") |
