@@ -280,10 +280,10 @@ Describe 'Repair-WingetLink (PowerShell 7 profile, decision 0026)' {
 
 Describe 'File lists l, la, ll, lla (PowerShell 7 profile, decision 0027)' {
     BeforeAll {
-        # The four functions alone, taken out of the profile without running the rest of it.
+        # The file list functions alone, taken out of the profile without running the rest of it.
         $profilePath = Join-Path (Join-Path (Join-Path $script:Root 'config') 'powershell') 'profile.ps1'
         $ast = [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $profilePath).Path, [ref]$null, [ref]$null)
-        $script:ListAsts = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -in 'l', 'la', 'll', 'lla', 'lt', 'Get-WindowsHiddenIgnore' }, $true))
+        $script:ListAsts = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -in 'l', 'la', 'll', 'lla', 'lt', 'c', 'cls', 'cla', 'cll', 'cl', 'Get-WindowsHiddenIgnore' }, $true))
         foreach ($f in $script:ListAsts) { . ([scriptblock]::Create($f.Extent.Text)) }
         $script:ListDir = Join-Path $TestDrive 'lists'
         $null = New-Item -ItemType Directory -Path $script:ListDir
@@ -331,7 +331,7 @@ Describe 'File lists l, la, ll, lla (PowerShell 7 profile, decision 0027)' {
         }
         finally { Pop-Location }
     }
-    It 'lt draws the tree to the depth given: lt 2 is two levels, lt alone is all of them' {
+    It 'lt draws the tree to the depth given: lt 3 is three levels, lt alone is two (decision 0030)' {
         @($script:ListAsts | ForEach-Object Name) | Should -Contain 'lt' -Because 'the profile defines it'
         if (-not (Get-Command eza -CommandType Application -ErrorAction SilentlyContinue)) {
             Set-ItResult -Skipped -Because 'eza is not installed'
@@ -346,6 +346,24 @@ Describe 'File lists l, la, ll, lla (PowerShell 7 profile, decision 0027)' {
         $two = @(lt 2 $dir) -join '|'
         $two | Should -Match 'leveltwo'
         $two | Should -Not -Match 'levelthree'
-        (@(lt $dir) -join '|') | Should -Match 'levelthree'
+        (@(lt $dir) -join '|') | Should -Be $two
+        (@(lt 3 $dir) -join '|') | Should -Match 'levelthree'
+    }
+    It 'c, cls, cla and cll as on Linux; cls in a script only clears (decision 0030)' {
+        (@($script:ListAsts | ForEach-Object Name | Where-Object { $_ -in 'c', 'cl', 'cla', 'cll', 'cls' } | Sort-Object) -join ' ') | Should -Be 'c cla cll cls'
+        # A new PowerShell, with Clear-Host and l replaced by words that show what ran.
+        $body = ($script:ListAsts | Where-Object Name -eq 'cls').Extent.Text
+        $setup = "function Clear-Host { 'cleared' }; function l { 'listed' }; Remove-Item Alias:cls -Force; $body"
+        $ps = [powershell]::Create()
+        try {
+            $null = $ps.AddScript($setup).Invoke()
+            $ps.Commands.Clear()
+            (@($ps.AddCommand('cls').Invoke()) -join ' ') | Should -Be 'cleared listed' -Because 'it was typed at the prompt'
+            $ps.Commands.Clear()
+            $script = Join-Path $TestDrive 'uses-cls.ps1'
+            Set-Content -LiteralPath $script -Value 'cls'
+            (@($ps.AddCommand($script).Invoke()) -join ' ') | Should -Be 'cleared' -Because 'a script called it'
+        }
+        finally { $ps.Dispose() }
     }
 }

@@ -30,7 +30,7 @@ The check lists Ubuntu as `[other]`: `wsl-vista.md` installs it.
 - **PWAsForFirefox extension:** winget installs only the native part (`filips.FirefoxPWA`, the `firefoxpwa` command). The extension comes with Firefox Sync: sign in to Firefox and it is added with the others. Then follow its set-up page (it finds the native part and installs its Firefox runtime). `firefoxpwa --version` shows the installed version.
 - **PSFzf and Terminal-Icons modules** (fzf's keys in PowerShell; icons in `ls`; not winget packages): in PowerShell 7, `Install-Module PSFzf, Terminal-Icons -Scope CurrentUser`.
 - **Pester** (runs the repo's tests in `tests/`; Windows' own Pester 3.4 is too old for them): in PowerShell 7, `Install-Module Pester -MinimumVersion 5.5.0 -Scope CurrentUser -Force -SkipPublisherCheck`. Then, in the repo folder, `Invoke-Pester tests`: every line `[+]`, "Failed: 0". Run it after changing a script or a config file (decision 0014: by hand, no CI).
-- **PowerShell profile:** in PowerShell 7, `New-Item -ItemType Directory -Force (Split-Path $PROFILE); Copy-Item config\powershell\profile.ps1 $PROFILE`, then open a new window. It adds the Oh My Posh prompt (folder, git branch and status, time of the last command; at the laptop only, never in an SSH session: decision 0029), icons in `ls` (Terminal-Icons), `l`, `la`, `ll`, `lla`, `lt`, `cl` and `cla` (file lists through eza, named as on Linux: File lists, below; `ls`, `cls` and `clear` themselves are unchanged), `y` (opens Yazi and leaves the shell in the folder it was in on quit), `z` and `zi` (zoxide), Ctrl+T and Ctrl+R (fzf), Tab as a menu, and the `x` commands below. First of all it re-makes any WinGet link the session cannot start (decision 0026; Watch out). Windows PowerShell 5.1 is left without it: its execution policy (Restricted, the Windows default) blocks profiles. PowerShell 7 has its own policy, RemoteSigned (the `.msi`'s default), which lets the profile and local scripts run.
+- **PowerShell profile:** in PowerShell 7, `New-Item -ItemType Directory -Force (Split-Path $PROFILE); Copy-Item config\powershell\profile.ps1 $PROFILE`, then open a new window. It adds the Oh My Posh prompt (folder, git branch and status, time of the last command; at the laptop only, never in an SSH session: decision 0029), icons in `ls` (Terminal-Icons), `l`, `la`, `ll`, `lla`, `lt`, `c`, `cls`, `cla` and `cll` (file lists through eza, named as on Linux: File lists, below; `ls` and `clear` themselves are unchanged), `y` (opens Yazi and leaves the shell in the folder it was in on quit), `z` and `zi` (zoxide), Ctrl+T and Ctrl+R (fzf), Tab as a menu, and the `x` commands below. First of all it re-makes any WinGet link the session cannot start (decision 0026; Watch out). Windows PowerShell 5.1 is left without it: its execution policy (Restricted, the Windows default) blocks profiles. PowerShell 7 has its own policy, RemoteSigned (the `.msi`'s default), which lets the profile and local scripts run.
 - **Terminal font:** `desktop.md`, step 5.
 - **Yazi settings** (PowerShell 7, then open a new window):
   - `[Environment]::SetEnvironmentVariable('YAZI_FILE_ONE', 'C:\Program Files\Git\usr\bin\file.exe', 'User')`: Yazi tells file types apart with Git's `file.exe`.
@@ -78,7 +78,7 @@ Nothing here is installed by step Apps, and a rebuild gets each one from what br
 
 ## File lists: l, la, ll, lla, lt
 
-File lists drawn by eza, under the names they have on Linux (decisions 0018, 0027, 0028). They are functions in `config/powershell/profile.ps1`, so PowerShell 7 only, at the laptop and over SSH. `ls` itself is still `Get-ChildItem`, so scripts are not affected.
+File lists drawn by eza, under the names they have on Linux (decisions 0018, 0027, 0028, 0030). The Linux server draws its lists with eza too, with the same options (`aliases/base-aliases` in the `zmint` repo). They are functions in `config/powershell/profile.ps1`, so PowerShell 7 only, at the laptop and over SSH. `ls` itself is still `Get-ChildItem`, so scripts are not affected.
 
 | Command | On Linux | Shows | Runs |
 | --- | --- | --- | --- |
@@ -86,11 +86,12 @@ File lists drawn by eza, under the names they have on Linux (decisions 0018, 002
 | `la` | `ls -a` | short list, with dot files | the same with `-a` |
 | `ll` | `ls -l` | long list: attributes, size, date, git status | the same as `l` with `-l --git` |
 | `lla` | `ls -la` | long list, with dot files | the same as `ll` with `-a` |
-| `lt` | `tree` | the tree, every level | the same as `l` with `-T` |
-| `lt 2` | `tree -L 2` | the tree, two levels deep (any number) | and `-L 2` |
-| `cl`, `cla` | `clear; ls`, `clear; ls -a` | clear the screen, then `l` or `la` (decision 0025) | |
+| `lt` | `lt` | the tree, two levels deep | the same as `l` with `-T -L 2` |
+| `lt 3` | `lt 3` | the tree, three levels deep (any number) | the same as `l` with `-T -L 3` |
+| `c` | `c` | clear the screen | `Clear-Host` |
+| `cls`, `cla`, `cll` | the same | clear the screen, then `l`, `la` or `ll`; `cls` in a script only clears (decision 0030) | |
 
-- A folder may follow any of them (`ll docs`, `lt 2 docs`), and so may any eza option: `ll --sort=size`, `l -D` (folders only), `lt 2 -a` (the tree with dot files). `eza --help` lists the options; `eza` typed alone is the bare program, with none of the options above.
+- A folder may follow any of them (`ll docs`, `lt 2 docs`), and so may any eza option: `ll --sort=size`, `l -D` (folders only), `lt 2 -a` (the tree with dot files), `lt 2 -D` (the tree, folders only). `eza --help` lists the options; `eza` typed alone is the bare program, with none of the options above.
 - `la` and `lla` show the dot files and leave out what only Windows hides: `NTUSER.DAT`, `AppData`, the old `My Documents` links (decision 0028). To see those: `ls -Force`, or `eza -a`. An `-I <pattern>` of your own replaces this filter, and in a tree only the folder named is filtered.
 - The lists are text: pipe `ls` (`Get-ChildItem`), not `ll`, into other cmdlets.
 - As one command over SSH, name the folder: `ssh dell-win11 ll .` (`ssh.md`, section 5).
@@ -161,3 +162,4 @@ Every terminal tool has a name that says what it does, behind one prefix (decisi
 - 2026-12-22: `la` in the home folder showed `NTUSER.DAT`, `AppData` and 17 more names that only Windows hides. `la` and `lla` now leave those out and keep the dot files (decision 0028); `cl` and `cla` call `l` and `la`. Applied by copying the profile to `$PROFILE` (the old copy matched the repo).
 - 2026-12-22: `lt` added to the profile: eza's tree (`-T`), with the depth (`-L`) as its first argument. Checked first that nothing on the laptop is named `lt`. Applied by copying the profile to `$PROFILE` (the old copy matched the repo).
 - 2026-12-22: Oh My Posh stays off in SSH sessions, on purpose (decision 0029). It breaks things: it is a Store (MSIX) package, and a Store program left running in an SSH session locked the desktop out of PowerShell 7 on 2026-12-15 (`ssh.md`, Lessons). It also runs before every prompt, and over SSH it adds only looks and the git branch. Nothing changed on the laptop: the profile has skipped it when `SSH_CONNECTION` is set since 2026-12-20 (decision 0019).
+- 2026-12-22: the file lists made the same on Linux and here (decision 0030): `lt` alone stops at two levels, `cls` typed at the prompt clears and then lists, `c` and `cll` added, `cl` removed. Checked first that nothing on the laptop is named `c` or `cll`. Applied by copying the profile to `$PROFILE` (the old copy matched the repo).

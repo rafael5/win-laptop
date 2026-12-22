@@ -1,7 +1,7 @@
 # 0025: Clear and list under new names (cl, cla)
 
 Date: 2026-12-21
-Status: accepted (extends decision 0018)
+Status: revised by decision 0030 (extended decision 0018)
 
 ## Context
 

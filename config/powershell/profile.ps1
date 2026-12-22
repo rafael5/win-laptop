@@ -50,7 +50,7 @@ if (Get-Module -ListAvailable Terminal-Icons) {
 # (decision 0018).
 # la and lla show dot files, as on Linux, and leave out what only Windows hides: NTUSER.DAT,
 # AppData, the old "My Documents" links (decision 0028).
-# cl, cla: clear the screen, then l or la. New names: cls and clear stay Clear-Host (decision 0025)
+# c clears the screen; cls, cla and cll clear it, then l, la or ll, as on Linux (decision 0030).
 if (Get-Command eza -ErrorAction SilentlyContinue) {
     # eza's option that leaves out the names Windows hides, without a leading dot, in the
     # folders about to be listed (the current one when none is named). Nothing when there
@@ -71,16 +71,23 @@ if (Get-Command eza -ErrorAction SilentlyContinue) {
     function la  { $ignore = @(Get-WindowsHiddenIgnore @args); eza -a --icons --group-directories-first @ignore @args }
     function ll  { eza -l --git --icons --group-directories-first @args }
     function lla { $ignore = @(Get-WindowsHiddenIgnore @args); eza -la --git --icons --group-directories-first @ignore @args }
-    # lt: the tree. "lt 2" is two levels deep, "lt" all of them; a folder may follow ("lt 2 docs").
+    # lt: the tree. "lt" is two levels deep, "lt 3" three; a folder may follow ("lt 3 docs").
     function lt {
+        $levels = 2
+        $rest = @($args)
         if ($args.Count -gt 0 -and "$($args[0])" -match '^[0-9]+$') {
+            $levels = $args[0]
             $rest = @($args | Select-Object -Skip 1)
-            eza -T -L $args[0] --icons --group-directories-first @rest
         }
-        else { eza -T --icons --group-directories-first @args }
+        eza -T -L $levels --icons --group-directories-first @rest
     }
-    function cl  { Clear-Host; l @args }
+    function c   { Clear-Host }
+    # cls lists only when typed at the prompt (Runspace). In a script it just clears, as the
+    # built-in alias did; the alias has to go, because an alias wins over a function.
+    Remove-Item Alias:cls -Force -ErrorAction SilentlyContinue
+    function cls { Clear-Host; if ($MyInvocation.CommandOrigin -eq 'Runspace') { l @args } }
     function cla { Clear-Host; la @args }
+    function cll { Clear-Host; ll @args }
 }
 
 # zoxide: "z <part of folder name>" jumps to a folder you use often, "zi" picks from a list
