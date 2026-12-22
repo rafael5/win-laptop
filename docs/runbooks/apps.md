@@ -110,7 +110,6 @@ Every terminal tool has a name that says what it does, behind one prefix (decisi
 | `xfind` | fd | find files by name |
 | `xgrep` | ripgrep | search inside files |
 | `xview` | bat | view a file with syntax highlighting |
-| `xgo` | `z` (zoxide) | jump to a folder used often |
 | `xpick` | fzf | fuzzy-pick from a list piped in |
 | `xfree` | duf | free space on each drive |
 | `xgit` | lazygit | git screen: stage, commit, push |
@@ -175,3 +174,4 @@ Every terminal tool has a name that says what it does, behind one prefix (decisi
 - 2026-12-22: the file lists made the same on Linux and here (decision 0030): `lt` alone stops at two levels, `cls` typed at the prompt clears and then lists, `c` and `cll` added, `cl` removed. Checked first that nothing on the laptop is named `c` or `cll`. Applied by copying the profile to `$PROFILE` (the old copy matched the repo).
 - 2026-12-22: one core of commands on Linux and here (decision 0031): `ls` at the prompt, `..` to `....`, `which`, `path` and eight more `x` names added to the profile; duf, lazygit and tealdeer added to `config/apps.json`. Checked first that none of the new names was taken on the laptop. Applied by copying the profile to `$PROFILE` (the old copy matched the repo). The three programs are per-user packages, so `-Apply` in a normal window installs them, not an SSH session (decision 0020). Installed on 2026-12-22 by `-Apply` from a normal window (opened over RustDesk); the check afterwards shows all three `[ok]`. Then `tldr --update`; `xfree` shows the disks (duf), `xhelp tar` the tldr page, and `xgit` runs lazygit. Pester: 44 passed, 1 skipped (the `Repair-WingetLink` test, which runs only in an administrator session).
 - 2026-12-22: `xcheat` added on Linux and here (decision 0031). A test fails when the sheet and the `x` table name different commands. Applied by copying the profile to `$PROFILE`.
+- 2026-12-22: `xgo` removed on Linux and here: it was a second name for `z`, and from the `x` menu it only went to the home folder.

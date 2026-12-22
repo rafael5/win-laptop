@@ -168,7 +168,7 @@ COPY    path | clip             any command | clip: copies its output
         xpaste                  print what was copied
 SYSTEM  xtop xinfo xdisk xfree  processes, summary, folder, drives
 NET     xports xip              listening ports, addresses
-OTHER   xgit xgo                git screen, same as z
+OTHER   xgit                    git screen
         which path              where a command is, the search path
 HELP    x xhelp xcheat          menu, examples: xhelp tar, this list
 
@@ -194,7 +194,6 @@ $global:XCommands = [ordered]@{
     find  = @{ Run = 'fd';        About = 'Find files by name' }
     grep  = @{ Run = 'rg';        About = 'Search inside files' }
     view  = @{ Run = 'bat';       About = 'View a file with syntax highlighting' }
-    go    = @{ Run = 'z';         About = 'Jump to a folder you use often (zoxide)' }
     pick  = @{ Run = 'fzf';       About = 'Fuzzy-pick from a list piped in' }
     json  = @{ Run = 'jq';        About = 'Query and format JSON' }
     git   = @{ Run = 'lazygit';   About = 'Git screen: stage, commit, push (lazygit)' }

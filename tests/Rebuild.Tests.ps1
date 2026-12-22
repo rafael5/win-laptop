@@ -378,7 +378,7 @@ Describe 'The core shared with Linux (PowerShell 7 profile, decision 0031)' {
         $script:XTable = & ([scriptblock]::Create($table.Right.Extent.Text))
     }
     It 'the x table has the same names as on Linux' {
-        ($script:XTable.Keys -join ' ') | Should -Be 'top info disk free files edit find grep view go pick json git trash open paste ports ip help cheat'
+        ($script:XTable.Keys -join ' ') | Should -Be 'top info disk free files edit find grep view pick json git trash open paste ports ip help cheat'
     }
     It 'xcheat names every x command and no other, and fits 80 columns' {
         $sheet = Show-CheatSheet
