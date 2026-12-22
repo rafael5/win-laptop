@@ -132,7 +132,7 @@ wsl -d Ubuntu-24.04 -- ssh -T git@github.com        # Hi rafael5! You've success
 
 ## 5. An SSH session, next to sitting at the laptop
 
-`ssh dell-win11` opens PowerShell 7 with the same profile as a window at the laptop, so the same commands answer. Measured in new sessions on 2026-12-22: the profile's names were defined (`l`, `la`, `ll`, `lla`, `lt`, `cl`, `cla`, `y`, `z`, `zi`, `x` and the `x` commands; `apps.md`, File lists); the four file lists and `lt` listed a folder; each of these answered with its version: `claude`, bat, btop, dust, eza, fastfetch, fd, fzf, jq, micro, ripgrep, Yazi, zoxide, Poppler's `pdftotext`, `git`, `gh`, `code`, `firefoxpwa`, `tailscale` and `winget`; `wsl` ran a command in Ubuntu; `pc-health` ran whole. btop, micro and Yazi drew their screens when ssh had a terminal (`ssh -t dell-win11 btop`).
+`ssh dell-win11` opens PowerShell 7 with the same profile as a window at the laptop, so the same commands answer. Measured in new sessions on 2026-12-22: the profile's names were defined (`ls`, `l`, `la`, `ll`, `lla`, `lt`, `c`, `cls`, `cla`, `cll`, `..`, `...`, `....`, `which`, `path`, `y`, `z`, `zi`, `x` and the 19 `x` commands; `apps.md`, File lists and the two sections after it); the four file lists and `lt` listed a folder; each of these answered with its version: `claude`, bat, btop, duf, dust, eza, fastfetch, fd, fzf, jq, lazygit, micro, ripgrep, tealdeer (`tldr`), Yazi, zoxide, Poppler's `pdftotext`, `git`, `gh`, `code`, `firefoxpwa`, `tailscale` and `winget`; `wsl` ran a command in Ubuntu; `pc-health` ran whole. btop, micro and Yazi drew their screens when ssh had a terminal (`ssh -t dell-win11 btop`).
 
 What differs:
 
@@ -143,7 +143,7 @@ What differs:
 | `pc-health` | In a normal window the drift check is skipped | The whole check, drift included (`health.md`) |
 | winget, for the per-user tools (the terminal tools, Claude Code) | Installs and upgrades them, in a normal window | winget refuses them in an administrator session (decision 0020), so not here: at the laptop, or over RustDesk. Not tried over SSH |
 | A program with a window | Opens on the desktop | Nowhere to show it: an SSH session runs in Windows session 0, which has no desktop. Use RustDesk (`remote-access.md`). Not tried |
-| A file list with no folder named, as one command (`ssh dell-win11 l`) | | Prints nothing, or waits: without a terminal, eza reads the names to list from its input. Name the folder (`ssh dell-win11 l .`) or give ssh a terminal (`ssh -t dell-win11 l`). Typed in a session it works |
+| A file list with no folder named, as one command (`ssh dell-win11 l`) | | Prints nothing, or waits: without a terminal, eza reads the names to list from its input. Name the folder (`ssh dell-win11 l .`) or give ssh a terminal (`ssh -t dell-win11 l`). `ssh dell-win11 ls` needs neither. Typed in a session they all work |
 
 What keeps the two alike:
 

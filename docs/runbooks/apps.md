@@ -28,9 +28,10 @@ The check lists Ubuntu as `[other]`: `wsl-vista.md` installs it.
 - **GitHub CLI:** `gh auth login`, then `gh auth setup-git` (lets git push to GitHub).
 - **Firefox as the default browser:** Settings, Apps, Default apps, Firefox, **Set default** (or `start ms-settings:defaultapps`). Windows protects this choice from scripts, so it stays a by-hand step; do it again in each account. Edge stays installed but is never the default (hardening spec).
 - **PWAsForFirefox extension:** winget installs only the native part (`filips.FirefoxPWA`, the `firefoxpwa` command). The extension comes with Firefox Sync: sign in to Firefox and it is added with the others. Then follow its set-up page (it finds the native part and installs its Firefox runtime). `firefoxpwa --version` shows the installed version.
-- **PSFzf and Terminal-Icons modules** (fzf's keys in PowerShell; icons in `ls`; not winget packages): in PowerShell 7, `Install-Module PSFzf, Terminal-Icons -Scope CurrentUser`.
+- **PSFzf and Terminal-Icons modules** (fzf's keys in PowerShell; icons in `Get-ChildItem`; not winget packages): in PowerShell 7, `Install-Module PSFzf, Terminal-Icons -Scope CurrentUser`.
 - **Pester** (runs the repo's tests in `tests/`; Windows' own Pester 3.4 is too old for them): in PowerShell 7, `Install-Module Pester -MinimumVersion 5.5.0 -Scope CurrentUser -Force -SkipPublisherCheck`. Then, in the repo folder, `Invoke-Pester tests`: every line `[+]`, "Failed: 0". Run it after changing a script or a config file (decision 0014: by hand, no CI).
-- **PowerShell profile:** in PowerShell 7, `New-Item -ItemType Directory -Force (Split-Path $PROFILE); Copy-Item config\powershell\profile.ps1 $PROFILE`, then open a new window. It adds the Oh My Posh prompt (folder, git branch and status, time of the last command; at the laptop only, never in an SSH session: decision 0029), icons in `ls` (Terminal-Icons), `l`, `la`, `ll`, `lla`, `lt`, `c`, `cls`, `cla` and `cll` (file lists through eza, named as on Linux: File lists, below; `clear` itself is unchanged, and so is `ls` in scripts and pipes: decision 0031), `y` (opens Yazi and leaves the shell in the folder it was in on quit), `z` and `zi` (zoxide), Ctrl+T and Ctrl+R (fzf), Tab as a menu, and the `x` commands below. First of all it re-makes any WinGet link the session cannot start (decision 0026; Watch out). Windows PowerShell 5.1 is left without it: its execution policy (Restricted, the Windows default) blocks profiles. PowerShell 7 has its own policy, RemoteSigned (the `.msi`'s default), which lets the profile and local scripts run.
+- **PowerShell profile:** in PowerShell 7, `New-Item -ItemType Directory -Force (Split-Path $PROFILE); Copy-Item config\powershell\profile.ps1 $PROFILE`, then open a new window. It adds the Oh My Posh prompt (folder, git branch and status, time of the last command; at the laptop only, never in an SSH session: decision 0029), icons in `Get-ChildItem` (Terminal-Icons), `ls`, `l`, `la`, `ll`, `lla`, `lt`, `c`, `cls`, `cla` and `cll` (file lists through eza, named as on Linux: File lists, below; `clear` itself is unchanged, and so is `ls` in scripts and pipes: decision 0031), `..`, `...`, `....`, `which` and `path` (Moving around, below), `y` (opens Yazi; `q` leaves the shell in the folder it was in, `Q` in the one you started from), `z` and `zi` (zoxide), Ctrl+T and Ctrl+R (fzf), Tab as a menu, and the `x` commands below. First of all it re-makes any WinGet link the session cannot start (decision 0026; Watch out). Windows PowerShell 5.1 is left without it: its execution policy (Restricted, the Windows default) blocks profiles. PowerShell 7 has its own policy, RemoteSigned (the `.msi`'s default), which lets the profile and local scripts run.
+- **tldr pages** (for `xhelp`), once the profile is in place: `tldr --update`.
 - **Terminal font:** `desktop.md`, step 5.
 - **Yazi settings** (PowerShell 7, then open a new window):
   - `[Environment]::SetEnvironmentVariable('YAZI_FILE_ONE', 'C:\Program Files\Git\usr\bin\file.exe', 'User')`: Yazi tells file types apart with Git's `file.exe`.
@@ -96,6 +97,20 @@ File lists drawn by eza, under the names they have on Linux (decisions 0018, 002
 - The lists are text: pipe `ls` (`Get-ChildItem`), not `ll`, into other cmdlets.
 - As one command over SSH, name the folder: `ssh dell-win11 ll .` (`ssh.md`, section 5).
 
+## Moving around, and what differs from Linux
+
+`xcheat` prints every command on one screen. These are in the profile too, the same on Linux (decision 0031):
+
+| Command | Does |
+| --- | --- |
+| `..`, `...`, `....` | up one, two or three folders, then clear and list |
+| `z <part of a name>`, `zi` | jump to a folder used before; pick one from a list (zoxide) |
+| `which <command>` | where a program is, or what an alias or function stands for |
+| `path` | the folders on the Path, one a line |
+| `... \| clip` | copy what is piped in (`clip.exe`, part of Windows) |
+
+Left as Windows has them: `rm` deletes for good (on Linux it moves to the trash; `xtrash` is safe on both), and `cp` and `mv` overwrite without asking (on Linux they ask).
+
 ## Terminal tools: the x commands
 
 Every terminal tool has a name that says what it does, behind one prefix (decision 0015). The table is `$XCommands` in `config/powershell/profile.ps1`; the tools' own names still work.
@@ -118,12 +133,12 @@ Every terminal tool has a name that says what it does, behind one prefix (decisi
 | `xpaste` | `Get-Clipboard` | print the clipboard; pipe to `clip` to copy |
 | `xports` | `Get-ListeningPort` (profile) | listening network ports |
 | `xip` | `Get-MyAddress` (profile) | network addresses |
-| `xhelp` | tldr (tealdeer) | short examples for a command; `tldr --update` once first |
+| `xhelp` | tldr (tealdeer) | short examples for a command (`xhelp tar`); needs its pages (By hand, once) |
 | `xcheat` | `Show-CheatSheet` (profile) | cheat sheet: every command on one screen, the same text as on Linux |
 | `xjson` | jq | query and format JSON |
 
-- The same names work on the Linux server (`aliases/base-aliases` in the `zmint` repo; decision 0031): change both together. So do `..`, `...`, `....` (up, clear, list), `which` and `path`.
-- `x` then Space then Tab: a menu of these commands only, each with its description. `x top` is the same as `xtop`.
+- The same names work on the Linux server (`aliases/base-aliases` in the `zmint` repo; decision 0031): change both together.
+- `x` then Space then Tab: a menu of these commands only, each with its description. `x` then Tab, with no space, also offers the few Windows programs that start with x (`xcopy.exe`). `x top` is the same as `xtop`.
 - `x` then Enter: pick one from a list (fzf).
 - Arguments and piped input pass through: `xgrep -n TODO scripts`, `Get-Content config\apps.json | xjson .[0]`.
 
@@ -131,7 +146,7 @@ Every terminal tool has a name that says what it does, behind one prefix (decisi
 
 - **Add an app:** add an entry to `config/apps.json` (its winget ID: `winget search <name>`), run the check, then `-Apply`. If it listens on the network, also decide its firewall rule (`hardening.md`). If it is a command-line tool that will run over SSH, check its installer type first (`winget show --id <id>`): if winget's default is `msix`, add `"installerType"` (`wix` for an MSI, `exe`, `inno`...) and the step pins it (decision 0019).
 - **Upgrade a pinned app** (PowerShell 7): `winget upgrade --id Microsoft.PowerShell --installer-type wix` in an admin window. `pc-upgrade` skips pinned apps.
-- **Add a terminal tool:** add it to `config/apps.json` as above, add one line to `$XCommands` in `config/powershell/profile.ps1` and to the table above, then copy the profile to `$PROFILE` again (By hand, once).
+- **Add a terminal tool:** add it to `config/apps.json` as above, add one line to `$XCommands` in `config/powershell/profile.ps1`, its name to the sheet in `Show-CheatSheet` (same file) and a row to the table above. Do the same on Linux (`aliases/base-aliases` in the `zmint` repo). Run `Invoke-Pester tests` (it fails when the sheet and `$XCommands` differ), then copy the profile to `$PROFILE` again (By hand, once).
 - **Remove an app:** take it out of `config/apps.json` and uninstall it by hand (`winget uninstall --id <id>`); uninstalls are asked for each time (CLAUDE.md rule 3).
 - **Remove another bundled app:** add its package name to `config/appx-remove.json`. A test keeps the Store, App Installer, Terminal and Calculator off that list.
 
@@ -175,3 +190,4 @@ Every terminal tool has a name that says what it does, behind one prefix (decisi
 - 2026-12-22: one core of commands on Linux and here (decision 0031): `ls` at the prompt, `..` to `....`, `which`, `path` and eight more `x` names added to the profile; duf, lazygit and tealdeer added to `config/apps.json`. Checked first that none of the new names was taken on the laptop. Applied by copying the profile to `$PROFILE` (the old copy matched the repo). The three programs are per-user packages, so `-Apply` in a normal window installs them, not an SSH session (decision 0020). Installed on 2026-12-22 by `-Apply` from a normal window (opened over RustDesk); the check afterwards shows all three `[ok]`. Then `tldr --update`; `xfree` shows the disks (duf), `xhelp tar` the tldr page, and `xgit` runs lazygit. Pester: 44 passed, 1 skipped (the `Repair-WingetLink` test, which runs only in an administrator session).
 - 2026-12-22: `xcheat` added on Linux and here (decision 0031). A test fails when the sheet and the `x` table name different commands. Applied by copying the profile to `$PROFILE`.
 - 2026-12-22: `xgo` removed on Linux and here: it was a second name for `z`, and from the `x` menu it only went to the home folder.
+- 2026-12-22: this runbook brought in line with the profile: `tldr --update` as a by-hand step, the commands for moving around, the sheet as part of adding a tool. The Apps check showed every app `[ok]`, and `$PROFILE` matched the repo.
