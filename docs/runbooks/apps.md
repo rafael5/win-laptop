@@ -9,7 +9,7 @@ The apps on the laptop, and the bundled Store apps taken off it. Rebuild step **
 | Needs | the repo cloned (`new-machine.md`, section 4) |
 | Spec | rebuild module spec |
 
-Installs Windows Terminal, PowerShell 7, Claude Code, Firefox and PWAsForFirefox (`firefoxpwa`), Citrix Workspace, Git, GitHub CLI, VS Code, WSL, Tailscale, RustDesk, 7-Zip, Proton Pass, Dell Command | Update, StartAllBack, XMeters and Yazi, the terminal tools (bat, btop, dust, eza, fastfetch, fd, fzf, jq, micro, Oh My Posh, Poppler, ripgrep, zoxide) and the JetBrainsMono Nerd Font, and removes the bundled extras for all users and from the Windows image. RustDesk isn't in winget: the step installs the latest `.msi` from its GitHub releases.
+Installs Windows Terminal, PowerShell 7, Claude Code, Firefox and PWAsForFirefox (`firefoxpwa`), Citrix Workspace, Git, GitHub CLI, VS Code, WSL, Tailscale, RustDesk, 7-Zip, Proton Pass, Dell Command | Update, StartAllBack, XMeters and Yazi, the terminal tools (bat, btop, duf, dust, eza, fastfetch, fd, fzf, jq, lazygit, micro, Oh My Posh, Poppler, ripgrep, tealdeer, zoxide) and the JetBrainsMono Nerd Font, and removes the bundled extras for all users and from the Windows image. RustDesk isn't in winget: the step installs the latest `.msi` from its GitHub releases.
 
 ## Run
 
@@ -30,7 +30,7 @@ The check lists Ubuntu as `[other]`: `wsl-vista.md` installs it.
 - **PWAsForFirefox extension:** winget installs only the native part (`filips.FirefoxPWA`, the `firefoxpwa` command). The extension comes with Firefox Sync: sign in to Firefox and it is added with the others. Then follow its set-up page (it finds the native part and installs its Firefox runtime). `firefoxpwa --version` shows the installed version.
 - **PSFzf and Terminal-Icons modules** (fzf's keys in PowerShell; icons in `ls`; not winget packages): in PowerShell 7, `Install-Module PSFzf, Terminal-Icons -Scope CurrentUser`.
 - **Pester** (runs the repo's tests in `tests/`; Windows' own Pester 3.4 is too old for them): in PowerShell 7, `Install-Module Pester -MinimumVersion 5.5.0 -Scope CurrentUser -Force -SkipPublisherCheck`. Then, in the repo folder, `Invoke-Pester tests`: every line `[+]`, "Failed: 0". Run it after changing a script or a config file (decision 0014: by hand, no CI).
-- **PowerShell profile:** in PowerShell 7, `New-Item -ItemType Directory -Force (Split-Path $PROFILE); Copy-Item config\powershell\profile.ps1 $PROFILE`, then open a new window. It adds the Oh My Posh prompt (folder, git branch and status, time of the last command; at the laptop only, never in an SSH session: decision 0029), icons in `ls` (Terminal-Icons), `l`, `la`, `ll`, `lla`, `lt`, `c`, `cls`, `cla` and `cll` (file lists through eza, named as on Linux: File lists, below; `ls` and `clear` themselves are unchanged), `y` (opens Yazi and leaves the shell in the folder it was in on quit), `z` and `zi` (zoxide), Ctrl+T and Ctrl+R (fzf), Tab as a menu, and the `x` commands below. First of all it re-makes any WinGet link the session cannot start (decision 0026; Watch out). Windows PowerShell 5.1 is left without it: its execution policy (Restricted, the Windows default) blocks profiles. PowerShell 7 has its own policy, RemoteSigned (the `.msi`'s default), which lets the profile and local scripts run.
+- **PowerShell profile:** in PowerShell 7, `New-Item -ItemType Directory -Force (Split-Path $PROFILE); Copy-Item config\powershell\profile.ps1 $PROFILE`, then open a new window. It adds the Oh My Posh prompt (folder, git branch and status, time of the last command; at the laptop only, never in an SSH session: decision 0029), icons in `ls` (Terminal-Icons), `l`, `la`, `ll`, `lla`, `lt`, `c`, `cls`, `cla` and `cll` (file lists through eza, named as on Linux: File lists, below; `clear` itself is unchanged, and so is `ls` in scripts and pipes: decision 0031), `y` (opens Yazi and leaves the shell in the folder it was in on quit), `z` and `zi` (zoxide), Ctrl+T and Ctrl+R (fzf), Tab as a menu, and the `x` commands below. First of all it re-makes any WinGet link the session cannot start (decision 0026; Watch out). Windows PowerShell 5.1 is left without it: its execution policy (Restricted, the Windows default) blocks profiles. PowerShell 7 has its own policy, RemoteSigned (the `.msi`'s default), which lets the profile and local scripts run.
 - **Terminal font:** `desktop.md`, step 5.
 - **Yazi settings** (PowerShell 7, then open a new window):
   - `[Environment]::SetEnvironmentVariable('YAZI_FILE_ONE', 'C:\Program Files\Git\usr\bin\file.exe', 'User')`: Yazi tells file types apart with Git's `file.exe`.
@@ -78,7 +78,7 @@ Nothing here is installed by step Apps, and a rebuild gets each one from what br
 
 ## File lists: l, la, ll, lla, lt
 
-File lists drawn by eza, under the names they have on Linux (decisions 0018, 0027, 0028, 0030). The Linux server draws its lists with eza too, with the same options (`aliases/base-aliases` in the `zmint` repo). They are functions in `config/powershell/profile.ps1`, so PowerShell 7 only, at the laptop and over SSH. `ls` itself is still `Get-ChildItem`, so scripts are not affected.
+File lists drawn by eza, under the names they have on Linux (decisions 0018, 0027, 0028, 0030). The Linux server draws its lists with eza too, with the same options (`aliases/base-aliases` in the `zmint` repo). They are functions in `config/powershell/profile.ps1`, so PowerShell 7 only, at the laptop and over SSH. `ls` typed at the prompt is the same list and takes Linux options (`ls -la`); in a script, a pipe or an assignment, or with an option of `Get-ChildItem` (`ls -Force`), it is `Get-ChildItem` (decision 0031).
 
 | Command | On Linux | Shows | Runs |
 | --- | --- | --- | --- |
@@ -112,8 +112,17 @@ Every terminal tool has a name that says what it does, behind one prefix (decisi
 | `xview` | bat | view a file with syntax highlighting |
 | `xgo` | `z` (zoxide) | jump to a folder used often |
 | `xpick` | fzf | fuzzy-pick from a list piped in |
+| `xfree` | duf | free space on each drive |
+| `xgit` | lazygit | git screen: stage, commit, push |
+| `xtrash` | `Remove-ToTrash` (profile) | delete to the Recycle Bin; `rm` deletes for good |
+| `xopen` | `Start-Process` | open a file, folder or address in its default app |
+| `xpaste` | `Get-Clipboard` | print the clipboard; pipe to `clip` to copy |
+| `xports` | `Get-ListeningPort` (profile) | listening network ports |
+| `xip` | `Get-MyAddress` (profile) | network addresses |
+| `xhelp` | tldr (tealdeer) | short examples for a command; `tldr --update` once first |
 | `xjson` | jq | query and format JSON |
 
+- The same names work on the Linux server (`aliases/base-aliases` in the `zmint` repo; decision 0031): change both together. So do `..`, `...`, `....` (up, clear, list), `which` and `path`.
 - `x` then Space then Tab: a menu of these commands only, each with its description. `x top` is the same as `xtop`.
 - `x` then Enter: pick one from a list (fzf).
 - Arguments and piped input pass through: `xgrep -n TODO scripts`, `Get-Content config\apps.json | xjson .[0]`.
@@ -163,3 +172,4 @@ Every terminal tool has a name that says what it does, behind one prefix (decisi
 - 2026-12-22: `lt` added to the profile: eza's tree (`-T`), with the depth (`-L`) as its first argument. Checked first that nothing on the laptop is named `lt`. Applied by copying the profile to `$PROFILE` (the old copy matched the repo).
 - 2026-12-22: Oh My Posh stays off in SSH sessions, on purpose (decision 0029). It breaks things: it is a Store (MSIX) package, and a Store program left running in an SSH session locked the desktop out of PowerShell 7 on 2026-12-15 (`ssh.md`, Lessons). It also runs before every prompt, and over SSH it adds only looks and the git branch. Nothing changed on the laptop: the profile has skipped it when `SSH_CONNECTION` is set since 2026-12-20 (decision 0019).
 - 2026-12-22: the file lists made the same on Linux and here (decision 0030): `lt` alone stops at two levels, `cls` typed at the prompt clears and then lists, `c` and `cll` added, `cl` removed. Checked first that nothing on the laptop is named `c` or `cll`. Applied by copying the profile to `$PROFILE` (the old copy matched the repo).
+- 2026-12-22: one core of commands on Linux and here (decision 0031): `ls` at the prompt, `..` to `....`, `which`, `path` and eight more `x` names added to the profile; duf, lazygit and tealdeer added to `config/apps.json`. Checked first that none of the new names was taken on the laptop. Applied by copying the profile to `$PROFILE` (the old copy matched the repo). The three programs are per-user packages, so `-Apply` in a normal window installs them, not an SSH session (decision 0020).

@@ -367,3 +367,72 @@ Describe 'File lists l, la, ll, lla (PowerShell 7 profile, decision 0027)' {
         finally { $ps.Dispose() }
     }
 }
+
+Describe 'The core shared with Linux (PowerShell 7 profile, decision 0031)' {
+    BeforeAll {
+        $profilePath = Join-Path (Join-Path (Join-Path $script:Root 'config') 'powershell') 'profile.ps1'
+        $ast = [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $profilePath).Path, [ref]$null, [ref]$null)
+        $script:CoreAsts = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -in 'ls', '..', '...', '....', 'which', 'path', 'Remove-ToTrash', 'Get-ListeningPort', 'Get-MyAddress' }, $true))
+        foreach ($f in $script:CoreAsts) { . ([scriptblock]::Create($f.Extent.Text)) }
+        $table = $ast.Find({ param($n) $n -is [System.Management.Automation.Language.AssignmentStatementAst] -and "$($n.Left)" -eq '$global:XCommands' }, $true)
+        $script:XTable = & ([scriptblock]::Create($table.Right.Extent.Text))
+    }
+    It 'the x table has the same names as on Linux' {
+        ($script:XTable.Keys -join ' ') | Should -Be 'top info disk free files edit find grep view go pick json git trash open paste ports ip help'
+    }
+    It 'ls typed at the prompt is the Linux list; piped, assigned, with PowerShell options or in a script it is Get-ChildItem' {
+        $body = ($script:CoreAsts | Where-Object Name -eq 'ls').Extent.Text
+        $body | Should -Not -BeNullOrEmpty -Because 'the profile defines ls'
+        $dir = Join-Path $TestDrive 'ls'
+        $null = New-Item -ItemType Directory -Path $dir
+        Set-Content -LiteralPath (Join-Path $dir 'seen.txt') -Value 'x'
+        $file = Join-Path $TestDrive 'uses-ls.ps1'
+        Set-Content -LiteralPath $file -Value "ls '$dir'"
+        $setup = "function eza { 'eza ' + (`$args -join ' ') }; function Get-WindowsHiddenIgnore { }; Remove-Item Alias:ls -Force; $body"
+        $ps = [powershell]::Create()
+        try {
+            $null = $ps.AddScript($setup).Invoke()
+            $typed = { param($line) $ps.Commands.Clear(); @($ps.AddScript($line).Invoke()) }
+            (& $typed 'ls') | Should -BeLike 'eza *'
+            (& $typed 'ls -la') | Should -BeLike 'eza * -la'
+            (& $typed 'Get-Date | Out-Null; ls') | Should -BeLike 'eza *'
+            foreach ($line in "ls '$dir' | Select-Object -First 1", "`$x = ls '$dir'; `$x", "(ls '$dir')", "ls '$dir' -Force", "ls -Recurse '$dir'", "& '$file'") {
+                (& $typed $line)[0].Name | Should -Be 'seen.txt' -Because "'$line' must get objects"
+            }
+        }
+        finally { $ps.Dispose() }
+    }
+    It '.., ... and .... go up one, two and three folders' {
+        function Clear-Host { }
+        function l { }
+        $dir = Join-Path $TestDrive 'up'
+        $deep = Join-Path (Join-Path (Join-Path $dir 'a') 'b') 'c'
+        $null = New-Item -ItemType Directory -Path $deep
+        foreach ($case in @(@('..', 'b'), @('...', 'a'), @('....', 'up'))) {
+            Push-Location -LiteralPath $deep
+            try { $null = & $case[0]; Split-Path -Leaf $PWD.Path | Should -Be $case[1] }
+            finally { Pop-Location }
+        }
+    }
+    It 'which names the program, path prints one folder a line' {
+        which where.exe | Should -Be (Join-Path $env:SystemRoot 'System32\where.exe')
+        @(path) | Should -Contain (Join-Path $env:SystemRoot 'System32')
+    }
+    It 'xtrash moves files to the Recycle Bin and leaves the rest alone' {
+        $name = 'xtrash-test-' + [guid]::NewGuid().ToString('N') + '.txt'
+        $file = Join-Path $TestDrive $name
+        $keep = Join-Path $TestDrive 'keep.txt'
+        Set-Content -LiteralPath $file, $keep -Value 'x'
+        Remove-ToTrash $file
+        Test-Path -LiteralPath $file | Should -BeFalse
+        Test-Path -LiteralPath $keep | Should -BeTrue
+        $inBin = @((New-Object -ComObject Shell.Application).Namespace(10).Items() | Where-Object { $_.Name -like "$([IO.Path]::GetFileNameWithoutExtension($name))*" })
+        $inBin.Count | Should -Be 1 -Because 'it is in the Recycle Bin, not gone'
+        Remove-Item -LiteralPath $inBin[0].Path     # the test's own file only
+        { Remove-ToTrash (Join-Path $TestDrive 'nosuch.txt') -ErrorAction Stop } | Should -Throw
+    }
+    It 'xports and xip answer' {
+        @(Get-ListeningPort).Count | Should -BeGreaterThan 0
+        @(Get-MyAddress | Where-Object Address -eq '127.0.0.1').Count | Should -Be 1
+    }
+}

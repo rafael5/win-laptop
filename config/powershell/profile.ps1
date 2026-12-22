@@ -46,8 +46,8 @@ if (Get-Module -ListAvailable Terminal-Icons) {
 }
 
 # l, la, ll, lla: file lists named as on Linux (ls, ls -a, ls -l, ls -la), drawn by eza
-# (decision 0027). ls itself is left alone, so scripts that use ls still get Get-ChildItem
-# (decision 0018).
+# (decision 0027). ls typed at the prompt is the same list (decision 0031); in a script, a
+# pipe or an assignment it is still Get-ChildItem.
 # la and lla show dot files, as on Linux, and leave out what only Windows hides: NTUSER.DAT,
 # AppData, the old "My Documents" links (decision 0028).
 # c clears the screen; cls, cla and cll clear it, then l, la or ll, as on Linux (decision 0030).
@@ -88,6 +88,57 @@ if (Get-Command eza -ErrorAction SilentlyContinue) {
     function cls { Clear-Host; if ($MyInvocation.CommandOrigin -eq 'Runspace') { l @args } }
     function cla { Clear-Host; la @args }
     function cll { Clear-Host; ll @args }
+
+    # ls: eza when it is a command of its own on a typed line, with Linux options (ls -la).
+    # Get-ChildItem when a script calls it, when its output goes anywhere but the screen
+    # (ls | ..., $x = ls, (ls).Count), or with Get-ChildItem's own options (ls -Force).
+    Remove-Item Alias:ls -Force -ErrorAction SilentlyContinue
+    function ls {
+        $own = @($args | Where-Object { "$_" -match '^-(Path|LiteralPath|Filter|Include|Exclude|Recurse|Depth|Force|Name|Attributes|FollowSymlink|Directory|File|Hidden|ReadOnly|System|ErrorAction):?$' })
+        if ($MyInvocation.CommandOrigin -eq 'Runspace' -and $MyInvocation.PipelineLength -eq 1 -and
+            $own.Count -eq 0 -and $MyInvocation.Line -match '(^|;|&&|\|\|)\s*ls(\s|;|$)') {
+            $ignore = @(Get-WindowsHiddenIgnore @args)
+            eza --icons --group-directories-first @ignore @args
+        }
+        elseif ($MyInvocation.ExpectingInput) { $input | Get-ChildItem @args }
+        else { Get-ChildItem @args }
+    }
+
+    # .. ... ....: up one, two or three folders, then clear and list, as on Linux
+    function ..   { Set-Location ..; Clear-Host; $PWD.Path; l }
+    function ...  { Set-Location ..\..; Clear-Host; $PWD.Path; l }
+    function .... { Set-Location ..\..\..; Clear-Host; $PWD.Path; l }
+}
+
+# The rest of the core shared with Linux (decision 0031). clip.exe, part of Windows, is
+# the "clip" of both machines: it copies what is piped to it.
+# which: where a command lives, or what an alias or function stands for
+function which {
+    foreach ($c in @(Get-Command @args)) { if ($c.Source -and $c.CommandType -eq 'Application') { $c.Source } else { "$($c.CommandType) $($c.Name): $($c.Definition)" } }
+}
+# path: the folders on the Path, one a line
+function path { $env:Path -split ';' | Where-Object { $_ } }
+
+# What the x commands below run where Windows has no program for it
+# Through the Windows shell: .NET's SendToRecycleBin deletes for good in an SSH session.
+function Remove-ToTrash {
+    [CmdletBinding()]
+    param([Parameter(Mandatory, ValueFromRemainingArguments)][string[]]$Path)
+    $bin = (New-Object -ComObject Shell.Application).Namespace(10)
+    foreach ($item in @(Resolve-Path -Path $Path | ForEach-Object ProviderPath)) {
+        # No progress window (4), no error window (0x400), ask before a delete for good (0x4000)
+        $bin.MoveHere($item, 0x4404)
+        for ($i = 0; $i -lt 100 -and (Test-Path -LiteralPath $item); $i++) { Start-Sleep -Milliseconds 100 }
+        if (Test-Path -LiteralPath $item) { Write-Error "Not moved to the Recycle Bin: $item" }
+    }
+}
+function Get-ListeningPort {
+    Get-NetTCPConnection -State Listen | Sort-Object LocalPort, LocalAddress |
+        Select-Object LocalPort, LocalAddress, @{ n = 'Program'; e = { (Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue).Name } }
+}
+function Get-MyAddress {
+    Get-NetIPAddress | Sort-Object InterfaceAlias, AddressFamily |
+        Select-Object @{ n = 'Interface'; e = { $_.InterfaceAlias } }, @{ n = 'Address'; e = { $_.IPAddress } }
 }
 
 # zoxide: "z <part of folder name>" jumps to a folder you use often, "zi" picks from a list
@@ -102,12 +153,14 @@ if (Get-Module -ListAvailable PSFzf) {
 }
 
 # --- x commands: one guessable prefix for every command-line tool ---------------
+# The same names as on Linux (aliases/base-aliases in the zmint repo): change both together.
 # To add a tool, add one line to this table. It then works as "x <name>" and
 # "x<name>", and shows up in Tab completion and in the picker ("x" + Enter).
 $global:XCommands = [ordered]@{
     top   = @{ Run = 'btop';      About = 'Processes and workload: CPU, memory, disk, network' }
     info  = @{ Run = 'fastfetch'; About = 'System summary: hardware, Windows version, uptime' }
     disk  = @{ Run = 'dust';      About = 'What is using disk space in this folder' }
+    free  = @{ Run = 'duf';       About = 'Free space on each drive' }
     files = @{ Run = 'y';         About = 'File browser (yazi)' }
     edit  = @{ Run = 'micro';     About = 'Text editor (micro)' }
     find  = @{ Run = 'fd';        About = 'Find files by name' }
@@ -116,6 +169,13 @@ $global:XCommands = [ordered]@{
     go    = @{ Run = 'z';         About = 'Jump to a folder you use often (zoxide)' }
     pick  = @{ Run = 'fzf';       About = 'Fuzzy-pick from a list piped in' }
     json  = @{ Run = 'jq';        About = 'Query and format JSON' }
+    git   = @{ Run = 'lazygit';   About = 'Git screen: stage, commit, push (lazygit)' }
+    trash = @{ Run = 'Remove-ToTrash'; About = 'Delete to the Recycle Bin, not for good' }
+    open  = @{ Run = 'Start-Process'; About = 'Open a file, folder or address in its default app' }
+    paste = @{ Run = 'Get-Clipboard'; About = 'Print the clipboard (clip copies to it)' }
+    ports = @{ Run = 'Get-ListeningPort'; About = 'Listening network ports' }
+    ip    = @{ Run = 'Get-MyAddress'; About = 'Network addresses of this machine' }
+    help  = @{ Run = 'tldr';      About = 'Short examples for a command (tealdeer)' }
 }
 
 function x {

@@ -36,6 +36,12 @@
     "purpose": "BIOS, firmware and driver updates"
   },
   {
+    "name": "duf",
+    "source": "winget",
+    "id": "muesli.duf",
+    "purpose": "free space on each drive (xfree)"
+  },
+  {
     "name": "dust",
     "source": "winget",
     "id": "bootandy.dust",
@@ -102,6 +108,12 @@
     "purpose": "queries and formats JSON (xjson)"
   },
   {
+    "name": "lazygit",
+    "source": "winget",
+    "id": "JesseDuffield.lazygit",
+    "purpose": "git screen in the terminal (xgit)"
+  },
+  {
     "name": "micro",
     "source": "winget",
     "id": "zyedidia.micro",
@@ -137,6 +149,12 @@
     "source": "winget",
     "id": "BurntSushi.ripgrep.MSVC",
     "purpose": "searches inside files (xgrep); Yazi searches with it"
+  },
+  {
+    "name": "tealdeer",
+    "source": "winget",
+    "id": "dbrgn.tealdeer",
+    "purpose": "short examples for a command (tldr, xhelp)"
   },
   {
     "name": "XMeters",

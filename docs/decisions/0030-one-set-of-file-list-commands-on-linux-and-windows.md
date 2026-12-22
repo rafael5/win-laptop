@@ -1,7 +1,7 @@
 # 0030: One set of file list commands on Linux and Windows
 
 Date: 2026-12-22
-Status: accepted (revises decision 0025)
+Status: accepted (revises decision 0025; revised by decision 0031 on `ls`)
 
 ## Context
 

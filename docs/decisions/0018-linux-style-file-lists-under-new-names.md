@@ -1,7 +1,7 @@
 # 0018: Linux-style file lists under new names
 
 Date: 2026-12-20
-Status: accepted
+Status: accepted (revised by decisions 0027 and 0031)
 
 ## Context
 
