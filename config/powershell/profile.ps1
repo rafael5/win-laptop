@@ -159,8 +159,7 @@ function Show-CheatSheet {
     $sheet = @'
 LIST    ls l la ll lla lt       both short, all, long, long+all, tree
 CLEAR   c cls cla cll           clear; clear then ls, la, ll
-MOVE    .. ... ....             up 1, 2, 3 folders
-        z zi                    jump to folder, remembered folders
+MOVE    .. ... .... z zi        up 1, 2, 3, jump to folder, remembered
 BROWSE  y xfiles                q stay in folder, Q back to original
 FIND    xfind xgrep xpick       by name, in files, from a piped list
 FILE    xview xedit xopen       show, edit, open in its default app
@@ -173,10 +172,10 @@ OTHER   xgit xgo                git screen, same as z
         which path              where a command is, the search path
 HELP    x xhelp xcheat          menu, examples: xhelp tar, this list
 
-        LINUX                    WINDOWS
-rm      to the trash             DELETES FOR GOOD (use xtrash)
-cp      asks before overwriting  overwrites
-mv      asks before overwriting  overwrites
+        LINUX                   WINDOWS
+rm      to the trash            DELETES FOR GOOD (use xtrash)
+cp      asks before overwrite   overwrites
+mv      asks before overwrite   overwrites
 '@
     $sheet -creplace '(?m)^[A-Z]+', "`e[1m`$0`e[0m"
 }
