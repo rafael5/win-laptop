@@ -382,6 +382,7 @@ Describe 'The core shared with Linux (PowerShell 7 profile, decision 0031)' {
     }
     It 'xcheat names every x command and no other, and fits 80 columns' {
         $sheet = Show-CheatSheet
+        $sheet.Contains("`e[1mLIST`e[0m") | Should -BeTrue -Because 'the categories are bold'
         $named = @([regex]::Matches($sheet, '\bx[a-z]+') | ForEach-Object Value | Sort-Object -Unique)
         ($named -join ' ') | Should -Be (@($script:XTable.Keys | ForEach-Object { "x$_" } | Sort-Object) -join ' ')
         @($sheet -split "`r?`n" | Where-Object Length -ge 80).Count | Should -Be 0

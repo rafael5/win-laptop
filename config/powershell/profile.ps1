@@ -156,24 +156,30 @@ if (Get-Module -ListAvailable PSFzf) {
 
 # xcheat: the whole core on one screen, the same text as on Linux
 function Show-CheatSheet {
-    @'
-LIST   l ls  list       la  all          ll  long + git   lla  long, all
-       lt    tree       lt 3  3 levels   lt 2 docs  2 levels of docs
-CLEAR  c     clear      cls cla cll      clear, then ls, la, ll
-MOVE   ..    up 1       ... ....         up 2, up 3   (clear, then list)
-       z ab  jump       zi  pick folder  y  browse, q stays in the folder
-FIND   xfind  by name   xgrep  in files  xpick  pick from a piped list
-FILE   xview  show      xedit  edit      xopen  default app   xfiles  browse
-       xjson  JSON      xtrash  delete, recoverably
-COPY   cmd | clip       copy output      xpaste  print the clipboard
-SYSTEM xtop  processes  xinfo  summary   xdisk  this folder   xfree  drives
-NET    xports  listening ports           xip  addresses
-OTHER  xgit  git screen  xgo  same as z  which cmd  where it is   path
-HELP   x  pick a command   xhelp tar  examples for tar   xcheat  this sheet
+    $sheet = @'
+LIST    ls l la ll lla lt       (both short, all, long, long+all, tree)
+CLEAR   c cls cla cll           (clear; clear then ls, la, ll)
+MOVE    .. ... ....             (up 1, 2, 3 folders)
+        z docs                  (jump to a visited folder matching "docs")
+        zi                      (pick a visited folder from a menu)
+        y                       (file browser; q quits into that folder)
+FIND    xfind xgrep xpick       (by name, in files, from a piped list)
+FILE    xview xedit xopen       (show, edit, open in its default app)
+        xfiles xjson xtrash     (same as y, read JSON, delete to the trash)
+COPY    path | clip             (any command | clip: copies its output)
+        xpaste                  (print what was copied)
+SYSTEM  xtop xinfo xdisk xfree  (processes, summary, folder, drives)
+NET     xports xip              (listening ports, addresses)
+OTHER   xgit xgo                (git screen, same as z)
+        which path              (where a command is, the search path)
+HELP    x xhelp xcheat          (menu, examples: xhelp tar, this list)
 
-rm     Linux: to the trash    Windows: GONE FOR GOOD    xtrash: safe on both
-cp mv  Linux: ask before overwriting    Windows: overwrite
+        LINUX                    WINDOWS
+rm      to the trash             DELETES FOR GOOD (use xtrash)
+cp      asks before overwriting  overwrites
+mv      asks before overwriting  overwrites
 '@
+    $sheet -creplace '(?m)^[A-Z]+', "`e[1m`$0`e[0m"
 }
 
 # --- x commands: one guessable prefix for every command-line tool ---------------
