@@ -167,7 +167,7 @@ WSL2 Ubuntu 24.04 is a full dev machine, set up to match Mint, and runs VistA (w
 | vmIdleTimeout | -1 | Never shut the VM down when idle |
 | firewall | true | Only ports you open are reachable |
 
-*Per-distro settings: `/etc/wsl.conf`*: systemd on; Windows PATH not appended; default user set to your Linux user.
+*Per-distro settings: `/etc/wsl.conf`*: systemd on; Windows PATH appended, WSL's default (decision 0032); default user set to your Linux user.
 
 Steps:
 

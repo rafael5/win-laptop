@@ -8,7 +8,8 @@
                                          networking, never idle out, WSL firewall on)
       2. the Ubuntu-24.04 distro         wsl --install; asks for a Linux user name and
                                          password: use rafael
-      3. /etc/wsl.conf in Ubuntu         from config/wsl/wsl.conf (systemd on, no Windows Path)
+      3. /etc/wsl.conf in Ubuntu         from config/wsl/wsl.conf (systemd on, Windows Path
+                                         appended: decision 0032)
          WSL is restarted (wsl --shutdown) when 1 or 3 changed, so the settings take effect.
       4. scheduled task 'Start Ubuntu'   at your sign-in, with no window, runs
                                          'wsl.exe -d Ubuntu-24.04 --exec sleep infinity'.

@@ -4,7 +4,7 @@ The development side: WSL 2 with Ubuntu 24.04 running VistA, the toolkit on Wind
 
 | | |
 | --- | --- |
-| Config | `config/wsl/.wslconfig` (16 GB, 6 processors, mirrored networking, never idle out, WSL firewall on), `config/wsl/wsl.conf` (systemd on, no Windows Path) |
+| Config | `config/wsl/.wslconfig` (16 GB, 6 processors, mirrored networking, never idle out, WSL firewall on), `config/wsl/wsl.conf` (systemd on, Windows Path appended: decision 0032) |
 | Admin | Wsl: yes. VistaForge: no (your own account) |
 | Needs | apps installed (`apps.md`) |
 | Spec | rebuild module spec; dev environment spec, Phases 4 and 5 |
@@ -52,3 +52,4 @@ Accounts (bottom left) > Backup and Sync Settings; sign in. Then run **WSL: Conn
 - 2026-12-12: the first VistA setup was killed while VistA started (exit code 137, out of memory); running the step again finished it.
 - 2026-12-13: starting Ubuntu at boot instead of sign-in was looked at and left out (decision 0010): the task would have to store the Windows password, or use a logon type in which WSL is unreliable.
 - 2026-12-21: the toolkit's installer keeps every older version. The old versions (Windows and Ubuntu) and a week-old `vf-*` release-test folder are now deleted by `pc-clean -Apply` (decision 0022, `health.md`). Walk-through output in the home folder (`vista-patches`, `zzloop`, `user-card`, loose scripts) is disposable too, but is deleted by hand: `pc-clean` does not match those names.
+- 2026-12-24: the Windows Path is appended in Ubuntu again, WSL's default (decision 0032). With it off, `explorer.exe`, `clip.exe` and `code` were not found from Ubuntu, so the laptop did not test the toolkit's WINDOWS-VISTA-DEV.md as a new user meets it. Applied on 2026-12-24 by `-Step Wsl -Apply` from an administrator window; the check afterwards shows every item `[ok]`. From Ubuntu, `code`, `explorer.exe` and `clip.exe` are found, and `m` and `v` are still Ubuntu's. The by-hand link `~/.local/bin/code`, made earlier that day, was deleted. Pester: 45 passed, 1 skipped.
