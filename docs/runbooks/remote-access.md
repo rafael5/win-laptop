@@ -14,6 +14,17 @@ How the laptop is reached from minty, the phone and the Mac: over Tailscale only
 2. In the admin console (login.tailscale.com > Machines): the laptop shows as `dell-win11`; turn off **key expiry** for it; remove the old laptop's entry and devices no longer used.
 3. On the laptop, `tailscale status` lists `dell-win11` and minty.
 
+## Start at boot
+
+Tailscale and RustDesk start on their own after a restart, before anyone signs in; nothing to set. Their installers (step Apps) make it so:
+
+| | Starts at boot (service, Automatic) | Starts at sign-in (tray icon, all-users Startup folder) |
+| --- | --- | --- |
+| Tailscale | `Tailscale` (`tailscaled.exe`) | `Tailscale.lnk` |
+| RustDesk | `RustDesk` (`RustDesk.exe --service`) | `RustDesk Tray.lnk` |
+
+The services are what keep the laptop reachable; the tray icons are only for the signed-in desktop. `pc-remote` checks each service is running and Automatic; `pc-exposure` expects both tray shortcuts (`config/health/settings.json`, `startup`). Checked 2026-12-31: all four in place.
+
 ## 2. Tailscale access rules (admin console > Access controls)
 
 Check, don't change, unless the rules below are missing. As checked on 2026-12-13 (General access rules, `grants`):
@@ -46,7 +57,7 @@ A client needs nothing else: no RustDesk server settings, no whitelist.
 
 ## Verify
 
-From the phone or the Mac, with Tailscale on: RustDesk to `100.70.87.68` connects. After a restart, it reaches the sign-in screen; sign in there to start Ubuntu (port 2222, `ssh.md`). After a Windows Update restart it reaches the lock screen instead, with Ubuntu already running (`updates.md`).
+`pc-remote` shows `[ok]` for services Tailscale and RustDesk. From the phone or the Mac, with Tailscale on: RustDesk to `100.70.87.68` connects. After a restart, it reaches the sign-in screen; sign in there to start Ubuntu (port 2222, `ssh.md`). After a Windows Update restart it reaches the lock screen instead, with Ubuntu already running (`updates.md`).
 
 ## Troubleshooting
 
@@ -54,6 +65,7 @@ From the phone or the Mac, with Tailscale on: RustDesk to `100.70.87.68` connect
 | --- | --- |
 | "Login Error: your IP is blocked by the peer" | You connected by RustDesk ID, through the public relay. Type the Tailscale address instead, with Tailscale on in the client |
 | Connection times out | Tailscale off on the client, or the laptop asleep or off. `tailscale ping dell-win11` from the client |
+| `pc-remote`: `[failed] Service Tailscale` or `Service RustDesk running, starts automatically` | A reinstall or a by-hand change set it to Manual or Disabled. In an admin window: `Set-Service <name> -StartupType Automatic; Start-Service <name>`, then `pc-remote` again |
 | Harden check: `[change] RustDesk Service: from the tailnet only` | RustDesk was reinstalled or updated. Run `-Step Harden -Apply` |
 | Black screen or no control | On a Mac server only (not used now): grant Screen Recording, Accessibility and Input Monitoring |
 
